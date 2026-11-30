@@ -4,9 +4,16 @@ Usage (from the repository root):
     python -m src.model.build                          # default: 30-min cutoff, plan weights
     python -m src.model.build --access decay --tau 20  # smooth decay exp(-t/tau)
     python -m src.model.build --weights pop            # every resident counts the same
+    python -m src.model.build --tiers scale all47      # only the scaling series and all 47 CRAS
 
-Writes results/network/<tier>/<variant>/instance.npz and meta.json for the small and
-medium tiers. Variant names look like cutoff30_plan or decay20_pop. Load them with
+Writes results/network/<tier>/<variant>/instance.npz and meta.json. Tiers:
+    small, medium   the challenge tiers from tiers.json (N = 10, p = 3 and N = 20, p = 4)
+    n06 ... n24     scaling series: the first N sites of SCALE_ORDER, p = 3 (--scale-p)
+    all47           every CRAS with travel times, p = 4 (--all-p), for decomposition
+SCALE_ORDER is the medium tier's 20 sites, then the other CRAS by ID, so each scaling
+instance contains the smaller ones and n10 is the small tier. By default the default
+variant builds every tier and the other variants only small and medium.
+Variant names look like cutoff30_plan or decay20_pop. Load them with
 src.model.instance.load(). The modelling choices are in docs/qubo_design.md.
 """
 import argparse
@@ -21,6 +28,8 @@ from src.paths import DATA, RESULTS
 DETOUR = 1.35        # road km per straight-line km (stated assumption, no road network supplied)
 FOOD_RADIUS_KM = 1.0  # outlets counted for the food environment
 K_IMPUTE = 6          # neighbours used to fill missing income (one H3 ring)
+SCALE_N = range(6, 25)  # sizes of the scaling series
+DEFAULT_VARIANT = "cutoff30_plan"
 
 
 def load_data():
@@ -88,9 +97,29 @@ def access(t, kind, T, tau):
     return np.where(np.isnan(t), 0.0, A)
 
 
-def build_tier(D, tier, w, pop, insecure, args):
-    sites, p = D["tiers"][tier]["candidate_sites"], D["tiers"][tier]["p"]
-    tt, fac, n = D["tt"], D["fac"], len(D["tiers"][tier]["candidate_sites"])
+def all_cras(D):
+    """Every CRAS with travel times, in SCALE_ORDER: the medium tier's sites, then the rest by ID."""
+    fac, medium = D["fac"], D["tiers"]["medium"]["candidate_sites"]
+    pool = fac.index[(fac.kind == "social_assistance") & (fac.travel_times_available == 1)]
+    assert len(pool) == 47 and set(pool) <= set(D["tt"].columns) and set(medium) <= set(pool)
+    return list(medium) + sorted(set(pool) - set(medium))
+
+
+def tier_specs(D, groups, scale_p, all_p):
+    """{tier name: (sites, p)} for the requested groups."""
+    specs, order = {}, all_cras(D)
+    for g in groups:
+        if g in ("small", "medium"):
+            specs[g] = (D["tiers"][g]["candidate_sites"], D["tiers"][g]["p"])
+        elif g == "scale":
+            specs.update({f"n{n:02d}": (order[:n], scale_p) for n in SCALE_N})
+        elif g == "all47":
+            specs["all47"] = (order, all_p)
+    return specs
+
+
+def build_tier(D, sites, w, pop, insecure, args):
+    tt, fac, n = D["tt"], D["fac"], len(sites)
     existing = fac.index[fac.existing_food_facility == 1]
 
     # gain over the best existing facility
@@ -113,7 +142,7 @@ def build_tier(D, tier, w, pop, insecure, args):
     d = DETOUR * np.hypot(*(xy[:, None, :] - xy[None, :, :]).transpose(2, 0, 1))
 
     return dict(w=w, G=G.astype(np.float32), pop=pop, insecure=insecure, new30=new30,
-                v=v, overlap=overlap, triple=triple, d=d), sites, p
+                v=v, overlap=overlap, triple=triple, d=d)
 
 
 def main():
@@ -122,13 +151,19 @@ def main():
     ap.add_argument("--T", type=int, default=30, help="cutoff in minutes (also used for the newly-served count)")
     ap.add_argument("--tau", type=float, default=20.0, help="decay constant in minutes")
     ap.add_argument("--weights", choices=["plan", "pop"], default="plan")
+    ap.add_argument("--tiers", nargs="+", choices=["small", "medium", "scale", "all47"],
+                    help="tier groups to build (default: all for the default variant, else small medium)")
+    ap.add_argument("--scale-p", type=int, default=3, help="sites to open in the scaling series")
+    ap.add_argument("--all-p", type=int, default=4, help="sites to open in the all47 instance")
     args = ap.parse_args()
     variant = f"{args.access}{args.T if args.access == 'cutoff' else int(args.tau)}_{args.weights}"
+    groups = args.tiers or (["small", "medium", "scale", "all47"] if variant == DEFAULT_VARIANT
+                            else ["small", "medium"])
 
     D = load_data()
     w, pop, insecure, wstats = demand_weights(D, args.weights)
-    for tier in ["small", "medium"]:
-        arrays, sites, p = build_tier(D, tier, w, pop, insecure, args)
+    for tier, (sites, p) in tier_specs(D, groups, args.scale_p, args.all_p).items():
+        arrays = build_tier(D, sites, w, pop, insecure, args)
         out = RESULTS / "network" / tier / variant
         out.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(out / "instance.npz", **arrays)
