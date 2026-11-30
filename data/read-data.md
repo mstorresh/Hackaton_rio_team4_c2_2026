@@ -1,0 +1,1 @@
+This is just the folder for the data, it is empty in the github (due to the .gitignore file), so everyone should add the data to this folder.

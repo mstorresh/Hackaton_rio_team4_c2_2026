@@ -1,0 +1,76 @@
+== Sizes
+hexagons: (6167, 8)
+tracts: (13782, 12)
+outlets: (2872, 8)
+facilities: (207, 15)
+travel_times: (6167, 105)
+
+== Missing values (share)
+income_pc_2022    0.021
+situation                  0.00
+household_heads            0.03
+residents_in_households    0.03
+heads_mean_income_brl      0.03
+heads_median_income_brl    0.03
+travel times: 82.7% of hex->facility pairs empty (= not reachable in 60 min)
+
+Total population (hexagons): 6,211,223; tracts: 6,211,223
+Existing food facilities: 58; CRAS candidates: 47
+
+== Per Planning Area
+               population  hexes  income_pc_weighted  pop_income_below_basket  share_below_basket
+planning_area                                                                                    
+1               286444.18    256             1306.95                 98826.58                0.35
+2               882750.65    502             4073.25                106964.58                0.12
+3              2093268.86   1519             1144.21                651966.68                0.31
+4              1107497.01   1240             2451.67                203859.23                0.18
+5              1841262.47   2650              886.68                760597.04                0.41
+
+== Food insecurity
+   planning_area  households_sampled  food_secure  mild  moderate  severe  population_estimate  mod_sev  people_mod_sev
+0              1                 400         62.1  19.8       9.8     8.3               283331     18.1       51282.911
+1              2                 399         79.7  12.3       3.5     4.5               890342      8.0       71227.360
+2              3                 397         54.2  23.4      12.3    10.1              2091701     22.4      468541.024
+3              4                 400         84.7   9.5       1.8     4.0              1105506      5.8       64119.348
+4              5                 400         69.7  14.0       7.8     8.5              1840343     16.3      299975.909
+pop > 0.5 km from fresh outlet: 3,227,980 (52.0%)
+pop > 1 km from fresh outlet: 1,204,155 (19.4%)
+pop > 2 km from fresh outlet: 276,629 (4.5%)
+
+== Outlets per AP (fresh / ultra)
+outlets > 0.5 km from any populated hexagon (outside city / empty land): 411
+category       fresh  ultra_processed  fresh_per_10k  ultra_per_fresh
+planning_area                                                        
+1.0               39              237           1.36             6.08
+2.0              202              517           2.29             2.56
+3.0              273              464           1.30             1.70
+4.0              125              402           1.13             3.22
+5.0              103               99           0.56             0.96
+pop within 15 min: existing 17.7%, +all CRAS 30.3%
+pop within 30 min: existing 63.7%, +all CRAS 84.3%
+pop within 45 min: existing 90.8%, +all CRAS 97.5%
+pop within 60 min: existing 97.8%, +all CRAS 99.5%
+
+== Medium-tier candidates (T=30 min; 'new' = not within 30 min of an existing facility)
+         tier  ap  pop_30min  new_pop_30min  vulnerable_new_pop  depot_km
+site                                                                     
+SA146   small   5   146729.3        55143.9             25328.9      36.5
+SA149   small   5   173000.5        73117.4             34346.5      32.2
+SA043   small   5   150819.5        81588.0              2303.8      23.8
+SA066   small   5   111205.4        54597.4             27249.5      27.0
+SA015   small   5   306967.0        29022.9              9992.1      14.1
+SA054   small   2   413653.0       325607.0             17728.0      22.1
+SA008   small   4   309610.0       104354.7             30160.0      13.5
+SA027   small   2   387193.7       270547.8              4566.0      19.9
+SA026   small   3   279759.0       165263.9             13582.0       8.5
+SA056   small   4   294384.2        19712.2              2409.0       7.4
+SA013  medium   2   177135.3       177135.3             53233.0      20.0
+SA045  medium   1   468630.7       111387.2                 0.0      18.0
+SA053  medium   3   338288.2        37406.3              2444.0      11.1
+SA003  medium   3   243818.9        61494.0             40020.0       7.9
+SA007  medium   3   286505.6         4700.4                20.1       1.2
+SA010  medium   3   269286.6         9304.0              1940.0       4.0
+SA123  medium   5    59677.2        18894.4              7587.8      40.5
+SA050  medium   1   264955.3        10211.6              3086.6      17.3
+SA073  medium   3   272320.2            0.0                 0.0       5.3
+SA002  medium   3    59192.3        13757.2              3223.2      13.8
