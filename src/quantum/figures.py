@@ -17,6 +17,7 @@ import pandas as pd
 from src.model.check import all_scores
 from src.model.instance import DEFAULT_VARIANT, load
 from src.paths import FIGURES, RESULTS
+from src.quantum.qaoa import shots_to_99
 
 # reference palette, categorical slots 1-2 (validated adjacent pair); markers as secondary encoding
 STYLE = {"xy": dict(color="#257de0", marker="o", label="XY-mixer QAOA (Dicke start)"),
@@ -52,6 +53,8 @@ def load_runs(variant):
             for r in run["depths"]:
                 rows.append(dict(tier=tier, n=run["n"], p=run["p"], mixer=mixer, depth=r["depth"],
                                  p_opt=r["p_opt"], p_opt_random_valid=1 / comb(run["n"], run["p"]),
+                                 shots_99=shots_to_99(r["p_opt"]),
+                                 shots_99_random_valid=shots_to_99(1 / comb(run["n"], run["p"])),
                                  p_feasible=r["p_feasible"], expected_ratio_feasible=r["expected_ratio_feasible"],
                                  best_ratio=r.get("best_ratio"), best_rank=r.get("best_rank"),
                                  most_likely_ratio=r["most_likely_ratio"], cx=r["gates"]["cx"],

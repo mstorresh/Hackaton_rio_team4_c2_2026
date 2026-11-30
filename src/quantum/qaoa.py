@@ -51,6 +51,11 @@ BASIS = ["cx", "rz", "sx", "x"]  # gate set for the reported gate counts
 
 # ---------------------------------------------------------------- problem tables (Qiskit order)
 
+def shots_to_99(p):
+    """Time to solution: shots needed to see the optimum at least once with 99 % probability."""
+    return float("inf") if p <= 0 else 1.0 if p >= 1 else float(np.log(0.01) / np.log1p(-p))
+
+
 def basis_index(S):
     """Qiskit basis-state index of the set S: bit j (little-endian) = site j open."""
     return int(sum(1 << int(j) for j in S))
@@ -199,6 +204,8 @@ class QAOA:
             energy=float(P @ self.E),
             p_opt=float(P[self.opt]),
             p_opt_random=1 / comb(inst.n, inst.p) if self.mixer == "xy" else 1 / 2 ** inst.n,
+            shots_99=shots_to_99(float(P[self.opt])),
+            shots_99_random=shots_to_99(1 / comb(inst.n, inst.p)),   # random valid set
             p_feasible=p_feas,
             p_feasible_random=1.0 if self.mixer == "xy" else comb(inst.n, inst.p) / 2 ** inst.n,
             expected_ratio_feasible=exp_ratio,

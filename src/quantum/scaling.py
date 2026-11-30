@@ -18,7 +18,9 @@ import pandas as pd
 
 from src.model.instance import DEFAULT_VARIANT, load
 from src.paths import RESULTS
-from src.quantum.qaoa import solve
+from math import comb
+
+from src.quantum.qaoa import shots_to_99, solve
 
 
 def main():
@@ -43,6 +45,8 @@ def main():
             for r in out["depths"]:
                 rows.append(dict(n=n, p=inst.p, mixer=mixer, depth=r["depth"], p_opt=r["p_opt"],
                                  p_opt_random=r["p_opt_random"], gain_over_random=r["p_opt"] / r["p_opt_random"],
+                                 shots_99=shots_to_99(r["p_opt"]),
+                                 shots_99_random_valid=shots_to_99(1 / comb(n, inst.p)),
                                  p_feasible=r["p_feasible"], expected_ratio_feasible=r["expected_ratio_feasible"],
                                  best_ratio=r.get("best_ratio"), best_rank=r.get("best_rank"),
                                  cx=r["gates"]["cx"], circuit_depth=r["gates"]["depth"],

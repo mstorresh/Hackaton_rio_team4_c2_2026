@@ -38,6 +38,7 @@ python -m src.quantum.figures                                  # figures/quantum
   - P(opt), compared with a random valid set, 1/C(N, p)
   - share of valid samples
   - expected F / F(S*) over valid samples
+  - **shots to 99 %**: the number of shots needed to see S* at least once with 99 % probability, ln 0.01 / ln(1 − P(opt)), compared with drawing random valid sets
   - rank of the best shot
   - the most likely valid set
 - **Gate counts:** transpiled to {cx, rz, sx, x}. The Dicke state is loaded exactly in simulation. On hardware it costs O(N p) extra CX (Bärtschi–Eidenbenz, the construction Ket's `prepare.dicke` uses).
@@ -46,23 +47,26 @@ python -m src.quantum.figures                                  # figures/quantum
 
 ![depth sweep](../../figures/quantum/depth_sweep.png)
 
-| Tier | QAOA | Depth | P(opt) | vs random valid set | Valid samples | E[F/F*] over valid samples | Most likely valid set | CX |
+| Tier | QAOA | Depth | P(opt) | Shots to 99 % (random valid sets) | Valid samples | E[F/F*] over valid samples | Most likely valid set | CX (+ Dicke) |
 |---|---|---|---|---|---|---|---|---|
-| small | penalty | 4 | **0.205** | 25× | 63 % | 0.94 | **S\*** | 360 |
-| small | XY | 4 | 0.145 | 17× | 100 % | 0.73 | **S\*** | 136 |
-| medium | penalty | 4 | **0.039** | 188× | 37 % | 0.88 | **S\*** | 1,520 |
-| medium | XY | 4 | 0.009 | 45× | 100 % | 0.66 | 0.86 F* | 296 |
+| small | penalty | 4 | **0.205** | **20** (550) | 63 % | 0.94 | **S\*** | 360 |
+| small | XY | 4 | 0.145 | 29 (550) | 100 % | 0.73 | **S\*** | 136 (+ ~150) |
+| medium | penalty | 4 | **0.039** | **117** (22,310) | 37 % | 0.88 | **S\*** | 1,520 |
+| medium | XY | 4 | 0.009 | 493 (22,310) | 100 % | 0.66 | 0.86 F* | 296 (+ ~400) |
 
-- **Both find the optimum.** In every run the best of 1,024 shots is S* (rank 1). For penalty QAOA, the single most likely valid set is S* at every depth on both tiers.
-- **Penalty QAOA concentrates more probability on the optimum. XY-mixer QAOA wastes no samples and needs 2.6–5× fewer CX.** On the medium tier, 63 % of the penalty samples have the wrong number of sites. Per valid sample, the penalty version gives P(opt | valid) = 0.039 / 0.37 = 0.11, against 0.009 for XY.
+- **Time to solution:** on the medium tier, penalty QAOA sees the optimum with 99 % confidence in about 117 shots and XY QAOA in about 490. Drawing random valid sets takes about 22,300 (190× and 45× more).
+- **For penalty QAOA, the single most likely valid set is S\*** at every depth on both tiers, so reading off the top valid outcome already gives the optimum.
+- **Penalty QAOA concentrates more probability on the optimum. XY-mixer QAOA wastes no samples and uses fewer CX:** about 2.2× fewer on the medium tier and 1.3× fewer on the small tier, including ~5Np CX for the Dicke state (2.6–5.1× fewer without it). On the medium tier, 63 % of the penalty samples have the wrong number of sites. Among valid samples, penalty QAOA hits S* with probability 0.039 / 0.37 = 0.11, against 0.009 for XY.
 - **Depth helps up to 4 layers.** Depth 5 adds nothing on the small tier.
 
 ![scaling](../../figures/quantum/scaling.png)
 
 **Scaling (N = 6–22, p = 3, depth 3, small-tier angles reused with no re-optimisation, `scaling_cutoff30_plan.csv`):**
-- **XY QAOA** keeps a steady advantage: P(opt) is 5–13× random (median 11×) from N = 11 to 22, and the best shot is S* at every N. At N = 6–8 it is no better than random, because the optimum there is a different set (SA146 + SA149 + SA043), so angles tuned for n10 don't fit.
+- **XY QAOA** keeps a steady advantage: P(opt) is 5–13× random (median 11×) from N = 11 to 22. Shots to 99 % grow from 49 at N = 10 to 614 at N = 22, against 550 and 7,090 for random valid sets. At N = 6–8 it is no better than random, because the optimum there is a different set (SA146 + SA149 + SA043), so angles tuned for n10 don't fit.
 - **Penalty QAOA** collapses away from N = 10. The share of valid samples drops from 47 % to 2 %, because λ and the spectrum change with N and the transferred angles no longer balance them. Without per-instance tuning, the XY mixer is the one that scales.
 - **N = 23 and 24 are not run.** N = 22 already peaks at 1.4 GB, and this machine has 3 GB. Run them with `--max-n 24` on a larger machine.
+
+**What this shows, and what it does not.** The exact optimum takes milliseconds classically: C(20, 4) = 4,845 sets, or an ILP for all 47 CRAS. These runs show a complete, verified quantum workflow on the real instance, scored on the true objective. They do not show a quantum advantage. Also, the objective (Gibbs, η = 5) was chosen on the small tier and the small-tier numbers come from those same runs; the medium tier and the scaling series are the out-of-sample evidence.
 
 ## Still to do
 
