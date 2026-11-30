@@ -51,23 +51,27 @@ Files: `results/network/<tier>/<variant>/instance.npz` (arrays) and `meta.json` 
 
 ## Results so far (`results/network/encoding_report.csv`)
 
-The approximation risk turned out to be small on these instances: in all six cases the QUBO optimum (and the QUBO + 3-body optimum) **is** the true optimum.
+In all six cases the QUBO optimum (and the QUBO + 3-body optimum) **is** the true optimum.
 
-| Tier | Variant | True optimum = QUBO optimum | Newly within 30 min | of which food-insecure |
-|---|---|---|---|---|
-| small | cutoff30_plan | SA149 + SA043 + SA026 | 320 k | 62 k |
-| medium | cutoff30_plan | SA149 + SA043 + SA026 + SA003 | 381 k | 76 k |
-| small | cutoff30_pop | SA054 + SA008 + SA026 | 595 k | 69 k |
-| medium | cutoff30_pop | SA008 + SA027 + SA026 + SA013 | 690 k | 76 k |
-| small | decay20_plan | SA146 + SA054 + SA026 | 546 k | 72 k |
-| medium | decay20_plan | SA146 + SA026 + SA013 + SA003 | 459 k | 74 k |
+| Tier | Variant | True optimum = QUBO optimum | Newly within 30 min | food-insecure | food-insecure **and** income below the basket |
+|---|---|---|---|---|---|
+| small | cutoff30_plan | SA149 + SA043 + SA026 | 320 k | 62 k | **9.0 k** |
+| small | cutoff30_pop | SA054 + SA008 + SA026 | 595 k | 69 k | 6.2 k |
+| small | decay20_plan | SA146 + SA054 + SA026 | 546 k | 72 k | 8.6 k |
+| medium | cutoff30_plan | SA149 + SA043 + SA026 + SA003 | 381 k | 76 k | **18.0 k** |
+| medium | cutoff30_pop | SA008 + SA027 + SA026 + SA013 | 690 k | 76 k | 9.4 k |
+| medium | decay20_plan | SA146 + SA026 + SA013 + SA003 | 459 k | 74 k | 20.4 k |
 
-- **The weights decide where:** vulnerability weights pull sites to the West Zone (AP5); counting every resident equally pulls them to the South Zone (SA054) and the North (SA008), which reach more people but fewer vulnerable ones per site.
+- **The "food-insecure" column cannot tell the weightings apart.** It is residents × their Planning Area's insecurity share, so it ignores income and the food environment. On it, counting everyone (`pop`) even scores slightly higher than the plan weights (69 k vs 62 k in the small tier).
+- **On the stricter count (food-insecure and poor), the plan weights clearly win:** +45 % in the small tier and about twice as many in the medium tier. The two people-metrics disagree, so which one is the headline is a decision for the pitch (open question below).
+- **The weights decide where:** vulnerability weights pull sites to the West Zone (AP5); counting every resident equally pulls them to the South Zone (SA054) and the North (SA008), which reach more people in total but fewer poor and food-insecure ones.
+- **No encoding gap to show here:** the QUBO already finds the true optimum in all six cases, so the 3-body (HUBO) terms change nothing at p = 3–4. They can only matter at larger p or N (e.g. the 47-CRAS decomposition).
 - **SA026 is chosen in every case**, a robust pick.
 - Checks: with w = population, site values equal the EDA's `new_pop_30min` (error < 10⁻¹⁰), and all 10 small-tier sites newly serve 912,546 people (as in `network_design.md`).
 
 ## Open questions
 
+- Headline impact metric: food-insecure residents newly served (Planning-Area based, favours head-count) or food-insecure residents below the food basket (favours the plan weights). Probably report both.
 - β: which delivery-cost weight to present, once the TSP module gives real route lengths.
 - Whether to replace the per-Planning-Area insecurity with something finer (only 5 values today).
 - Combining the weights as a sum instead of a product (plan: sensitivity check), not built yet.
