@@ -1,11 +1,13 @@
 """Sanity checks and encoding report for the built instances.
 
 Usage (from the repository root, after src.model.build):  python -m src.model.check [variant ...]
+(default: every variant built for the small tier)
 
 1. With population weights, site values must equal the EDA's new_pop_30min.
 2. The Ising form must give the same energy as the QUBO on random states.
 3. With the default penalty, the minimum over all 2^N states must be feasible.
-4. Encoding gap: the QUBO (and QUBO + 3-body) optimum vs. the true optimum over all C(N, p) sets.
+4. Encoding gap: the QUBO (and QUBO + 3-body) optimum vs. the true optimum over all C(N, p) sets,
+   for small/medium and the scaling tiers n06-n24 and all47.
 5. Scaling tiers: n10 must equal the small tier; pauli_terms() must match the QUBO energy.
 6. Reference optima of every built tier (all C(N, p) sets, never 2^N, so all47 is fine).
 Writes results/network/encoding_report.csv and results/network/reference_optima.csv.
@@ -107,7 +109,7 @@ def reference_row(inst):
 
 
 def main():
-    variants = sys.argv[1:] or [DEFAULT_VARIANT, "cutoff30_pop"]
+    variants = sys.argv[1:] or sorted(v.name for v in (RESULTS / "network" / "small").iterdir() if v.is_dir())
     rng = np.random.default_rng(0)
     check_against_eda()
     rows = []
@@ -119,6 +121,9 @@ def main():
             print(f"[2,3] {tier}/{variant}: Ising matches QUBO; minimiser over 2^{inst.n} states feasible: {ok}")
             assert ok
             rows.append(encoding_row(inst))
+    for tier in [f"n{n:02d}" for n in range(6, 25)] + ["all47"]:
+        if (RESULTS / "network" / tier / DEFAULT_VARIANT).exists():
+            rows.append(encoding_row(load(tier, DEFAULT_VARIANT)))  # C(N, p) sets only, never 2^N
     df = pd.DataFrame(rows)
     df.to_csv(RESULTS / "network" / "encoding_report.csv", index=False)
     with pd.option_context("display.width", 200, "display.max_columns", 20):

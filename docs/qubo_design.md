@@ -180,7 +180,7 @@ In all six cases the QUBO optimum (and the QUBO + 3-body optimum) **is** the tru
 - **The "food-insecure" column cannot tell the weightings apart.** It is residents × their Planning Area's insecurity share, so it ignores income and the food environment. On it, counting everyone (`pop`) even scores slightly higher than the plan weights (69 k vs 62 k in the small tier).
 - **On the stricter count (food-insecure and poor), the plan weights clearly win:** +45 % in the small tier and about twice as many in the medium tier. The two people-metrics disagree, so which one is the headline is a decision for the pitch (open question below).
 - **The weights decide where:** vulnerability weights pull sites to the West Zone (AP5); counting every resident equally pulls them to the South Zone (SA054) and the North (SA008), which reach more people in total but fewer poor and food-insecure ones.
-- **No encoding gap to show here:** the QUBO already finds the true optimum in all six cases, so the 3-body (HUBO) terms change nothing at p = 3–4. They can only matter at larger p or N (e.g. the 47-CRAS decomposition).
+- **No encoding gap anywhere:** the QUBO optimum is the true optimum in all six cases above and in every scaling tier, n06–n24 and all47 (in the same report). The 3-body (HUBO) terms change nothing at p = 3–4; a gap could only appear at larger p. So a ratio below 1 for a solver is the solver's gap, not the encoding's.
 - **SA026 is chosen in every case**, a robust pick.
 - Checks: with w = population, site values equal the EDA's `new_pop_30min` (error < 10⁻¹⁰), and all 10 small-tier sites newly serve 912,546 people (as in `network_design.md`).
 
