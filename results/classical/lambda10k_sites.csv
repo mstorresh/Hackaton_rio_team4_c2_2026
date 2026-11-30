@@ -1,0 +1,8 @@
+tier,site,name,address,planning_area,food_insecure_alone,marginal_gain,residents_new_only_this_site,depot_road_km_est
+small,SA149,CRAS PROFESSORA HELENICE NUNES JACINTHO,"Rua Presidente Juscelino Kubitschek, 5, Paciência",5,13254.8,13254.8,73117.4,45.1
+small,SA054,CRAS SEBASTIÃO THEODORO FILHO,"Rua Saint Roman, 172, Copacabana",2,17240.9,17240.9,325607.0,30.9
+small,SA026,CRAS DOUTOR SOBRAL PINTO,"Rua Pernambuco, 484, Engenho de Dentro",3,23428.5,23428.5,165263.9,11.9
+medium,SA149,CRAS PROFESSORA HELENICE NUNES JACINTHO,"Rua Presidente Juscelino Kubitschek, 5, Paciência",5,13254.8,13254.8,73117.4,45.1
+medium,SA026,CRAS DOUTOR SOBRAL PINTO,"Rua Pernambuco, 484, Engenho de Dentro",3,23428.5,23428.5,165263.9,11.9
+medium,SA013,CRAS RINALDO DE LAMARE,"Avenida Niemeyer, 776, Rocinha",2,22596.2,22596.2,177135.3,28.0
+medium,SA003,CRAS RAMOS,"Estrada de Itararé, 222, Ramos",3,19429.5,19429.5,61494.0,11.1

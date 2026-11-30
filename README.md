@@ -10,9 +10,11 @@ Where should new food-access facilities be opened among the city's social-assist
 - [x] Literature review on QUBO, QAOA, DCQO and classical location models ([docs/papers/README.md](docs/papers/README.md))
 - [x] Territory as a network: nodes and links ([docs/network_design.md](docs/network_design.md), `src/exploration/network.py`)
 - [x] Approach plan ([Rio Quantum Hack 2026 — Challenge 2 Approach Plan.md](<Rio Quantum Hack 2026 — Challenge 2 Approach Plan.md>))
-- [x] Problem formulation: weights, gain matrix, QUBO/HUBO builder ([docs/qubo_design.md](docs/qubo_design.md), `src/model/`)
-- [ ] Classical baselines (brute force, ILP, heuristics) in `src/classical/`
-- [ ] Quantum algorithms (penalty QAOA, Dicke + XY-mixer QAOA, BF-DCQO as a stretch goal) in `src/quantum/`, and benchmarking
+- [x] QUBO formulation: weights, gain matrix, QUBO/HUBO builder, scaling instances, Ket/Qiskit operators ([docs/qubo_design.md](docs/qubo_design.md), `src/model/`)
+- [x] Classical formulation: coverage of food-insecure residents minus a cost λ per CRAS ([docs/classical.md](docs/classical.md))
+- [x] Classical solvers: brute force and ILP, exact ([docs/classical.md](docs/classical.md), `src/classical/`)
+- [ ] Delivery route (TSP) from CEASA-RJ
+- [ ] Quantum algorithms (QAOA, XY-mixer QAOA, DCQO / BF-DCQO) in `src/quantum/`, and benchmarking
 
 ## Scoring solutions: the true objective
 
@@ -44,6 +46,7 @@ docs/                    challenge statement, analyses and literature notes
   eda_analysis.md        EDA results, every figure explained
   network_design.md      territory as a network: nodes, links, communities
   qubo_design.md         QUBO decisions and the interface solvers use
+  classical.md           formulation, food-insecurity estimate, classical results
   papers/README.md       literature on QUBO, QAOA, DCQO and location models
 src/                     all the code
   paths.py               project paths (data/, figures/, results/)
@@ -51,10 +54,10 @@ src/                     all the code
     eda.py               exploratory data analysis
     network.py           draws the territorial network (nodes and links)
   model/                 instances and QUBO: build.py (writes results/network/), instance.py (load, score, QUBO, Ising, Ket/Qiskit operators), check.py
-  classical/             classical baselines (brute force, ILP, heuristics, TSP)
+  classical/             exact classical solvers (brute force, ILP)
   quantum/               quantum solvers (QAOA, XY-QAOA, DCQO / BF-DCQO)
-figures/                 generated plots (eda/, network/)
-results/network/         built instances, one folder per tier (small, medium, n06–n24, all47) and variant; reference_optima.csv
+figures/                 generated plots (eda/, network/, classical/)
+results/                 generated tables: network/ (built instances, one folder per tier — small, medium, n06–n24, all47 — and variant; reference_optima.csv), classical/
 ```
 
 ## How to run
@@ -66,7 +69,8 @@ pip install -r requirements.txt
 python -m src.exploration.eda              # figures/eda/, a few minutes
 python -m src.exploration.network 30       # figures/network/, T = 30 min
 python -m src.model.build                  # results/network/<tier>/cutoff30_plan/
-python -m src.model.check                  # sanity checks, encoding_report.csv
+python -m src.model.check                  # sanity checks, encoding_report.csv, reference_optima.csv
+python -m src.classical.run                # results/classical/, figures/classical/
 ```
 
 ## Key EDA findings
