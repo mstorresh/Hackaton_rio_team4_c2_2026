@@ -12,3 +12,5 @@ Planned (see [docs/papers/README.md](../../docs/papers/README.md), section D):
 | Teitz–Bart interchange | swap-based local search, the classical p-median heuristic |
 | Simulated annealing | stochastic baseline on the same QUBO/HUBO the quantum solvers use |
 | TSP (exact for p + 1 ≤ 5 nodes) | delivery route from CEASA-RJ through the opened sites |
+
+**Scoring:** load instances with `src.model.instance.load()` and score every solution with `true_objective()`, never with the QUBO energy. Formula, reference optima and the metrics to report: [README, "Scoring solutions"](../../README.md#scoring-solutions-the-true-objective) and [docs/qubo_design.md](../../docs/qubo_design.md).

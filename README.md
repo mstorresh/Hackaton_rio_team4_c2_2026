@@ -14,6 +14,28 @@ Where should new food-access facilities be opened among the city's social-assist
 - [ ] Classical baselines (brute force, ILP, heuristics) in `src/classical/`
 - [ ] Quantum algorithms (penalty QAOA, Dicke + XY-mixer QAOA, BF-DCQO as a stretch goal) in `src/quantum/`, and benchmarking
 
+## Scoring solutions: the true objective
+
+Every solver, classical or quantum, is compared on the same function, never on its own QUBO energy:
+
+$$F(S) = \sum_i w_i \max_{j \in S} G_{ij}, \qquad |S| = p$$
+
+For each hexagon i, the best access gain any open site j gives it over the existing kitchens and restaurants (G), weighted by its vulnerability (w), summed over the city. A set with the wrong number of open sites is infeasible and is not scored.
+
+```python
+from src.model.instance import load, true_objective, newly_served
+inst = load("small")                 # or "medium"; default variant cutoff30_plan
+true_objective(inst, [1, 2, 8])      # site indices or a 0/1 vector -> 24,111
+newly_served(inst, [1, 2, 8])        # (residents, food-insecure residents) newly within 30 min
+```
+
+| Tier | Optimum S* (default variant) | F(S*) | 2nd best |
+|---|---|---|---|
+| small (10 sites, p = 3) | SA149 + SA043 + SA026 | 24,111 | 23,644 |
+| medium (20 sites, p = 4) | SA149 + SA043 + SA026 + SA003 | 30,803 | 30,336 |
+
+Report the approximation ratio F(S)/F(S*), **and** the probability of sampling S*, the share of feasible samples and the rank of the returned set: the second-best set is within 2 % of the optimum, so a ratio of 0.98 alone can hide a miss. Definitions, the other variants and the QUBO are in [docs/qubo_design.md](docs/qubo_design.md).
+
 ## Repository layout
 
 ```

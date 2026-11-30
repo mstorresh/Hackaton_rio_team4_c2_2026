@@ -27,7 +27,7 @@ Each workstream lives in its own folder. Stay inside the one you were asked to w
 - Run everything from the repo root as modules: `python -m src.<package>.<module>`.
 - Use the paths in `src/paths.py` (`DATA`, `FIGURES`, `RESULTS`), never hard-coded or relative paths.
 - Plain scripts with a module docstring that says what they do, how to run them and what they write. Match the style of `src/exploration/eda.py` and `network.py`.
-- Every quantum result is scored on the **true** coverage objective and compared with the exact optimum (brute force: C(10,3) = 120, C(20,4) = 4,845). Never report only the QUBO energy.
+- Every result, classical or quantum, is scored with `src.model.instance.true_objective()` (F(S) = Σᵢ wᵢ max_{j∈S} G[i,j], see the README section "Scoring solutions") and compared with the exact optimum (brute force: C(10,3) = 120, C(20,4) = 4,845). Never report only the QUBO energy.
 - Fix random seeds and write the parameters used (T, τ, β, λ, depth, shots) next to every result.
 - Add new dependencies to `requirements.txt`.
 
