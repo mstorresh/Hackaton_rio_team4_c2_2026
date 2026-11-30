@@ -13,13 +13,13 @@ Each workstream lives in its own folder. Stay inside the one you were asked to w
 
 | Workstream | Where |
 |---|---|
-| Data pipeline: weights, gain matrix, site values, distances, QUBO builder | `src/exploration/`, output in `results/network/<tier>/` |
+| Data pipeline: weights, gain matrix, site values, distances, QUBO builder | `src/model/`, output in `results/network/<tier>/<variant>/` |
 | Classical baselines and exact optima | `src/classical/` |
 | QAOA, XY-QAOA, BF-DCQO | `src/quantum/` |
 | Route (TSP / VRP), maps | `src/classical/` for solvers, `figures/` for maps |
 | Benchmarks, scaling plots, pitch | `results/`, `figures/` |
 
-- `results/network/<tier>/` is the contract between the pipeline and the solvers. Solvers read it, they never rebuild the model themselves. Changing its file names or formats breaks other people's code: do it only when asked, and say so in the commit message.
+- `results/network/<tier>/<variant>/` is the contract between the pipeline and the solvers. Solvers load it with `src.model.instance.load()` and score with its `true_objective()`; they never rebuild the model themselves. Modelling decisions are in `docs/qubo_design.md`. Changing its file names or formats breaks other people's code: do it only when asked, and say so in the commit message.
 - Shared files (`README.md`, the plan, `requirements.txt`, `src/paths.py`, this file): make small, targeted edits; never rewrite them wholesale. Re-read them right before editing, since someone else may have just changed them.
 
 ## Code conventions
@@ -27,7 +27,7 @@ Each workstream lives in its own folder. Stay inside the one you were asked to w
 - Run everything from the repo root as modules: `python -m src.<package>.<module>`.
 - Use the paths in `src/paths.py` (`DATA`, `FIGURES`, `RESULTS`), never hard-coded or relative paths.
 - Plain scripts with a module docstring that says what they do, how to run them and what they write. Match the style of `src/exploration/eda.py` and `network.py`.
-- Every quantum result is scored on the **true** coverage objective and compared with the exact optimum (brute force: C(10,3) = 120, C(20,4) = 4,845). Never report only the QUBO energy.
+- Every result, classical or quantum, is scored with `src.model.instance.true_objective()` (F(S) = Σᵢ wᵢ max_{j∈S} G[i,j], see the README section "Scoring solutions") and compared with the exact optimum (brute force: C(10,3) = 120, C(20,4) = 4,845). Never report only the QUBO energy.
 - Fix random seeds and write the parameters used (T, τ, β, λ, depth, shots) next to every result.
 - Add new dependencies to `requirements.txt`.
 
