@@ -30,6 +30,50 @@ One binary variable xⱼ per candidate site j (1 = open), exactly p of them open
 
    vⱼ = Σᵢ wᵢ G[i,j] (site j alone) and overlapⱼₖ = Σᵢ wᵢ min(G[i,j], G[i,k]) (the coverage j and k share). The third-order term + Σ_{j<k<l} tripleⱼₖₗ xⱼxₖxₗ, tripleⱼₖₗ = Σᵢ wᵢ min(G[i,j], G[i,k], G[i,l]), makes it exact for p = 3 (`hubo3()`). The full QUBO, with delivery cost and the penalty for Σx = p, is decision 9.
 
+## True objective (for comparing solvers)
+
+Every solver, classical or quantum, is scored on the same function, **not** on its own energy:
+
+$$
+F(S) \;=\; \sum_{i=1}^{6167} w_i \,\max_{j \in S} G_{ij}, \qquad |S| = p
+$$
+
+- **In words:** for each hexagon, take the best access gain any open site gives it (over the existing facilities), weight it by wᵢ, and add up.
+- **Code:** `true_objective(inst, x)`, with x a 0/1 vector or a list of site indices.
+- **Feasibility:** F is only defined for |S| = p. A sample with the wrong number of open sites counts as **infeasible**; report it as such, never score it.
+- **Units:** `cutoff30_pop`: people newly within 30 min. `cutoff30_plan`: vulnerability-weighted people newly within 30 min (people × insecurity × affordability × food environment). `decay20_*`: the same, but with partial credit for shorter trips.
+- **Not in F:** delivery cost. If a solver runs with β > 0, compare it on F and report the route length (from the TSP module) separately.
+
+**How F differs from the QUBO energy E(x):**
+
+| | True objective F(S) | QUBO energy E(x) |
+|---|---|---|
+| Direction | maximise | minimise |
+| Overlaps | exact (max over open sites) | second order (pairs only); 3-body with `hubo3()` |
+| Scale | raw weighted people | divided by C (and D) |
+| Delivery cost | no | yes if β > 0 |
+| Cardinality | only feasible sets | penalty λ(Σx − p)² |
+
+**Reference values** (exhaustive search over all C(N, p) sets, `python -m src.model.check`):
+
+| Tier | Variant | Optimum S* | F(S*) | 2nd best | Median set | Worst set |
+|---|---|---|---|---|---|---|
+| small | cutoff30_plan | SA149 + SA043 + SA026 | 24,111 | 23,644 | 13,984 | 6,434 |
+| medium | cutoff30_plan | SA149 + SA043 + SA026 + SA003 | 30,803 | 30,336 | 13,128 | 2,094 |
+| small | cutoff30_pop | SA054 + SA008 + SA026 | 595,226 | 572,459 | 354,168 | 103,333 |
+| medium | cutoff30_pop | SA008 + SA027 + SA026 + SA013 | 689,774 | 676,814 | 297,363 | 24,216 |
+| small | decay20_plan | SA146 + SA054 + SA026 | 6,354 | 6,239 | 4,373 | 2,451 |
+| medium | decay20_plan | SA146 + SA026 + SA013 + SA003 | 8,918 | 8,719 | 4,670 | 1,108 |
+
+**Metrics to report** for a solver that returns samples S₁, S₂, …:
+
+- **Approximation ratio** F(S_best) / F(S*), and the mean over feasible samples.
+- **Probability of the optimum:** share of samples equal to S*.
+- **Feasible share:** share of samples with exactly p sites open.
+- **Rank** of the returned set among all C(N, p) sets.
+
+The approximation ratio alone hides a lot: the second-best set is within 2–4 % of the optimum, so a ratio of 0.98 can still mean the optimum was missed. Always report the probability of the optimum and the rank as well.
+
 ## Cost function
 
 Solvers **minimise** this energy over x ∈ {0,1}ᴺ (built by `qubo(inst, beta, lam)`):
