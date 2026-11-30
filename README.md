@@ -9,9 +9,10 @@ Where should new food-access facilities be opened among the city's social-assist
 - [x] Exploratory data analysis ([docs/eda_analysis.md](docs/eda_analysis.md), `src/exploration/eda.py`)
 - [x] Literature review on QUBO, QAOA, DCQO and classical location models ([docs/papers/README.md](docs/papers/README.md))
 - [x] Territory as a network: nodes and links ([docs/network_design.md](docs/network_design.md), `src/exploration/network.py`)
+- [x] Approach plan ([Rio Quantum Hack 2026 — Challenge 2 Approach Plan.md](<Rio Quantum Hack 2026 — Challenge 2 Approach Plan.md>))
 - [ ] Problem formulation (objective, constraints, QUBO/HUBO)
 - [ ] Classical baselines (brute force, ILP, heuristics) in `src/classical/`
-- [ ] Quantum algorithms (QAOA, XY-mixer QAOA, DCQO / BF-DCQO) in `src/quantum/`, and benchmarking
+- [ ] Quantum algorithms (penalty QAOA, Dicke + XY-mixer QAOA, BF-DCQO as a stretch goal) in `src/quantum/`, and benchmarking
 
 ## Repository layout
 
