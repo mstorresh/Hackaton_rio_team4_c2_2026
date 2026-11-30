@@ -1,0 +1,73 @@
+# QUBO design – decisions and interface
+
+How the site-selection model in `src/model/` is built, and the choices behind it. The approach plan sets the overall method; this file records the concrete decisions taken while implementing it, so every teammate (and every Claude session) uses the same ones.
+
+```bash
+python -m src.model.build                          # default variant cutoff30_plan
+python -m src.model.build --weights pop            # cutoff30_pop (checks, sensitivity)
+python -m src.model.build --access decay --tau 20  # decay20_plan (sensitivity)
+python -m src.model.check                          # sanity checks + results/network/encoding_report.csv
+```
+
+## Interface for solvers
+
+Solvers never rebuild the model. They load an instance and score with the shared functions:
+
+```python
+from src.model.instance import load, true_objective, newly_served, qubo, ising, hubo3, lambda_min
+
+inst = load("small")                        # or load("medium", "decay20_plan")
+Q, offset = qubo(inst, beta=0.0)            # minimise x^T Q x + offset (upper-triangular Q)
+Q0, _ = qubo(inst, penalty=False)           # no penalty: for XY-mixer QAOA (sum x = p kept by the circuit)
+h, J, c = ising(Q, offset)                  # E = sum h z + sum_{i<j} J z z + c, with x = (1 - z) / 2
+true_objective(inst, x)                     # the score to report: sum_i w_i max_{j in S} G_ij
+newly_served(inst, x)                       # (residents, food-insecure residents) newly within 30 min
+```
+
+- `x` is a 0/1 vector of length N or a list of site indices.
+- **Qubit j = site `inst.sites[j]`**, in the `tiers.json` order (the challenge's numbering 0..N−1).
+- Qiskit bitstrings are little-endian: x[j] is the j-th character **from the right**.
+- In `inst.d`, index 0 is the CEASA-RJ depot and site j is index j + 1.
+
+Files: `results/network/<tier>/<variant>/instance.npz` (arrays) and `meta.json` (config, scales, site list, p). Arrays: `w`, `G`, `pop`, `insecure`, `new30`, `v`, `overlap`, `triple`, `d` (shapes in `src/model/instance.py`).
+
+## Decisions
+
+| # | Decision | Why / alternative |
+|---|---|---|
+| 1 | **Fixed p** from `tiers.json`: small = 3 of 10, medium = 4 of 20. | Same instances as every other team. `docs/network_design.md` talks of "as few CRAS as possible"; that is a different (variable-p) problem, not done here. |
+| 2 | **Communities = the 6,167 H3 hexagons.** | Only unit with population, income and travel times. |
+| 3 | **Default access: 30-min cutoff**, A(t) = 1 if t ≤ 30. **Sensitivity: decay** exp(−t/τ), τ = 20 min. | Cutoff is easy to explain and matches the headline metric. |
+| 4 | **Blank travel time = no access** (A = 0) under both forms, never dropped. | Blank means "not reachable within 60 min". |
+| 5 | **Gain over existing facilities:** G = max(0, A(t_ij) − max over the 58 existing kitchens/restaurants of A(t_ik)). | A CRAS next to an existing kitchen adds ≈ 0. |
+| 6 | **Default weights (`plan`):** w = population × insecurity × affordability × food environment. Insecurity = moderate + severe share of the hexagon's Planning Area. Affordability = min(1, 723.75 / per-capita income). Food environment = 1 − fresh / (fresh + ultra + 1), outlets within 1 km. | As in the plan. Multiplicative: a hexagon must be poor, insecure **and** badly served to weigh much. `pop` variant (w = residents) for checks and sensitivity. |
+| 7 | **Missing income (132 hexagons, 13 k residents):** population-weighted mean of the 6 nearest hexagons with income. | Their census tracts have no income either, so the plan's "impute from tracts" is impossible. The tract formula itself reproduces the given income exactly (r = 0.999998). |
+| 8 | **Distances:** 1.35 × straight-line km between planar coordinates, (N+1)×(N+1). | No road network supplied; the detour factor is a stated assumption. Same matrix for the TSP. |
+| 9 | **QUBO = maximise coverage, exported as minimisation:** E(x) = −(Σ vⱼxⱼ − Σ overlapⱼₖxⱼxₖ)/C + β(Σ d₀ⱼxⱼ + Σ dⱼₖxⱼxₖ)/D + λ(Σx − p)². | C = max vⱼ and D = max d, so coverage and distance terms are both O(1). |
+| 10 | **β = 0 by default; β is a sweep, not a fixed value.** | The pairwise dⱼₖ term rewards sites close to each other, which pulls against the overlap term, and Σ over pairs is not a route length (p = 4: 6 pairs, 3 legs between sites). Report results as a function of β. |
+| 11 | **λ = 1.05 × λ_min**, λ_min = maxⱼ (|linearⱼ| + Σₖ |quadⱼₖ|). | With λ > λ_min, removing a site from an over-full state (or adding one to an under-full state) always lowers the energy, so every minimiser is feasible (checked over all 2²⁰ states). It is conservative; QAOA users may tune it lower and must report feasibility. Small ≈ 1.09, medium ≈ 1.35 at β = 0. |
+| 12 | **3-body terms exported** (`triple`, `hubo3()`). | max(a, b, c) = a + b + c − Σ pair mins + min(a, b, c) exactly, so QUBO + 3-body terms is exact for p = 3. Input for the HUBO BF-DCQO stretch goal. |
+| 13 | **Score every solver on `true_objective`**, not on QUBO energy; report people with `newly_served`. | The QUBO is a second-order approximation of coverage. |
+
+## Results so far (`results/network/encoding_report.csv`)
+
+The approximation risk turned out to be small on these instances: in all six cases the QUBO optimum (and the QUBO + 3-body optimum) **is** the true optimum.
+
+| Tier | Variant | True optimum = QUBO optimum | Newly within 30 min | of which food-insecure |
+|---|---|---|---|---|
+| small | cutoff30_plan | SA149 + SA043 + SA026 | 320 k | 62 k |
+| medium | cutoff30_plan | SA149 + SA043 + SA026 + SA003 | 381 k | 76 k |
+| small | cutoff30_pop | SA054 + SA008 + SA026 | 595 k | 69 k |
+| medium | cutoff30_pop | SA008 + SA027 + SA026 + SA013 | 690 k | 76 k |
+| small | decay20_plan | SA146 + SA054 + SA026 | 546 k | 72 k |
+| medium | decay20_plan | SA146 + SA026 + SA013 + SA003 | 459 k | 74 k |
+
+- **The weights decide where:** vulnerability weights pull sites to the West Zone (AP5); counting every resident equally pulls them to the South Zone (SA054) and the North (SA008), which reach more people but fewer vulnerable ones per site.
+- **SA026 is chosen in every case**, a robust pick.
+- Checks: with w = population, site values equal the EDA's `new_pop_30min` (error < 10⁻¹⁰), and all 10 small-tier sites newly serve 912,546 people (as in `network_design.md`).
+
+## Open questions
+
+- β: which delivery-cost weight to present, once the TSP module gives real route lengths.
+- Whether to replace the per-Planning-Area insecurity with something finer (only 5 values today).
+- Combining the weights as a sum instead of a product (plan: sensitivity check), not built yet.

@@ -10,7 +10,7 @@ Where should new food-access facilities be opened among the city's social-assist
 - [x] Literature review on QUBO, QAOA, DCQO and classical location models ([docs/papers/README.md](docs/papers/README.md))
 - [x] Territory as a network: nodes and links ([docs/network_design.md](docs/network_design.md), `src/exploration/network.py`)
 - [x] Approach plan ([Rio Quantum Hack 2026 — Challenge 2 Approach Plan.md](<Rio Quantum Hack 2026 — Challenge 2 Approach Plan.md>))
-- [ ] Problem formulation (objective, constraints, QUBO/HUBO)
+- [x] Problem formulation: weights, gain matrix, QUBO/HUBO builder ([docs/qubo_design.md](docs/qubo_design.md), `src/model/`)
 - [ ] Classical baselines (brute force, ILP, heuristics) in `src/classical/`
 - [ ] Quantum algorithms (penalty QAOA, Dicke + XY-mixer QAOA, BF-DCQO as a stretch goal) in `src/quantum/`, and benchmarking
 
@@ -21,15 +21,18 @@ data/                    challenge data, not versioned (see data/read-data.md)
 docs/                    challenge statement, analyses and literature notes
   eda_analysis.md        EDA results, every figure explained
   network_design.md      territory as a network: nodes, links, communities
+  qubo_design.md         QUBO decisions and the interface solvers use
   papers/README.md       literature on QUBO, QAOA, DCQO and location models
 src/                     all the code
   paths.py               project paths (data/, figures/, results/)
   exploration/           data understanding
     eda.py               exploratory data analysis
     network.py           draws the territorial network (nodes and links)
+  model/                 instances and QUBO: build.py (writes results/network/), instance.py (load, score, QUBO, Ising), check.py
   classical/             classical baselines (brute force, ILP, heuristics, TSP)
   quantum/               quantum solvers (QAOA, XY-QAOA, DCQO / BF-DCQO)
 figures/                 generated plots (eda/, network/)
+results/network/         built instances, one folder per tier and variant
 ```
 
 ## How to run
@@ -40,6 +43,8 @@ Run everything from the repository root, as modules, after copying the challenge
 pip install -r requirements.txt
 python -m src.exploration.eda              # figures/eda/, a few minutes
 python -m src.exploration.network 30       # figures/network/, T = 30 min
+python -m src.model.build                  # results/network/<tier>/cutoff30_plan/
+python -m src.model.check                  # sanity checks, encoding_report.csv
 ```
 
 ## Key EDA findings

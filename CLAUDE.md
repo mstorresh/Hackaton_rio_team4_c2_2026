@@ -13,13 +13,13 @@ Each workstream lives in its own folder. Stay inside the one you were asked to w
 
 | Workstream | Where |
 |---|---|
-| Data pipeline: weights, gain matrix, site values, distances, QUBO builder | `src/exploration/`, output in `results/network/<tier>/` |
+| Data pipeline: weights, gain matrix, site values, distances, QUBO builder | `src/model/`, output in `results/network/<tier>/<variant>/` |
 | Classical baselines and exact optima | `src/classical/` |
 | QAOA, XY-QAOA, BF-DCQO | `src/quantum/` |
 | Route (TSP / VRP), maps | `src/classical/` for solvers, `figures/` for maps |
 | Benchmarks, scaling plots, pitch | `results/`, `figures/` |
 
-- `results/network/<tier>/` is the contract between the pipeline and the solvers. Solvers read it, they never rebuild the model themselves. Changing its file names or formats breaks other people's code: do it only when asked, and say so in the commit message.
+- `results/network/<tier>/<variant>/` is the contract between the pipeline and the solvers. Solvers load it with `src.model.instance.load()` and score with its `true_objective()`; they never rebuild the model themselves. Modelling decisions are in `docs/qubo_design.md`. Changing its file names or formats breaks other people's code: do it only when asked, and say so in the commit message.
 - Shared files (`README.md`, the plan, `requirements.txt`, `src/paths.py`, this file): make small, targeted edits; never rewrite them wholesale. Re-read them right before editing, since someone else may have just changed them.
 
 ## Code conventions
