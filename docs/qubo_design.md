@@ -30,6 +30,46 @@ One binary variable xⱼ per candidate site j (1 = open), exactly p of them open
 
    vⱼ = Σᵢ wᵢ G[i,j] (site j alone) and overlapⱼₖ = Σᵢ wᵢ min(G[i,j], G[i,k]) (the coverage j and k share). The third-order term + Σ_{j<k<l} tripleⱼₖₗ xⱼxₖxₗ, tripleⱼₖₗ = Σᵢ wᵢ min(G[i,j], G[i,k], G[i,l]), makes it exact for p = 3 (`hubo3()`). The full QUBO, with delivery cost and the penalty for Σx = p, is decision 9.
 
+## Cost function
+
+Solvers **minimise** this energy over x ∈ {0,1}ᴺ (built by `qubo(inst, beta, lam)`):
+
+$$
+E(x) \;=\; \underbrace{-\frac{1}{C}\Big(\sum_j v_j x_j \;-\; \sum_{j<k} \mathrm{overlap}_{jk}\, x_j x_k\Big)}_{\text{coverage, to maximise}}
+\;+\; \underbrace{\frac{\beta}{D}\Big(\sum_j d_{0j}\, x_j \;+\; \sum_{j<k} d_{jk}\, x_j x_k\Big)}_{\text{delivery cost}}
+\;+\; \underbrace{\lambda\Big(\sum_j x_j - p\Big)^2}_{\text{open exactly } p}
+$$
+
+| Symbol | Meaning | Default |
+|---|---|---|
+| vⱼ, overlapⱼₖ | site value and shared coverage, from the Objective section | – |
+| C | max over j of vⱼ: scales the coverage term to O(1) | – |
+| dⱼₖ | 1.35 × straight-line km; index 0 = CEASA-RJ depot, site j = index j + 1 | – |
+| D | the largest entry of d: scales the distance term to O(1) | – |
+| β | weight of delivery cost against coverage | **0** (sweep it, decision 10) |
+| λ | penalty weight | **1.05 × λ_min** (decision 11): ≈ 1.14 small, ≈ 1.42 medium at β = 0 |
+| p | sites to open | 3 small, 4 medium |
+
+**As a matrix**, E(x) = xᵀQx + offset with Q upper-triangular (xⱼ² = xⱼ, so linear terms sit on the diagonal):
+
+- Qⱼⱼ = −vⱼ/C + β d₀ⱼ/D + λ(1 − 2p)
+- Qⱼₖ = overlapⱼₖ/C + β dⱼₖ/D + 2λ  (j < k)
+- offset = λp²
+
+On a feasible x (Σx = p) the penalty is 0, so E(x) = −(coverage approximation)/C + β · (delivery cost)/D.
+
+**Ising form** (`ising(Q, offset)`), with xⱼ = (1 − zⱼ)/2 and zⱼ ∈ {+1, −1} (z = −1 means open):
+
+- E = Σⱼ hⱼ zⱼ + Σ_{j<k} Jⱼₖ zⱼ zₖ + c
+- Jⱼₖ = Qⱼₖ/4, hⱼ = −Qⱼⱼ/2 − Σ_{k≠j} Qⱼₖ/4, c = offset + Σⱼ Qⱼⱼ/2 + Σ_{j<k} Qⱼₖ/4
+
+**Variants:**
+
+- `qubo(inst, penalty=False)` drops the λ term. Use it with constraint-preserving circuits (Dicke state + XY mixer), which keep Σx = p by construction.
+- `hubo3(inst)` returns the extra 3-body terms −tripleⱼₖₗ/C · xⱼxₖxₗ. Added to E, they make the coverage part exact for p = 3.
+
+**Scale warning for penalty-based solvers.** With the default λ, the penalty dominates Q. In the small tier every off-diagonal entry is ≈ 2.29 (= 2λ), and the overlaps add only 0–0.18 on top; the diagonal is ≈ −5.9 to −6.7 (medium: off-diagonal ≈ 2.84–3.02, diagonal ≈ −9.9 to −10.9). The optimum is still the lowest energy (checked), but the signal that ranks feasible sets is small next to the penalty. Penalty QAOA will likely need λ tuned below the safe default (report the feasible-sample share); the XY-mixer version avoids the issue.
+
 ## Interface for solvers
 
 Solvers never rebuild the model. They load an instance and score with the shared functions:
@@ -66,7 +106,7 @@ Files: `results/network/<tier>/<variant>/instance.npz` (arrays) and `meta.json` 
 | 8 | **Distances:** 1.35 × straight-line km between planar coordinates, (N+1)×(N+1). | No road network supplied; the detour factor is a stated assumption. Same matrix for the TSP. |
 | 9 | **QUBO = maximise coverage, exported as minimisation:** E(x) = −(Σ vⱼxⱼ − Σ overlapⱼₖxⱼxₖ)/C + β(Σ d₀ⱼxⱼ + Σ dⱼₖxⱼxₖ)/D + λ(Σx − p)². | C = max vⱼ and D = max d, so coverage and distance terms are both O(1). |
 | 10 | **β = 0 by default; β is a sweep, not a fixed value.** | The pairwise dⱼₖ term rewards sites close to each other, which pulls against the overlap term, and Σ over pairs is not a route length (p = 4: 6 pairs, 3 legs between sites). Report results as a function of β. |
-| 11 | **λ = 1.05 × λ_min**, λ_min = maxⱼ (|linearⱼ| + Σₖ |quadⱼₖ|). | With λ > λ_min, removing a site from an over-full state (or adding one to an under-full state) always lowers the energy, so every minimiser is feasible (checked over all 2²⁰ states). It is conservative; QAOA users may tune it lower and must report feasibility. Small ≈ 1.09, medium ≈ 1.35 at β = 0. |
+| 11 | **λ = 1.05 × λ_min**, λ_min = maxⱼ (|linearⱼ| + Σₖ |quadⱼₖ|). | With λ > λ_min, removing a site from an over-full state (or adding one to an under-full state) always lowers the energy, so every minimiser is feasible (checked over all 2²⁰ states). It is conservative; QAOA users may tune it lower and must report feasibility. λ_min ≈ 1.09 small, ≈ 1.35 medium at β = 0. |
 | 12 | **3-body terms exported** (`triple`, `hubo3()`). | max(a, b, c) = a + b + c − Σ pair mins + min(a, b, c) exactly, so QUBO + 3-body terms is exact for p = 3. Input for the HUBO BF-DCQO stretch goal. |
 | 13 | **Score every solver on `true_objective`**, not on QUBO energy; report people with `newly_served`. | The QUBO is a second-order approximation of coverage. |
 
