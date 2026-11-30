@@ -46,7 +46,8 @@ def base_map(ax, title):
         for poly in f["geometry"]["coordinates"]:
             ring = np.array(poly[0])
             ax.plot(ring[:, 0], ring[:, 1], color="k", lw=0.6)
-        c = np.array(max(f["geometry"]["coordinates"], key=lambda p: len(p[0]))[0]).mean(axis=0)
+        area = lambda r: abs(np.dot(r[:, 0], np.roll(r[:, 1], 1)) - np.dot(r[:, 1], np.roll(r[:, 0], 1)))  # shoelace
+        c = max((np.array(p[0]) for p in f["geometry"]["coordinates"]), key=area).mean(axis=0)
         ax.text(*c, f"AP{f['properties']['codapnum']}", fontsize=9, weight="bold", ha="center")  # 'id' skips 5
     ax.set_aspect(1 / np.cos(np.radians(-22.9)))
     ax.set_title(title)
