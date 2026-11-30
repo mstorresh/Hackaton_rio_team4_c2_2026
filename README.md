@@ -9,8 +9,9 @@ Where should new food-access facilities be opened among the city's social-assist
 - [x] Exploratory data analysis ([docs/eda_analysis.md](docs/eda_analysis.md), `src/exploration/eda.py`)
 - [x] Literature review on QUBO, QAOA, DCQO and classical location models ([docs/papers/README.md](docs/papers/README.md))
 - [x] Territory as a network: nodes and links ([docs/network_design.md](docs/network_design.md), `src/exploration/network.py`)
-- [ ] Problem formulation (objective, constraints, QUBO/HUBO)
-- [ ] Classical baselines (brute force, ILP, heuristics) in `src/classical/`
+- [x] Problem formulation: coverage of food-insecure residents minus a cost λ per CRAS ([docs/classical.md](docs/classical.md))
+- [x] Classical solvers: brute force and ILP, exact ([docs/classical.md](docs/classical.md), `src/classical/`)
+- [ ] Delivery route (TSP) from CEASA-RJ
 - [ ] Quantum algorithms (QAOA, XY-mixer QAOA, DCQO / BF-DCQO) in `src/quantum/`, and benchmarking
 
 ## Repository layout
@@ -20,15 +21,17 @@ data/                    challenge data, not versioned (see data/read-data.md)
 docs/                    challenge statement, analyses and literature notes
   eda_analysis.md        EDA results, every figure explained
   network_design.md      territory as a network: nodes, links, communities
+  classical.md           formulation, food-insecurity estimate, classical results
   papers/README.md       literature on QUBO, QAOA, DCQO and location models
 src/                     all the code
   paths.py               project paths (data/, figures/, results/)
   exploration/           data understanding
     eda.py               exploratory data analysis
     network.py           draws the territorial network (nodes and links)
-  classical/             classical baselines (brute force, ILP, heuristics, TSP)
+  classical/             exact classical solvers (brute force, ILP)
   quantum/               quantum solvers (QAOA, XY-QAOA, DCQO / BF-DCQO)
-figures/                 generated plots (eda/, network/)
+figures/                 generated plots (eda/, network/, classical/)
+results/                 generated tables (classical/)
 ```
 
 ## How to run
@@ -39,6 +42,7 @@ Run everything from the repository root, as modules, after copying the challenge
 pip install -r requirements.txt
 python -m src.exploration.eda              # figures/eda/, a few minutes
 python -m src.exploration.network 30       # figures/network/, T = 30 min
+python -m src.classical.run                # results/classical/, figures/classical/
 ```
 
 ## Key EDA findings
