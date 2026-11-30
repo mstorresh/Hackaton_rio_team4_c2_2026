@@ -14,7 +14,8 @@ Where should new food-access facilities be opened among the city's social-assist
 - [x] Classical formulation: coverage of food-insecure residents minus a cost λ per CRAS ([docs/classical.md](docs/classical.md))
 - [x] Classical solvers: brute force and ILP, exact ([docs/classical.md](docs/classical.md), `src/classical/`)
 - [ ] Delivery route (TSP) from CEASA-RJ
-- [ ] Quantum algorithms (QAOA, XY-mixer QAOA, DCQO / BF-DCQO) in `src/quantum/`, and benchmarking
+- [x] QAOA: penalty and XY-mixer, depth sweep, scaling N = 6–22 (Qiskit Aer, cross-checked with Ket; [src/quantum/README.md](src/quantum/README.md))
+- [ ] BF-DCQO, all-47 decomposition, and benchmarking against the classical baselines
 
 ## Scoring solutions: the true objective
 
@@ -71,6 +72,8 @@ python -m src.exploration.network 30       # figures/network/, T = 30 min
 python -m src.model.build                  # results/network/<tier>/cutoff30_plan/
 python -m src.model.check                  # sanity checks, encoding_report.csv, reference_optima.csv
 python -m src.classical.run                # results/classical/, figures/classical/
+python -m src.quantum.check                # QAOA consistency checks (Aer vs Ket)
+python -m src.quantum.qaoa --tier small    # QAOA; see src/quantum/README.md for all runs
 ```
 
 ## Key EDA findings

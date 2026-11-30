@@ -1,0 +1,352 @@
+{
+ "tier": "medium",
+ "variant": "cutoff30_plan",
+ "n": 20,
+ "p": 4,
+ "sites": [
+  "SA146",
+  "SA149",
+  "SA043",
+  "SA066",
+  "SA015",
+  "SA054",
+  "SA008",
+  "SA027",
+  "SA026",
+  "SA056",
+  "SA013",
+  "SA045",
+  "SA053",
+  "SA003",
+  "SA007",
+  "SA010",
+  "SA123",
+  "SA050",
+  "SA073",
+  "SA002"
+ ],
+ "F_opt": 30802.59373689896,
+ "opt_set": [
+  "SA149",
+  "SA043",
+  "SA026",
+  "SA003"
+ ],
+ "mixer": "x",
+ "objective": "gibbs",
+ "alpha": null,
+ "eta": 5.0,
+ "lam": 1.4185515506444508,
+ "beta_distance": 0.0,
+ "three_body": false,
+ "optimizer": "COBYLA",
+ "maxiter": 300,
+ "grid": 16,
+ "shots": 1024,
+ "seed": 0,
+ "simulator": "qiskit-aer statevector, double precision",
+ "qiskit": "2.6.2",
+ "qiskit_aer": "0.18.4",
+ "depths": [
+  {
+   "depth": 1,
+   "gammas": [
+    4.4023427583859505
+   ],
+   "betas": [
+    0.740651315393802
+   ],
+   "gammas_scaled": [
+    1.881245064480542
+   ],
+   "sigma": 0.4273281676891217,
+   "loss": 5.33220874154862,
+   "note": "transferred from results/quantum/small/cutoff30_plan/qaoa_x_gibbs.json",
+   "evaluations": 2,
+   "seconds": 2.68,
+   "gates": {
+    "depth": 117,
+    "cx": 380,
+    "total": 690,
+    "ops": {
+     "cx": 380,
+     "rz": 270,
+     "sx": 40
+    },
+    "initial_state": "Hadamard on 20 qubits"
+   },
+   "energy": 2.1231288050077755,
+   "p_opt": 0.00244972368496727,
+   "p_opt_random": 9.5367431640625e-07,
+   "p_feasible": 0.24136875099038252,
+   "p_feasible_random": 0.004620552062988281,
+   "expected_ratio_feasible": 0.6307515442472482,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 270,
+   "shots_opt": 1,
+   "best_set": [
+    "SA149",
+    "SA043",
+    "SA026",
+    "SA003"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.6207314038670152,
+   "most_likely_set": [
+    "SA043",
+    "SA026",
+    "SA003",
+    "SA073"
+   ],
+   "most_likely_ratio": 0.7998005099306678
+  },
+  {
+   "depth": 2,
+   "gammas": [
+    4.402329587570162,
+    0.008273330796105347
+   ],
+   "betas": [
+    0.7392804098385102,
+    0.0016309955201659473
+   ],
+   "gammas_scaled": [
+    1.8812394362199643,
+    0.00353542728978568
+   ],
+   "sigma": 0.4273281676891217,
+   "loss": 5.3299369627212965,
+   "note": "transferred from results/quantum/small/cutoff30_plan/qaoa_x_gibbs.json",
+   "evaluations": 2,
+   "seconds": 4.1,
+   "gates": {
+    "depth": 182,
+    "cx": 760,
+    "total": 1360,
+    "ops": {
+     "cx": 760,
+     "rz": 520,
+     "sx": 80
+    },
+    "initial_state": "Hadamard on 20 qubits"
+   },
+   "energy": 2.1233176645837584,
+   "p_opt": 0.0024552771222371905,
+   "p_opt_random": 9.5367431640625e-07,
+   "p_feasible": 0.24134147428062372,
+   "p_feasible_random": 0.004620552062988281,
+   "expected_ratio_feasible": 0.6308990370098708,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 242,
+   "shots_opt": 1,
+   "best_set": [
+    "SA149",
+    "SA043",
+    "SA026",
+    "SA003"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.6196184655105291,
+   "most_likely_set": [
+    "SA043",
+    "SA026",
+    "SA003",
+    "SA073"
+   ],
+   "most_likely_ratio": 0.7998005099306678
+  },
+  {
+   "depth": 3,
+   "gammas": [
+    4.441925046284731,
+    3.2621327792802095,
+    1.0100668780743864
+   ],
+   "betas": [
+    0.7434036440756991,
+    -0.10123605197189972,
+    0.21864220196317047
+   ],
+   "gammas_scaled": [
+    1.8981596910412712,
+    1.394001223328434,
+    0.431630028250999
+   ],
+   "sigma": 0.4273281676891217,
+   "loss": 11.381454571400276,
+   "note": "transferred from results/quantum/small/cutoff30_plan/qaoa_x_gibbs.json",
+   "evaluations": 2,
+   "seconds": 2.35,
+   "gates": {
+    "depth": 247,
+    "cx": 1140,
+    "total": 2030,
+    "ops": {
+     "cx": 1140,
+     "rz": 770,
+     "sx": 120
+    },
+    "initial_state": "Hadamard on 20 qubits"
+   },
+   "energy": 21.564920425297036,
+   "p_opt": 4.830447851803733e-06,
+   "p_opt_random": 9.5367431640625e-07,
+   "p_feasible": 0.15630870485050535,
+   "p_feasible_random": 0.004620552062988281,
+   "expected_ratio_feasible": 0.364399791421991,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 150,
+   "shots_opt": 0,
+   "best_set": [
+    "SA043",
+    "SA026",
+    "SA003",
+    "SA073"
+   ],
+   "best_ratio": 0.7998005099306678,
+   "best_rank": 109,
+   "mean_ratio_feasible_shots": 0.3562060609554615,
+   "most_likely_set": [
+    "SA026",
+    "SA007",
+    "SA010",
+    "SA073"
+   ],
+   "most_likely_ratio": 0.3923374891163643
+  },
+  {
+   "depth": 4,
+   "gammas": [
+    4.413007049562381,
+    4.322850174857748,
+    2.4292810153642064,
+    0.9270267733334304
+   ],
+   "betas": [
+    0.7319196050395038,
+    0.2847090713156861,
+    0.31844426956128186,
+    0.15532726778429806
+   ],
+   "gammas_scaled": [
+    1.8858022164886692,
+    1.8472756444165608,
+    1.0381002050975554,
+    0.39614465244733355
+   ],
+   "sigma": 0.4273281676891217,
+   "loss": 5.026256513946192,
+   "note": "transferred from results/quantum/small/cutoff30_plan/qaoa_x_gibbs.json",
+   "evaluations": 2,
+   "seconds": 2.87,
+   "gates": {
+    "depth": 312,
+    "cx": 1520,
+    "total": 2700,
+    "ops": {
+     "cx": 1520,
+     "rz": 1020,
+     "sx": 160
+    },
+    "initial_state": "Hadamard on 20 qubits"
+   },
+   "energy": 7.078321992547618,
+   "p_opt": 0.003586813763265381,
+   "p_opt_random": 9.5367431640625e-07,
+   "p_feasible": 0.3754802311084898,
+   "p_feasible_random": 0.004620552062988281,
+   "expected_ratio_feasible": 0.6128722046091966,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 380,
+   "shots_opt": 2,
+   "best_set": [
+    "SA149",
+    "SA043",
+    "SA026",
+    "SA003"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.6116135655179256,
+   "most_likely_set": [
+    "SA043",
+    "SA026",
+    "SA003",
+    "SA010"
+   ],
+   "most_likely_ratio": 0.8042001394280259
+  },
+  {
+   "depth": 5,
+   "gammas": [
+    4.416296007213101,
+    4.337255218923515,
+    2.4157305972943797,
+    0.9179035232775092,
+    -0.040644140313559604
+   ],
+   "betas": [
+    0.7083449033945913,
+    0.3022390320359684,
+    0.3228546071378213,
+    0.15708216790767965,
+    -0.006533420025166911
+   ],
+   "gammas_scaled": [
+    1.8872076807351588,
+    1.853431325502666,
+    1.0323097297723547,
+    0.3922460307175671,
+    -0.01736838600749299
+   ],
+   "sigma": 0.4273281676891217,
+   "loss": 5.322147701341715,
+   "note": "transferred from results/quantum/small/cutoff30_plan/qaoa_x_gibbs.json",
+   "evaluations": 2,
+   "seconds": 3.26,
+   "gates": {
+    "depth": 377,
+    "cx": 1900,
+    "total": 3370,
+    "ops": {
+     "cx": 1900,
+     "rz": 1270,
+     "sx": 200
+    },
+    "initial_state": "Hadamard on 20 qubits"
+   },
+   "energy": 6.986732097296982,
+   "p_opt": 0.002641407339864468,
+   "p_opt_random": 9.5367431640625e-07,
+   "p_feasible": 0.3880107101940482,
+   "p_feasible_random": 0.004620552062988281,
+   "expected_ratio_feasible": 0.5891342193180027,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 386,
+   "shots_opt": 3,
+   "best_set": [
+    "SA149",
+    "SA043",
+    "SA026",
+    "SA003"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.5834554919298611,
+   "most_likely_set": [
+    "SA043",
+    "SA026",
+    "SA003",
+    "SA010"
+   ],
+   "most_likely_ratio": 0.8042001394280259
+  }
+ ]
+}

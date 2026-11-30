@@ -1,0 +1,331 @@
+{
+ "tier": "small",
+ "variant": "cutoff30_plan",
+ "n": 10,
+ "p": 3,
+ "sites": [
+  "SA146",
+  "SA149",
+  "SA043",
+  "SA066",
+  "SA015",
+  "SA054",
+  "SA008",
+  "SA027",
+  "SA026",
+  "SA056"
+ ],
+ "F_opt": 24110.68712021617,
+ "opt_set": [
+  "SA149",
+  "SA043",
+  "SA026"
+ ],
+ "mixer": "x",
+ "objective": "gibbs",
+ "alpha": null,
+ "eta": 5.0,
+ "lam": 1.1448936028946304,
+ "beta_distance": 0.0,
+ "three_body": false,
+ "optimizer": "COBYLA",
+ "maxiter": 300,
+ "grid": 16,
+ "shots": 1024,
+ "seed": 0,
+ "simulator": "qiskit-aer statevector, double precision",
+ "qiskit": "2.6.2",
+ "qiskit_aer": "0.18.4",
+ "depths": [
+  {
+   "depth": 1,
+   "gammas": [
+    5.4043996284401645
+   ],
+   "betas": [
+    0.740651315393802
+   ],
+   "gammas_scaled": [
+    1.881245064480542
+   ],
+   "sigma": 0.34809510654627757,
+   "loss": 2.4146744019259283,
+   "note": "COBYLA from 3 starts, best from grid (26 evals)",
+   "evaluations": 582,
+   "seconds": 1.7,
+   "gates": {
+    "depth": 57,
+    "cx": 90,
+    "total": 195,
+    "ops": {
+     "cx": 90,
+     "rz": 85,
+     "sx": 20
+    },
+    "initial_state": "Hadamard on 10 qubits"
+   },
+   "energy": 0.477103318429261,
+   "p_opt": 0.054630308597973395,
+   "p_opt_random": 0.0009765625,
+   "p_feasible": 0.2714220530987786,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.8762255313851984,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 324,
+   "shots_opt": 71,
+   "best_set": [
+    "SA149",
+    "SA043",
+    "SA026"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.8815329650583842,
+   "most_likely_set": [
+    "SA149",
+    "SA043",
+    "SA026"
+   ],
+   "most_likely_ratio": 1.0
+  },
+  {
+   "depth": 2,
+   "gammas": [
+    5.404383459696416,
+    0.010156498104392807
+   ],
+   "betas": [
+    0.7392804098385102,
+    0.0016309955201659473
+   ],
+   "gammas_scaled": [
+    1.8812394362199643,
+    0.00353542728978568
+   ],
+   "sigma": 0.34809510654627757,
+   "loss": 2.4145551688176776,
+   "note": "COBYLA from 2 starts, best from padded (43 evals)",
+   "evaluations": 345,
+   "seconds": 1.55,
+   "gates": {
+    "depth": 92,
+    "cx": 180,
+    "total": 380,
+    "ops": {
+     "cx": 180,
+     "rz": 160,
+     "sx": 40
+    },
+    "initial_state": "Hadamard on 10 qubits"
+   },
+   "energy": 0.47628374344957813,
+   "p_opt": 0.05462980114808022,
+   "p_opt_random": 0.0009765625,
+   "p_feasible": 0.27149508814329426,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.8762332651400763,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 321,
+   "shots_opt": 71,
+   "best_set": [
+    "SA149",
+    "SA043",
+    "SA026"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.882994111512575,
+   "most_likely_set": [
+    "SA149",
+    "SA043",
+    "SA026"
+   ],
+   "most_likely_ratio": 1.0
+  },
+  {
+   "depth": 3,
+   "gammas": [
+    5.452991597251655,
+    4.0046561905434555,
+    1.239977293945716
+   ],
+   "betas": [
+    0.7434036440756991,
+    -0.10123605197189972,
+    0.21864220196317047
+   ],
+   "gammas_scaled": [
+    1.8981596910412712,
+    1.394001223328434,
+    0.431630028250999
+   ],
+   "sigma": 0.34809510654627757,
+   "loss": 1.9452783064782313,
+   "note": "COBYLA from 2 starts, best from INTERP (300 evals)",
+   "evaluations": 602,
+   "seconds": 3.13,
+   "gates": {
+    "depth": 127,
+    "cx": 270,
+    "total": 565,
+    "ops": {
+     "cx": 270,
+     "rz": 235,
+     "sx": 60
+    },
+    "initial_state": "Hadamard on 10 qubits"
+   },
+   "energy": -0.5332910055639299,
+   "p_opt": 0.08583981752489878,
+   "p_opt_random": 0.0009765625,
+   "p_feasible": 0.46820985795326664,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.8823594468611746,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 460,
+   "shots_opt": 82,
+   "best_set": [
+    "SA149",
+    "SA043",
+    "SA026"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.8806622436267976,
+   "most_likely_set": [
+    "SA149",
+    "SA043",
+    "SA026"
+   ],
+   "most_likely_ratio": 1.0
+  },
+  {
+   "depth": 4,
+   "gammas": [
+    5.41749131494315,
+    5.306813022293878,
+    2.9822315383785636,
+    1.1380356833446839
+   ],
+   "betas": [
+    0.7319196050395038,
+    0.2847090713156861,
+    0.31844426956128186,
+    0.15532726778429806
+   ],
+   "gammas_scaled": [
+    1.8858022164886692,
+    1.8472756444165608,
+    1.0381002050975554,
+    0.39614465244733355
+   ],
+   "sigma": 0.34809510654627757,
+   "loss": 1.144387857823836,
+   "note": "COBYLA from 2 starts, best from INTERP (300 evals)",
+   "evaluations": 556,
+   "seconds": 3.66,
+   "gates": {
+    "depth": 162,
+    "cx": 360,
+    "total": 750,
+    "ops": {
+     "cx": 360,
+     "rz": 310,
+     "sx": 80
+    },
+    "initial_state": "Hadamard on 10 qubits"
+   },
+   "energy": -0.47277538288726545,
+   "p_opt": 0.20474062209395066,
+   "p_opt_random": 0.0009765625,
+   "p_feasible": 0.6303999768920926,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.9399692802782813,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 654,
+   "shots_opt": 208,
+   "best_set": [
+    "SA149",
+    "SA043",
+    "SA026"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.9373668587731501,
+   "most_likely_set": [
+    "SA149",
+    "SA043",
+    "SA026"
+   ],
+   "most_likely_ratio": 1.0
+  },
+  {
+   "depth": 5,
+   "gammas": [
+    5.4215289018556305,
+    5.324496928129787,
+    2.96559678765583,
+    1.1268358082058239,
+    -0.04989551901438162
+   ],
+   "betas": [
+    0.7083449033945913,
+    0.3022390320359684,
+    0.3228546071378213,
+    0.15708216790767965,
+    -0.006533420025166911
+   ],
+   "gammas_scaled": [
+    1.8872076807351588,
+    1.853431325502666,
+    1.0323097297723547,
+    0.3922460307175671,
+    -0.01736838600749299
+   ],
+   "sigma": 0.34809510654627757,
+   "loss": 1.1384140516648105,
+   "note": "COBYLA from 2 starts, best from padded (300 evals)",
+   "evaluations": 602,
+   "seconds": 5.53,
+   "gates": {
+    "depth": 197,
+    "cx": 450,
+    "total": 935,
+    "ops": {
+     "cx": 450,
+     "rz": 385,
+     "sx": 100
+    },
+    "initial_state": "Hadamard on 10 qubits"
+   },
+   "energy": -0.5330551628848692,
+   "p_opt": 0.20679025480230656,
+   "p_opt_random": 0.0009765625,
+   "p_feasible": 0.6363948164351924,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.9368484925659025,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 667,
+   "shots_opt": 209,
+   "best_set": [
+    "SA149",
+    "SA043",
+    "SA026"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.9318137694686832,
+   "most_likely_set": [
+    "SA149",
+    "SA043",
+    "SA026"
+   ],
+   "most_likely_ratio": 1.0
+  }
+ ]
+}
