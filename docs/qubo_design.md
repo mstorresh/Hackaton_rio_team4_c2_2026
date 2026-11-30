@@ -9,6 +9,27 @@ python -m src.model.build --access decay --tau 20  # decay20_plan (sensitivity)
 python -m src.model.check                          # sanity checks + results/network/encoding_report.csv
 ```
 
+## Objective
+
+One binary variable xⱼ per candidate site j (1 = open), exactly p of them open. H3 hexagons i are the communities.
+
+1. **Access** A(t) of a trip taking t minutes: 1 if t ≤ 30, else 0 (default); exp(−t/τ) with τ = 20 (sensitivity). A blank travel time (not reachable within 60 min) gives A = 0.
+2. **Gain** of site j for hexagon i, beyond the 58 existing kitchens and restaurants:
+
+   G[i,j] = max(0, A(t_ij) − max over existing k of A(t_ik))
+
+3. **Demand weight** wᵢ = population × insecurity × affordability × food environment (decision 6 below).
+4. **Coverage** of the open set S: each hexagon counts its best new gain, weighted.
+
+   coverage(S) = Σᵢ wᵢ · max over j ∈ S of G[i,j]
+
+   This is `true_objective()`, the score every solver reports. With the cutoff, G is 0 or 1, and coverage is the weight of hexagons that become reachable within 30 min and were not already. With wᵢ = population it is "people newly within 30 min".
+5. **QUBO approximation.** The max is not quadratic. Inclusion–exclusion, truncated at second order:
+
+   coverage(S) ≈ Σⱼ vⱼ xⱼ − Σ_{j<k} overlapⱼₖ xⱼ xₖ
+
+   vⱼ = Σᵢ wᵢ G[i,j] (site j alone) and overlapⱼₖ = Σᵢ wᵢ min(G[i,j], G[i,k]) (the coverage j and k share). The third-order term + Σ_{j<k<l} tripleⱼₖₗ xⱼxₖxₗ, tripleⱼₖₗ = Σᵢ wᵢ min(G[i,j], G[i,k], G[i,l]), makes it exact for p = 3 (`hubo3()`). The full QUBO, with delivery cost and the penalty for Σx = p, is decision 9.
+
 ## Interface for solvers
 
 Solvers never rebuild the model. They load an instance and score with the shared functions:
