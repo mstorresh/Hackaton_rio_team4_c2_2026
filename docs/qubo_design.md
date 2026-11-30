@@ -6,7 +6,8 @@ How the site-selection model in `src/model/` is built, and the choices behind it
 python -m src.model.build                          # default variant cutoff30_plan
 python -m src.model.build --weights pop            # cutoff30_pop (checks, sensitivity)
 python -m src.model.build --access decay --tau 20  # decay20_plan (sensitivity)
-python -m src.model.check                          # sanity checks + results/network/encoding_report.csv
+python -m src.model.build --tiers scale all47      # only the scaling series n06–n24 and all47
+python -m src.model.check                          # sanity checks, encoding_report.csv, reference_optima.csv
 ```
 
 ## Objective
@@ -127,11 +128,18 @@ Q0, _ = qubo(inst, penalty=False)           # no penalty: for XY-mixer QAOA (sum
 h, J, c = ising(Q, offset)                  # E = sum h z + sum_{i<j} J z z + c, with x = (1 - z) / 2
 true_objective(inst, x)                     # the score to report: sum_i w_i max_{j in S} G_ij
 newly_served(inst, x)                       # (residents, food-insecure residents) newly within 30 min
+
+terms = pauli_terms(inst, beta=0.0)         # same energy as qubo() as {(j, k, ...): coeff} of Z products, () = constant
+terms3 = pauli_terms(inst, three_body=True) # + hubo3() terms (HUBO)
+with ket.obs(): H = to_ket(terms, q)        # Ket Hamiltonian, q = process.alloc(inst.n); use with ket.exp_value
+op = to_qiskit(terms, inst.n)               # Qiskit SparsePauliOp
+x = x_from_ket(k, inst.n)                   # decode a Ket sample integer; x_from_qiskit(bitstring) for Qiskit
 ```
 
 - `x` is a 0/1 vector of length N or a list of site indices.
 - **Qubit j = site `inst.sites[j]`**, in the `tiers.json` order (the challenge's numbering 0..N−1).
-- Qiskit bitstrings are little-endian: x[j] is the j-th character **from the right**.
+- z = +1 is |0⟩ (site closed), x = (1 − z) / 2. `pauli_terms()` is checked against `qubo()` on all 2¹⁰ small-tier states.
+- **Ket samples are big-endian:** in the integer from `ket.sample(q)`, q[0] is the **most** significant bit. Qiskit bitstrings are little-endian: x[j] is the j-th character **from the right**. Use `x_from_ket` / `x_from_qiskit` instead of decoding by hand.
 - In `inst.d`, index 0 is the CEASA-RJ depot and site j is index j + 1.
 
 Files: `results/network/<tier>/<variant>/instance.npz` (arrays) and `meta.json` (config, scales, site list, p). Arrays: `w`, `G`, `pop`, `insecure`, `new30`, `v`, `overlap`, `triple`, `d` (shapes in `src/model/instance.py`).
@@ -153,6 +161,8 @@ Files: `results/network/<tier>/<variant>/instance.npz` (arrays) and `meta.json` 
 | 11 | **λ = 1.05 × λ_min**, λ_min = maxⱼ (|linearⱼ| + Σₖ |quadⱼₖ|). | With λ > λ_min, removing a site from an over-full state (or adding one to an under-full state) always lowers the energy, so every minimiser is feasible (checked over all 2²⁰ states). It is conservative; QAOA users may tune it lower and must report feasibility. λ_min ≈ 1.09 small, ≈ 1.35 medium at β = 0. |
 | 12 | **3-body terms exported** (`triple`, `hubo3()`). | max(a, b, c) = a + b + c − Σ pair mins + min(a, b, c) exactly, so QUBO + 3-body terms is exact for p = 3. Input for the HUBO BF-DCQO stretch goal. |
 | 13 | **Score every solver on `true_objective`**, not on QUBO energy; report people with `newly_served`. | The QUBO is a second-order approximation of coverage. |
+| 14 | **Scaling series `n06` … `n24`:** the first N sites of a fixed order (the medium tier's 20, then the other CRAS by ID), **p = 3** for all N (`--scale-p`). Default variant only. | Nested instances, so curves across N compare like with like; only N varies. `n10` is the small tier (checked). `n20` is **not** the medium tier (p = 3, not 4). C, D and λ are set per instance, so energies are not comparable across N: compare F and the approximation ratio. |
+| 15 | **`all47`:** all 47 CRAS with travel times, p = 4 (`--all-p`). | For decomposition and the classical baseline. 47 qubits cannot be simulated; C(47, 4) = 178,365 sets is exhaustive in seconds, so its optimum is known. |
 
 ## Results so far (`results/network/encoding_report.csv`)
 
@@ -173,6 +183,20 @@ In all six cases the QUBO optimum (and the QUBO + 3-body optimum) **is** the tru
 - **No encoding gap to show here:** the QUBO already finds the true optimum in all six cases, so the 3-body (HUBO) terms change nothing at p = 3–4. They can only matter at larger p or N (e.g. the 47-CRAS decomposition).
 - **SA026 is chosen in every case**, a robust pick.
 - Checks: with w = population, site values equal the EDA's `new_pop_30min` (error < 10⁻¹⁰), and all 10 small-tier sites newly serve 912,546 people (as in `network_design.md`).
+
+## Reference optima for the scaling tiers (`results/network/reference_optima.csv`)
+
+Exhaustive over all C(N, p) sets for every built tier (columns: optimum, F(S*), second best, median set, worst set, people newly served). For the default variant:
+
+| N | p | Optimum S* | F(S*) | 2nd best |
+|---|---|---|---|---|
+| 6–8 | 3 | SA146 + SA149 + SA043 | 17,128 | 16,693 |
+| 9–13 | 3 | SA149 + SA043 + SA026 | 24,111 | 23,644 |
+| 14–24 | 3 | SA043 + SA026 + SA003 | 24,636 | 24,429 |
+| 47 (`all47`) | 4 | SA043 + SA026 + SA003 + SA031 | 31,281 | 30,803 |
+
+- The optimum changes only twice over the series (at N = 9 and N = 14), so a solver must find it among more and more distractors: 20 sets at N = 6, 2,024 at N = 24.
+- Opening all 47 CRAS as candidates gains only 1.6 % over the medium-tier optimum (31,281 vs 30,803); the 2nd-best all-47 set **is** the medium optimum.
 
 ## Open questions
 

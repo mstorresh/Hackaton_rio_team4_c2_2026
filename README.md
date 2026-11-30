@@ -50,11 +50,11 @@ src/                     all the code
   exploration/           data understanding
     eda.py               exploratory data analysis
     network.py           draws the territorial network (nodes and links)
-  model/                 instances and QUBO: build.py (writes results/network/), instance.py (load, score, QUBO, Ising), check.py
+  model/                 instances and QUBO: build.py (writes results/network/), instance.py (load, score, QUBO, Ising, Ket/Qiskit operators), check.py
   classical/             classical baselines (brute force, ILP, heuristics, TSP)
   quantum/               quantum solvers (QAOA, XY-QAOA, DCQO / BF-DCQO)
 figures/                 generated plots (eda/, network/)
-results/network/         built instances, one folder per tier and variant
+results/network/         built instances, one folder per tier (small, medium, n06–n24, all47) and variant; reference_optima.csv
 ```
 
 ## How to run
