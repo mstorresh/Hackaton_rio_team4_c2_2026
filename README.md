@@ -6,29 +6,40 @@ Where should new food-access facilities be opened among the city's social-assist
 
 ## Status
 
-- [x] Exploratory data analysis (`eda.py`, outputs in `figures/eda/`)
+- [x] Exploratory data analysis ([docs/eda_analysis.md](docs/eda_analysis.md), `src/exploration/eda.py`)
 - [x] Literature review on QUBO, QAOA, DCQO and classical location models ([docs/papers/README.md](docs/papers/README.md))
+- [x] Territory as a network: nodes and links ([docs/network_design.md](docs/network_design.md), `src/exploration/network.py`)
 - [ ] Problem formulation (objective, constraints, QUBO/HUBO)
-- [ ] Classical baselines (brute force, ILP, heuristics)
-- [ ] Quantum algorithms (QAOA, XY-mixer QAOA, DCQO / BF-DCQO) and benchmarking
+- [ ] Classical baselines (brute force, ILP, heuristics) in `src/classical/`
+- [ ] Quantum algorithms (QAOA, XY-mixer QAOA, DCQO / BF-DCQO) in `src/quantum/`, and benchmarking
 
 ## Repository layout
 
 ```
-data/                 challenge data (see docs/hackathon_challenges.pdf, Sec. 2.3)
-docs/                 challenge statement and literature notes
-figures/eda/          EDA figures, summary.txt, candidates_summary.csv
-eda.py                exploratory data analysis
+data/                    challenge data, not versioned (see data/read-data.md)
+docs/                    challenge statement, analyses and literature notes
+  eda_analysis.md        EDA results, every figure explained
+  network_design.md      territory as a network: nodes, links, communities
+  papers/README.md       literature on QUBO, QAOA, DCQO and location models
+src/                     all the code
+  paths.py               project paths (data/, figures/, results/)
+  exploration/           data understanding
+    eda.py               exploratory data analysis
+    network.py           draws the territorial network (nodes and links)
+  classical/             classical baselines (brute force, ILP, heuristics, TSP)
+  quantum/               quantum solvers (QAOA, XY-QAOA, DCQO / BF-DCQO)
+figures/                 generated plots (eda/, network/)
 ```
 
-## Running the EDA
+## How to run
+
+Run everything from the repository root, as modules, after copying the challenge data into `data/`:
 
 ```bash
 pip install -r requirements.txt
-python eda.py
+python -m src.exploration.eda              # figures/eda/, a few minutes
+python -m src.exploration.network 30       # figures/network/, T = 30 min
 ```
-
-Writes the figures to `figures/eda/` and a text summary to `figures/eda/summary.txt`. Run it from the repository root. It takes a few minutes, mostly for the hexagon × outlet distance matrices.
 
 ## Key EDA findings
 

@@ -1,18 +1,19 @@
 """EDA for Challenge 2 (food-security infrastructure, Rio de Janeiro).
 
-Run from the project folder:  python eda.py
+Run from the repository root:  python -m src.exploration.eda
 Writes figures to figures/eda/ and a text summary to figures/eda/summary.txt.
 """
 import json
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.colors import LogNorm
 
-D = Path("data")
-OUT = Path("figures/eda")
+from src.paths import DATA, FIGURES
+
+D = DATA
+OUT = FIGURES / "eda"
 OUT.mkdir(parents=True, exist_ok=True)
 HEX_KM2 = 0.105  # H3 res 9 average area
 plt.rcParams.update({"figure.dpi": 130, "savefig.bbox": "tight", "font.size": 9})
