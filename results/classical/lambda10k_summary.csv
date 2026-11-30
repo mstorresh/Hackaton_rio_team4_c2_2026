@@ -1,0 +1,3 @@
+tier,lambda,n_open,sites,objective_F,food_insecure_new,cost_lambda_times_n,reachable_food_insecure,residents_new,subsets_checked_bf,ilp_status
+small,10000.0,3,SA149 SA054 SA026,23924.1,53924.1,30000.0,92804.2,563988.3,1024,Optimal
+medium,10000.0,4,SA149 SA026 SA013 SA003,38708.9,78708.9,40000.0,134646.6,477010.6,1048576,Optimal

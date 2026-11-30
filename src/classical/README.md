@@ -1,14 +1,15 @@
 # Classical solvers
 
-Baselines that the quantum solvers are compared against. They read the network built by [`src/exploration/network.py`](../exploration/network.py) from `results/network/<tier>/`.
+Exact solvers for formulation C: choose which candidate CRAS to open, with a cost λ per opened CRAS. The maths and the results are in [docs/classical.md](../../docs/classical.md).
 
-Planned (see [docs/papers/README.md](../../docs/papers/README.md), section D):
+```bash
+python -m src.classical.run    # both tiers, λ = 0 … 25,000 → results/classical/, figures/classical/
+```
 
-| Solver | Role |
+| File | Content |
 |---|---|
-| Brute force | exact optimum: C(10,3) = 120 and C(20,4) = 4,845 subsets |
-| Integer linear programming (MCLP / p-median) | exact optimum that also scales beyond the tiers |
-| Greedy | simple heuristic: add the site with the largest marginal gain |
-| Teitz–Bart interchange | swap-based local search, the classical p-median heuristic |
-| Simulated annealing | stochastic baseline on the same QUBO/HUBO the quantum solvers use |
-| TSP (exact for p + 1 ≤ 5 nodes) | delivery route from CEASA-RJ through the opened sites |
+| `instance.py` | builds the problem: food insecurity per hexagon, people already served by kitchens/restaurants, communities and weights |
+| `brute_force.py` | exact: evaluates all 2^N subsets (1,024 small, 1,048,576 medium) |
+| `ilp.py` | exact: integer linear program (maximal covering with a cost per site), CBC via PuLP |
+| `run.py` | λ sweep, checks that both methods agree, plan metrics, figures |
+| `report.py` | numbers and figures for the report at a chosen λ ([docs/classical_report.md](../../docs/classical_report.md)) |
