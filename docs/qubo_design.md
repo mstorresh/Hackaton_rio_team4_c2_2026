@@ -72,7 +72,7 @@ $$
 - **Feasible share:** share of samples with exactly p sites open.
 - **Rank** of the returned set among all C(N, p) sets.
 
-The approximation ratio alone hides a lot: the second-best set is within 2–4 % of the optimum, so a ratio of 0.98 can still mean the optimum was missed. Always report the probability of the optimum and the rank as well.
+The approximation ratio alone hides a lot: the second-best set is within 1.5–4 % of the optimum, so a ratio of 0.98 can still mean the optimum was missed. Always report the probability of the optimum and the rank as well.
 
 ## Cost function
 
