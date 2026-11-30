@@ -1,3 +1,5 @@
 numpy
 pandas
 matplotlib
+qiskit
+ket-lang

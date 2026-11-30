@@ -10,7 +10,14 @@ module instead of rebuilding the model:
     h, J, c = ising(Q, offset)               # x = (1 - z) / 2
 
 Site j (qubit j) is the j-th entry of inst.sites, which follows tiers.json.
-Qiskit bitstrings are little-endian: x[j] is the j-th character from the right.
+Hamiltonians for circuits (z = +1 is |0>, the site closed; x = (1 - z) / 2):
+
+    terms = pauli_terms(inst)                # {(j, k, ...): coeff} of Z products, () = constant
+    with ket.obs(): H = to_ket(terms, q)     # Ket, q = process.alloc(inst.n)
+    op = to_qiskit(terms, inst.n)            # Qiskit SparsePauliOp
+
+Decode samples with x_from_ket (Ket integers: q[0] is the most significant bit) or
+x_from_qiskit (Qiskit bitstrings are little-endian: x[j] is the j-th character from the right).
 """
 import json
 from dataclasses import dataclass
@@ -128,3 +135,57 @@ def hubo3(inst, beta=0.0):
 def energy(Q, offset, x):
     x = np.asarray(x, float)
     return float(x @ np.triu(Q) @ x + offset)
+
+
+def pauli_terms(inst, beta=0.0, lam=None, penalty=True, three_body=False):
+    """Energy of qubo() (plus hubo3() if three_body) as a sum of Z products.
+
+    Returns {qubit tuple: coefficient}; () is the constant. Uses x = (1 - z) / 2, so
+    prod_{j in T} x_j = 2^-|T| sum_{U subset of T} (-1)^|U| prod_{j in U} z_j.
+    """
+    Q, offset = qubo(inst, beta, lam, penalty)
+    poly = {(): offset}
+    for j in range(inst.n):
+        poly[(j,)] = Q[j, j]
+        for k in range(j + 1, inst.n):
+            if Q[j, k] != 0:
+                poly[(j, k)] = Q[j, k]
+    if three_body:
+        poly.update(hubo3(inst, beta))
+    terms = {}
+    for T, a in poly.items():
+        for r in range(len(T) + 1):
+            for U in combinations(T, r):
+                terms[U] = terms.get(U, 0.0) + a * (-1) ** r / 2 ** len(T)
+    return {U: float(c) for U, c in terms.items() if abs(c) > 1e-12}
+
+
+def to_ket(terms, q):
+    """Ket Hamiltonian from pauli_terms(); q is the register (process.alloc(n)). Pass it to ket.exp_value."""
+    from ket import Pauli
+    H = 0.0
+    for U, c in terms.items():
+        if not U:
+            H = H + c
+            continue
+        P = Pauli("Z", q[U[0]])
+        for j in U[1:]:
+            P = P * Pauli("Z", q[j])
+        H = H + c * P
+    return H
+
+
+def to_qiskit(terms, n):
+    """Qiskit SparsePauliOp from pauli_terms() on n qubits (qubit j = site j)."""
+    from qiskit.quantum_info import SparsePauliOp
+    return SparsePauliOp.from_sparse_list([("Z" * len(U), list(U), c) for U, c in terms.items()], num_qubits=n)
+
+
+def x_from_ket(k, n):
+    """0/1 site vector from a Ket sample integer: q[0] is the most significant bit."""
+    return np.array([(int(k) >> (n - 1 - j)) & 1 for j in range(n)], dtype=int)
+
+
+def x_from_qiskit(bits):
+    """0/1 site vector from a Qiskit bitstring (little-endian: x[j] = bits[-1 - j])."""
+    return np.array([int(b) for b in reversed(bits.replace(" ", ""))], dtype=int)
