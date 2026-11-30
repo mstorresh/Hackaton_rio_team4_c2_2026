@@ -8,5 +8,5 @@ Planned (see [docs/papers/README.md](../../docs/papers/README.md), sections A–
 |---|---|
 | QAOA, penalty form | the cardinality constraint Σx = p enters as a penalty |
 | QAOA, XY mixer | keeps the Hamming weight at p, so every sample is feasible |
-| DCQO / BF-DCQO | counterdiabatic, digitised; bias-field iterations without a classical optimiser |
-| HUBO BF-DCQO | for the medium tier's 3-body coverage terms without auxiliary qubits |
+| DCQO / BF-DCQO (stretch) | counterdiabatic, digitised; bias-field iterations without a classical optimiser; uses the penalty constraint, so report its feasibility rate |
+| HUBO BF-DCQO (stretch) | for the medium tier's 3-body coverage terms without auxiliary qubits |
