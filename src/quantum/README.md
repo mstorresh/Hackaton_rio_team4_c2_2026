@@ -10,6 +10,7 @@ python -m src.quantum.qaoa --tier medium --mixer xy --depth 4 --maxiter 120 --re
     --angles results/quantum/small/cutoff30_plan/qaoa_xy_gibbs.json   # (same for --mixer x)
 python -m src.quantum.scaling                                  # n06-n22, transferred angles
 python -m src.quantum.figures                                  # figures/quantum/, summary CSV
+python -m src.quantum.compare                                  # QAOA vs classical references
 ```
 
 | File | Content |
@@ -18,6 +19,7 @@ python -m src.quantum.figures                                  # figures/quantum
 | `check.py` | consistency checks (energy table = Qiskit operator, F(S*) = reference, XY keeps Σx = p, Aer and Ket distributions agree to 1e-16) |
 | `scaling.py` | transfers the small-tier angles to n06–n22 → `results/quantum/scaling_<variant>.csv` |
 | `figures.py` | `figures/quantum/depth_sweep.png`, `scaling.png`, `results/quantum/summary_<variant>.csv` |
+| `compare.py` | QAOA vs quick classical references on the same metrics → `results/quantum/compare_<variant>.csv` |
 
 ## Method
 
@@ -65,6 +67,27 @@ python -m src.quantum.figures                                  # figures/quantum
 - **XY QAOA** keeps a steady advantage: P(opt) is 5–13× random (median 11×) from N = 11 to 22. Shots to 99 % grow from 49 at N = 10 to 614 at N = 22, against 550 and 7,090 for random valid sets. At N = 6–8 it is no better than random, because the optimum there is a different set (SA146 + SA149 + SA043), so angles tuned for n10 don't fit.
 - **Penalty QAOA** collapses away from N = 10. The share of valid samples drops from 47 % to 2 %, because λ and the spectrum change with N and the transferred angles no longer balance them. Without per-instance tuning, the XY mixer is the one that scales.
 - **N = 23 and 24 are not run.** N = 22 already peaks at 1.4 GB, and this machine has 3 GB. Run them with `--max-n 24` on a larger machine.
+
+## Comparison with classical methods (`compare.py`, `results/quantum/compare_cutoff30_plan.csv`)
+
+Same instances, same true objective, same metrics. The classical rows are quick references written for this comparison: exhaustive search, greedy, and simulated annealing (SA) on the same penalty-free QUBO, with swap moves, run 300 times with seed 0. **The proper classical baselines belong to the classical workstream (`src/classical/`).**
+
+**Medium tier (N = 20, p = 4):**
+
+| Method | P(opt) per run / shot | Runs or shots to 99 % | Mean F/F* | Valid | Time per run |
+|---|---|---|---|---|---|
+| Exhaustive (4,845 sets) | 1 | 1 | 1.000 | 100 % | 0.44 s |
+| Greedy | 1 | 1 | 1.000 | 100 % | 1.6 ms |
+| SA, 20 sweeps | 0.31 | 12 | 0.96 | 100 % | 11 ms |
+| SA, 5 sweeps | 0.050 | 90 | 0.87 | 100 % | 4 ms |
+| **Penalty QAOA, depth 4** | 0.039 | 117 | 0.88 | 37 % | angles: ~480 circuit runs, then shots |
+| SA, 1 sweep | 0.010 | 458 | 0.70 | 100 % | 1.1 ms |
+| **XY QAOA, depth 4** | 0.009 | 493 | 0.66 | 100 % | as above |
+| Random valid set | 0.0002 | 22,310 | 0.44 | 100 % | |
+
+- **Greedy finds the exact optimum on every instance** (small, medium, n22, all47). Coverage has diminishing returns, the case greedy is built for, and these instances are easy for it.
+- **One depth-4 QAOA shot is worth roughly one short SA run:** penalty QAOA sits between SA with 1 and 5 sweeps, and XY QAOA matches SA with 1 sweep. The small tier and n22 show the same ordering.
+- **Classical wins on total cost:** QAOA also has to tune its angles (hundreds of circuit runs), which SA and greedy don't need.
 
 **What this shows, and what it does not.** The exact optimum takes milliseconds classically: C(20, 4) = 4,845 sets, or an ILP for all 47 CRAS. These runs show a complete, verified quantum workflow on the real instance, scored on the true objective. They do not show a quantum advantage. Also, the objective (Gibbs, η = 5) was chosen on the small tier and the small-tier numbers come from those same runs; the medium tier and the scaling series are the out-of-sample evidence.
 

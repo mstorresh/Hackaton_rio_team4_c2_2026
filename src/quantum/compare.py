@@ -1,0 +1,133 @@
+"""Compare the QAOA results with simple classical references, on the same instances and metrics.
+
+Usage (from the repository root, after src.quantum.qaoa, src.quantum.scaling and src.quantum.figures):
+    python -m src.quantum.compare
+
+Every method is scored with the true objective F(S) (src.model.instance.true_objective) against
+the exact optimum S*, with the same metrics as the QAOA runs:
+    p_opt        probability that one run / shot returns S*
+    runs_99      runs (or shots) needed to see S* at least once with 99 % probability
+    mean_ratio   mean F / F(S*) (QAOA: over valid samples only; see p_valid)
+    ms_per_run   wall time of one classical run (QAOA: not comparable, see the README)
+
+Classical references, kept minimal on purpose: the proper classical baselines (greedy,
+interchange, simulated annealing, ILP on this model) belong to the classical workstream
+(src/classical/); these are only quick yardsticks for the QAOA numbers.
+    exhaustive   every C(N, p) set (exact)
+    greedy       add the site with the largest gain in F, p times
+    sa_<k>       simulated annealing on the same penalty-free QUBO as XY-QAOA, swap moves (always
+                 p open), k sweeps, linear temperature schedule from max|Q| to 0; RUNS runs, seed 0
+    random       a uniformly random valid set
+
+Writes results/quantum/compare_<variant>.csv.
+"""
+import time
+from math import comb
+
+import numpy as np
+import pandas as pd
+
+from src.model.check import all_scores
+from src.model.instance import DEFAULT_VARIANT, load, qubo, true_objective
+from src.paths import RESULTS
+from src.quantum.qaoa import shots_to_99
+
+TIERS = ["small", "medium", "n22", "all47"]
+SWEEPS = [1, 5, 20]
+SEED = 0
+QAOA_DEPTH = 4  # depth reported for the small and medium tiers (n22: the scaling run's depth)
+
+
+def greedy(inst):
+    S = []
+    for _ in range(inst.p):
+        S.append(max((j for j in range(inst.n) if j not in S), key=lambda j: true_objective(inst, S + [j])))
+    return S
+
+
+def sa_swap(Q, n, p, sweeps, rng):
+    """Simulated annealing on x^T Q x with swap moves, so exactly p sites stay open."""
+    Qs = np.triu(Q, 1)
+    Qs = Qs + Qs.T
+    d = np.diag(Q)
+    energy = lambda x: d[x].sum() + Qs[np.ix_(x, x)].sum() / 2
+    x = np.zeros(n, bool)
+    x[rng.choice(n, p, replace=False)] = True
+    e, T0, steps = energy(x), np.abs(Q).max(), sweeps * n
+    for s in range(steps):
+        T = T0 * (1 - s / steps) + 1e-9
+        y = x.copy()
+        y[rng.choice(np.flatnonzero(x))] = False
+        y[rng.choice(np.flatnonzero(~x))] = True
+        f = energy(y)
+        if f < e or rng.random() < np.exp(-(f - e) / T):
+            x, e = y, f
+    return np.flatnonzero(x)
+
+
+def classical_rows(inst, rng):
+    t = time.time()
+    sets, F = all_scores(inst)
+    t_ex = time.time() - t
+    F_opt, opt = F.max(), tuple(sets[F.argmax()])
+    base = dict(tier=inst.tier, n=inst.n, p=inst.p)
+    rows = [dict(base, method="exhaustive", p_opt=1.0, runs_99=1.0, mean_ratio=1.0, p_valid=1.0,
+                 ms_per_run=1000 * t_ex, params=f"{len(F)} sets")]
+    t = time.time()
+    g = greedy(inst)
+    rows.append(dict(base, method="greedy", p_opt=float(tuple(sorted(g)) == opt), runs_99=1.0,
+                     mean_ratio=true_objective(inst, g) / F_opt, p_valid=1.0,
+                     ms_per_run=1000 * (time.time() - t), params="deterministic"))
+    Q, _ = qubo(inst, penalty=False)
+    runs = 300 if inst.n <= 22 else 100
+    for k in SWEEPS:
+        t = time.time()
+        res = [sa_swap(Q, inst.n, inst.p, k, rng) for _ in range(runs)]
+        ms = 1000 * (time.time() - t) / runs
+        hit = np.mean([tuple(sorted(S)) == opt for S in res])
+        rows.append(dict(base, method=f"sa_{k}", p_opt=hit, runs_99=shots_to_99(hit),
+                         mean_ratio=np.mean([true_objective(inst, S) for S in res]) / F_opt, p_valid=1.0,
+                         ms_per_run=ms, params=f"{k} sweeps, {runs} runs, seed {SEED}"))
+    rows.append(dict(base, method="random", p_opt=1 / len(F), runs_99=shots_to_99(1 / len(F)),
+                     mean_ratio=F.mean() / F_opt, p_valid=1.0, ms_per_run=np.nan, params="uniform valid set"))
+    return rows
+
+
+def qaoa_rows(variant):
+    rows = []
+    summ = RESULTS / "quantum" / f"summary_{variant}.csv"
+    if summ.exists():
+        s = pd.read_csv(summ)
+        s = s[s.depth == QAOA_DEPTH]
+        for r in s.itertuples():
+            rows.append(dict(tier=r.tier, n=r.n, p=r.p, method=f"qaoa_{r.mixer}_d{r.depth}", p_opt=r.p_opt,
+                             runs_99=r.shots_99, mean_ratio=r.expected_ratio_feasible, p_valid=r.p_feasible,
+                             ms_per_run=np.nan, params=f"{r.objective}, eta {r.eta}, {r.angles}"))
+    sc = RESULTS / "quantum" / f"scaling_{variant}.csv"
+    if sc.exists():
+        s = pd.read_csv(sc)
+        s = s[(s.n == 22) & (s.depth == s.depth.max())]
+        for r in s.itertuples():
+            rows.append(dict(tier="n22", n=22, p=r.p, method=f"qaoa_{r.mixer}_d{r.depth}", p_opt=r.p_opt,
+                             runs_99=r.shots_99, mean_ratio=r.expected_ratio_feasible, p_valid=r.p_feasible,
+                             ms_per_run=np.nan, params=f"angles transferred from {r.angles_from}"))
+    return rows
+
+
+def main(variant=DEFAULT_VARIANT):
+    rng = np.random.default_rng(SEED)
+    rows = []
+    for tier in TIERS:
+        rows += classical_rows(load(tier, variant), rng)
+    rows += qaoa_rows(variant)
+    df = pd.DataFrame(rows)
+    df["tier"] = pd.Categorical(df.tier, TIERS, ordered=True)
+    df = df.sort_values(["tier", "p_opt"], ascending=[True, False])
+    df.to_csv(RESULTS / "quantum" / f"compare_{variant}.csv", index=False)
+    with pd.option_context("display.width", 200, "display.max_columns", 20):
+        print(df.drop(columns="params").round(4).to_string(index=False))
+    print(f"-> {RESULTS / 'quantum' / f'compare_{variant}.csv'}")
+
+
+if __name__ == "__main__":
+    main()
