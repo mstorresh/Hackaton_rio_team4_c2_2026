@@ -8,14 +8,16 @@ Two variants, both on the QUBO from src.model.instance (one qubit per candidate 
 Usage (from the repository root):
     python -m src.quantum.qaoa --tier small --mixer x --depth 5           # Gibbs objective, eta = 5
     python -m src.quantum.qaoa --tier medium --mixer xy --depth 3 --objective cvar --alpha 0.1
-    python -m src.quantum.qaoa --tier n14 --mixer xy --depth 3 --angles results/quantum/small/cutoff30_plan/qaoa_xy_energy.json
+    python -m src.quantum.qaoa --tier medium --mixer xy --depth 4 --angles results/quantum/small/cutoff30_plan/qaoa_xy_gibbs.json --refine --maxiter 120
+    python -m src.quantum.qaoa --tier n14 --mixer xy --depth 3 --angles results/quantum/small/cutoff30_plan/qaoa_xy_gibbs.json
 
 Angles: gamma is measured in units of 1/sigma, sigma = spread (std) of the energy over the
 feasible sets, so the cost phases are O(1) whatever the instance (and angles transfer between
 instances). Depth 1: a grid over (gamma, beta), then COBYLA from the best few grid points.
 Depth d+1: COBYLA from two starts, the INTERP extrapolation of depth d (Zhou et al. 2020) and
 depth d padded with an empty layer, so the loss never gets worse with depth. With --angles the
-scaled angles of an earlier result are reused without optimising (parameter transfer).
+scaled angles of an earlier result are reused without optimising (parameter transfer); with
+--angles --refine they are the start for COBYLA (plus the padded previous depth).
 
 Every evaluation is one exact statevector run; energy, CVaR, P(optimum), feasible share and
 approximation ratio all come from the same probabilities. The reported shots are drawn from
@@ -55,16 +57,19 @@ def basis_index(S):
 
 
 def energy_table(terms, n):
-    """E[b] for every basis state b, built term by term (no 2^n x n array: n = 24 stays at ~150 MB)."""
-    idx = np.arange(2 ** n, dtype=np.int64)
-    z = [(1 - 2 * ((idx >> j) & 1)).astype(np.int8) for j in range(n)]
+    """E[b] for every basis state b, term by term: prod_{j in U} z_j = 1 - 2 * parity of the bits in U.
+
+    Only E (8 bytes per state) and two int32 work arrays are held, ~260 MB at n = 24.
+    """
+    idx = np.arange(2 ** n, dtype=np.int32)
     E = np.full(2 ** n, terms.get((), 0.0))
     for U, c in terms.items():
         if U:
-            prod = z[U[0]].copy()
+            par = idx >> U[0]
             for j in U[1:]:
-                prod *= z[j]
-            E += c * prod
+                par ^= idx >> j
+            par &= 1
+            E += c * (1 - 2 * par)
     return E
 
 
@@ -239,12 +244,19 @@ def solve(args, inst):
         q = QAOA(inst, args.mixer, depth, lam=args.lam, beta_dist=args.beta, three_body=args.three_body)
         q.eta = args.eta
         f = lambda u: q.loss(q.probabilities_scaled(u), args.objective, args.alpha)
-        if transfer:
+        if transfer and not args.refine:
             row_t = next(r for r in transfer["depths"] if r["depth"] == depth)
             u = np.array(row_t["gammas_scaled"] + row_t["betas"])
             note = f"transferred from {args.angles}"
         else:
-            if prev is None:
+            if transfer:
+                row_t = next(r for r in transfer["depths"] if r["depth"] == depth)
+                starts, labels = [np.array(row_t["gammas_scaled"] + row_t["betas"])], ["transfer"]
+                if prev is not None:
+                    g, b = prev[:depth - 1], prev[depth - 1:]
+                    starts.append(np.concatenate([g, [0.0], b, [0.0]]))
+                    labels.append("padded")
+            elif prev is None:
                 starts = grid_depth1(q, args.objective, args.alpha, args.grid)
                 labels = ["grid"] * len(starts)
             else:
@@ -273,7 +285,7 @@ def solve(args, inst):
                 mixer=args.mixer, objective=args.objective, alpha=args.alpha if args.objective == "cvar" else None,
                 eta=args.eta if args.objective == "gibbs" else None,
                 lam=q.lam, beta_distance=args.beta, three_body=args.three_body,
-                optimizer="COBYLA", maxiter=args.maxiter, grid=args.grid, shots=args.shots, seed=args.seed,
+                optimizer="COBYLA", maxiter=args.maxiter, angles_from=args.angles, refine=args.refine, grid=args.grid, shots=args.shots, seed=args.seed,
                 simulator="qiskit-aer statevector, double precision", qiskit=qiskit.__version__,
                 qiskit_aer=qiskit_aer.__version__, depths=rows)
 
@@ -297,6 +309,8 @@ def main():
     ap.add_argument("--shots", type=int, default=1024)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--angles", help="JSON result to take the angles from (parameter transfer)")
+    ap.add_argument("--refine", action="store_true",
+                    help="with --angles: run COBYLA from the transferred angles (and the padded previous depth)")
     ap.add_argument("--tag", default="", help="suffix for the output file name")
     args = ap.parse_args()
 

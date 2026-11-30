@@ -1,16 +1,72 @@
 # Quantum solvers
 
-Quantum and hybrid algorithms for the site-selection problem (and, optionally, the route). One qubit per candidate site: 10 qubits in the small tier, 20 in the medium tier, plus any auxiliary qubits. They take the objective built from the network in `results/network/<tier>/` (see [docs/network_design.md](../../docs/network_design.md)).
+QAOA for the site-selection QUBO: one qubit per candidate site (10 in the small tier, 20 in the medium tier), simulated exactly with Qiskit Aer (statevector, double precision) and cross-checked against Ket. Every solution is scored with the true objective F(S), never with the QUBO energy ([README, "Scoring solutions"](../../README.md#scoring-solutions-the-true-objective)).
 
-Planned (see [docs/papers/README.md](../../docs/papers/README.md), sections A–C):
+```bash
+python -m src.quantum.check                                    # E table, F(S*), XY weight, Aer == Ket
+python -m src.quantum.qaoa --tier small --mixer x  --depth 5   # penalty QAOA
+python -m src.quantum.qaoa --tier small --mixer xy --depth 5   # XY-mixer QAOA
+python -m src.quantum.qaoa --tier medium --mixer xy --depth 4 --maxiter 120 --refine \
+    --angles results/quantum/small/cutoff30_plan/qaoa_xy_gibbs.json   # (same for --mixer x)
+python -m src.quantum.scaling                                  # n06-n22, transferred angles
+python -m src.quantum.figures                                  # figures/quantum/, summary CSV
+```
 
-| Algorithm | Notes |
+| File | Content |
 |---|---|
-| QAOA, penalty form | the cardinality constraint Σx = p enters as a penalty |
-| QAOA, XY mixer | keeps the Hamming weight at p, so every sample is feasible |
-| DCQO / BF-DCQO (stretch) | counterdiabatic, digitised; bias-field iterations without a classical optimiser; uses the penalty constraint, so report its feasibility rate |
-| HUBO BF-DCQO (stretch) | for the medium tier's 3-body coverage terms without auxiliary qubits |
+| `qaoa.py` | QAOA: circuit, objectives, angle search, metrics; writes `results/quantum/<tier>/<variant>/qaoa_<mixer>_<objective>.json` |
+| `check.py` | consistency checks (energy table = Qiskit operator, F(S*) = reference, XY keeps Σx = p, Aer and Ket distributions agree to 1e-16) |
+| `scaling.py` | transfers the small-tier angles to n06–n22 → `results/quantum/scaling_<variant>.csv` |
+| `figures.py` | `figures/quantum/depth_sweep.png`, `scaling.png`, `results/quantum/summary_<variant>.csv` |
 
-**Scoring:** load instances with `src.model.instance.load()` and score every solution with `true_objective()`, never with the QUBO energy. Formula, reference optima and the metrics to report: [README, "Scoring solutions"](../../README.md#scoring-solutions-the-true-objective) and [docs/qubo_design.md](../../docs/qubo_design.md).
+## Method
 
-**Hamiltonian:** `pauli_terms(inst)` gives the QUBO as Z products; `to_ket(terms, q)` turns it into a Ket Hamiltonian and `to_qiskit(terms, n)` into a Qiskit `SparsePauliOp`. Decode samples with `x_from_ket` (Ket integers are big-endian) or `x_from_qiskit`. Instances for the scaling study are `n06`–`n24` (p = 3); optima in `results/network/reference_optima.csv`. See [docs/qubo_design.md](../../docs/qubo_design.md#interface-for-solvers).
+| | Penalty QAOA (`--mixer x`) | XY-mixer QAOA (`--mixer xy`) |
+|---|---|---|
+| Start | \|+⟩ on every qubit | Dicke state \|D^N_p⟩ (all sets of p sites, equal weight) |
+| Cost layer | exp(−iγH), H = `pauli_terms(inst)` (QUBO with λ(Σx − p)², λ = 1.05 λ_min) | the same without the penalty |
+| Mixer | exp(−iβ ΣX) | exp(−iβ(XX + YY)/2) on each ring edge (`XXPlusYYGate`); keeps Σx = p exactly |
+| Valid samples | some | all |
+
+- **Objective: Gibbs**, −log⟨exp(−η(E − E_min)/σ)⟩ with η = 5 (Li et al. 2020). On the small tier it gave the highest probability of the optimum. The energy ⟨E⟩ optimises the average, not the optimum (XY: P(opt) 0.012 at depth 5). CVaR stalls at P(opt) ≈ α, because once the optimum holds the best α of the probability, the loss is minimal. `--objective energy|cvar` are still available.
+- **γ in units of 1/σ**, σ = spread of the energy over the valid sets. The cost phases are then O(1) on every instance, and angles transfer between instances.
+- **Angles:**
+  - Depth 1: 16 × 16 grid, then COBYLA from the 3 best grid points.
+  - Depth d + 1: COBYLA from INTERP (Zhou et al. 2020) and from depth d with an empty layer added. The loss therefore never gets worse with depth.
+  - Medium tier: starts from the small tier's angles (`--angles … --refine`), with 120 COBYLA iterations per start.
+- **Metrics** (from the exact distribution; shots are drawn from it with seed 0, 1,024 shots):
+  - P(opt), compared with a random valid set, 1/C(N, p)
+  - share of valid samples
+  - expected F / F(S*) over valid samples
+  - rank of the best shot
+  - the most likely valid set
+- **Gate counts:** transpiled to {cx, rz, sx, x}. The Dicke state is loaded exactly in simulation. On hardware it costs O(N p) extra CX (Bärtschi–Eidenbenz, the construction Ket's `prepare.dicke` uses).
+
+## Results (`cutoff30_plan`, `results/quantum/summary_cutoff30_plan.csv`)
+
+![depth sweep](../../figures/quantum/depth_sweep.png)
+
+| Tier | QAOA | Depth | P(opt) | vs random valid set | Valid samples | E[F/F*] over valid samples | Most likely valid set | CX |
+|---|---|---|---|---|---|---|---|---|
+| small | penalty | 4 | **0.205** | 25× | 63 % | 0.94 | **S\*** | 360 |
+| small | XY | 4 | 0.145 | 17× | 100 % | 0.73 | **S\*** | 136 |
+| medium | penalty | 4 | **0.039** | 188× | 37 % | 0.88 | **S\*** | 1,520 |
+| medium | XY | 4 | 0.009 | 45× | 100 % | 0.66 | 0.86 F* | 296 |
+
+- **Both find the optimum.** In every run the best of 1,024 shots is S* (rank 1). For penalty QAOA, the single most likely valid set is S* at every depth on both tiers.
+- **Penalty QAOA concentrates more probability on the optimum. XY-mixer QAOA wastes no samples and needs 2.6–5× fewer CX.** On the medium tier, 63 % of the penalty samples have the wrong number of sites. Per valid sample, the penalty version gives P(opt | valid) = 0.039 / 0.37 = 0.11, against 0.009 for XY.
+- **Depth helps up to 4 layers.** Depth 5 adds nothing on the small tier.
+
+![scaling](../../figures/quantum/scaling.png)
+
+**Scaling (N = 6–22, p = 3, depth 3, small-tier angles reused with no re-optimisation, `scaling_cutoff30_plan.csv`):**
+- **XY QAOA** keeps a steady advantage: P(opt) is 5–13× random (median 11×) from N = 11 to 22, and the best shot is S* at every N. At N = 6–8 it is no better than random, because the optimum there is a different set (SA146 + SA149 + SA043), so angles tuned for n10 don't fit.
+- **Penalty QAOA** collapses away from N = 10. The share of valid samples drops from 47 % to 2 %, because λ and the spectrum change with N and the transferred angles no longer balance them. Without per-instance tuning, the XY mixer is the one that scales.
+- **N = 23 and 24 are not run.** N = 22 already peaks at 1.4 GB, and this machine has 3 GB. Run them with `--max-n 24` on a larger machine.
+
+## Still to do
+
+- BF-DCQO (bias-field digitised counterdiabatic optimisation) on the same Hamiltonian, compared on the same metrics; HUBO version with `--three-body` terms.
+- A warm start from the greedy solution, and noise-model runs.
+- Decomposition of `all47` (47 qubits cannot be simulated): sub-QUBOs by Planning Area, then merge and repair.
+- Re-optimised (rather than transferred) angles along the scaling series, at least for penalty QAOA.
