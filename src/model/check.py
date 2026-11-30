@@ -6,15 +6,19 @@ Usage (from the repository root, after src.model.build):  python -m src.model.ch
 2. The Ising form must give the same energy as the QUBO on random states.
 3. With the default penalty, the minimum over all 2^N states must be feasible.
 4. Encoding gap: the QUBO (and QUBO + 3-body) optimum vs. the true optimum over all C(N, p) sets.
-Writes results/network/encoding_report.csv.
+5. Scaling tiers: n10 must equal the small tier; pauli_terms() must match the QUBO energy.
+6. Reference optima of every built tier (all C(N, p) sets, never 2^N, so all47 is fine).
+Writes results/network/encoding_report.csv and results/network/reference_optima.csv.
 """
 import sys
+from math import comb
 from itertools import combinations, product
 
 import numpy as np
 import pandas as pd
 
-from src.model.instance import DEFAULT_VARIANT, energy, hubo3, ising, load, newly_served, qubo, true_objective
+from src.model.instance import (DEFAULT_VARIANT, energy, hubo3, ising, load, newly_served, pauli_terms, qubo,
+                                true_objective)
 from src.paths import FIGURES, RESULTS
 
 
@@ -69,6 +73,39 @@ def check_penalty(inst):
     return int(X[E.argmin()].sum()) == inst.p
 
 
+def check_scaling(variant):
+    small, n10 = load("small", variant), load("n10", variant)
+    assert small.sites == n10.sites and small.p == n10.p
+    assert all(np.allclose(getattr(small, k), getattr(n10, k)) for k in ["w", "G", "v", "overlap", "triple", "d"])
+    Q, c = qubo(small, beta=0.5)
+    terms = pauli_terms(small, beta=0.5)
+    for x in all_states(small.n):
+        z = 1 - 2 * x
+        e = sum(cf * np.prod(z[list(U)]) for U, cf in terms.items())
+        assert np.isclose(e, energy(Q, c, x))
+    print(f"[5] n10 == small; pauli_terms matches the QUBO on all 2^{small.n} states")
+
+
+def all_scores(inst, chunk=2000):
+    """True objective of every C(N, p) set, in combinations() order, in chunks to bound memory."""
+    sets = np.array(list(combinations(range(inst.n), inst.p)), dtype=np.int16)
+    wG = inst.G.astype(np.float32)
+    out = np.empty(len(sets))
+    for a in range(0, len(sets), chunk):
+        S = sets[a:a + chunk]
+        out[a:a + chunk] = inst.w @ wG[:, S].max(axis=2)
+    return sets, out
+
+
+def reference_row(inst):
+    sets, F = all_scores(inst)
+    order = np.argsort(-F)
+    name = lambda r: "+".join(inst.sites[j] for j in sets[r])
+    return dict(tier=inst.tier, variant=inst.variant, n=inst.n, p=inst.p, feasible_sets=comb(inst.n, inst.p),
+                opt=name(order[0]), F_opt=F[order[0]], F_second=F[order[1]], F_median=F[order[len(F) // 2]],  # a real set (lower middle)
+                F_worst=F[order[-1]], newly_served_opt=newly_served(inst, sets[order[0]])[0])
+
+
 def main():
     variants = sys.argv[1:] or [DEFAULT_VARIANT, "cutoff30_pop"]
     rng = np.random.default_rng(0)
@@ -86,6 +123,16 @@ def main():
     df.to_csv(RESULTS / "network" / "encoding_report.csv", index=False)
     with pd.option_context("display.width", 200, "display.max_columns", 20):
         print("[4] encoding report\n", df.round(4).to_string(index=False))
+
+    folder = RESULTS / "network"
+    if (folder / "n10" / DEFAULT_VARIANT).exists():
+        check_scaling(DEFAULT_VARIANT)
+    refs = [reference_row(load(t.name, v.name)) for t in sorted(folder.iterdir()) if t.is_dir()
+            for v in sorted(t.iterdir()) if (v / "instance.npz").exists()]
+    ref = pd.DataFrame(refs).sort_values(["variant", "n", "tier"])
+    ref.to_csv(folder / "reference_optima.csv", index=False)
+    with pd.option_context("display.width", 200, "display.max_columns", 20):
+        print("[6] reference optima\n", ref.round(1).to_string(index=False))
 
 
 if __name__ == "__main__":
