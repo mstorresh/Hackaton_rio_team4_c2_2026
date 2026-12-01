@@ -29,6 +29,7 @@ python -m src.quantum.vrp_bfdcqo                               # 4-stop windows 
 | `tsp_bfdcqo.py` | BF-DCQO for the route (TSP), same loop and stopping rule as `bfdcqo.py`, plus a no-CD ablation → `results/quantum/<tier>/<variant>/tsp_bfdcqo[_nocd][_<sites>].json` |
 | `pareto.py` | multi-objective QAOA after Kotil et al. 2025: random weights, transferred angles, non-dominated samples, hypervolume against the exact front → `results/quantum/<tier>/<variant>/pareto_qaoa.json`, `figures/quantum/pareto.png` |
 | `decompose.py` | all 47 CRAS (47 qubits) split by Planning Area into sub-QUBOs of 5–17 qubits, then a 20-qubit pooled stage, all with BF-DCQO; exact sub-solves as a control → `results/quantum/all47/<variant>/decompose[_nocd][_s<seed>].json` |
+| `decompose_figure.py` | map of the decomposition: the 47 candidates, the 4 each Planning Area keeps, the final plan → `figures/quantum/decompose.png` |
 | `vrp_bfdcqo.py` | BF-DCQO on a 4-stop window (16 qubits) of each truck route of the vehicle-routing plan (`src/classical/vrp.py`), against Held–Karp and OR-Tools → `results/quantum/vrp/<variant>/vrp_bfdcqo.json` |
 | `tradeoff_figure.py` | BF-DCQO picks at each β on the exact coverage vs route front → `figures/quantum/tradeoff.png` |
 
@@ -265,6 +266,8 @@ python -m src.quantum.pareto            # small and medium, ~5 s and a few minut
 1. **By Planning Area**, with p = 4 sites kept per area: AP1 5 qubits, AP2 6, AP3 17, AP4 5, AP5 14.
 2. **Pooled stage:** the 5 × 4 = 20 picks form one 20-qubit instance with p = 4 (the size of the medium tier).
 3. The answer is repaired to exactly 4 sites if needed (never needed in these runs) and scored with `true_objective` on all 47 sites.
+
+![Decomposition of the 47 CRAS](../../figures/quantum/decompose.png)
 
 Every stage uses BF-DCQO with the `bfdcqo.py` defaults (h_x 0.25, 3 Trotter steps, α 0.1, 1,024 shots per round, at most 10 rounds, stop when the bias field repeats, answer = lowest-energy shot, λ = 1.05 λ_min of each sub-QUBO). The exact optimum is used only to score the result. A control runs the same two stages with exact enumeration of each sub-problem, so a miss can be traced to the decomposition or to the solver.
 
