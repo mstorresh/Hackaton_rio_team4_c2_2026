@@ -79,6 +79,22 @@ def test_decomposition_result_is_the_exact_optimum():
         assert run[key]["max_qubits"] <= 22
 
 
+def test_ilp_agrees_with_enumeration_on_all47():
+    from src.quantum.decompose import exact_ilp
+    inst = load("all47")
+    ref = pd.read_csv(RESULTS / "network" / "reference_optima.csv").set_index(["tier", "variant"])
+    S, F = exact_ilp(inst)
+    assert np.isclose(F, ref.loc[("all47", inst.variant)].F_opt)
+
+
+def test_keep_auto_fills_a_20_site_pool():
+    from src.quantum.decompose import keep_per_area
+    inst = load("all47")
+    k = keep_per_area(inst, "auto")
+    assert sum(k.values()) == 20 and all(v >= 2 for v in k.values())
+    assert keep_per_area(inst, "4") == {a: 4 for a in k}
+
+
 def test_greedy_repair_reaches_p_sites():
     from src.quantum.decompose import repair
     inst = load("small")

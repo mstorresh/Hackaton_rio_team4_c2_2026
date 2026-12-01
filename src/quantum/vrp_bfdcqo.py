@@ -43,6 +43,27 @@ def window_matrix(D, start, stops, end):
     return d
 
 
+def truck_windows(variant=DEFAULT_VARIANT, k=4):
+    """One window per joint truck route: dict(truck, drops, sites, end, d), d with node 0 = the fixed ends."""
+    routes = pd.read_csv(RESULTS / "classical" / "vrp_routes.csv")
+    summary = json.loads((RESULTS / "classical" / "vrp_summary.json").read_text())
+    stops = stops_table(summary["new_cras"])
+    ids = stops.index.tolist()
+    depot = pd.read_csv(DATA / "depot.csv").iloc[0]
+    D = distance_matrix(depot, stops, load("all47", variant).meta["detour_factor"])
+    node = {s: ids.index(s) + 1 for s in ids}
+    name = lambda i: "CEASA" if i == 0 else ids[i - 1]
+    out = []
+    for r in routes[routes.solver == "joint"].itertuples():
+        seq = [node[s] for s in r.stops.split()]
+        if len(seq) < k:
+            continue
+        win, end = seq[:k], (seq[k] if len(seq) > k else 0)
+        out.append(dict(truck=int(r.truck), drops=int(r.drops), sites=[name(i) for i in win], end=name(end),
+                        d=window_matrix(D, 0, win, end)))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--variant", default=DEFAULT_VARIANT)
@@ -57,32 +78,17 @@ def main():
     args = ap.parse_args()
     args.stop, args.no_cd = True, False
 
-    routes = pd.read_csv(RESULTS / "classical" / "vrp_routes.csv")
-    summary = json.loads((RESULTS / "classical" / "vrp_summary.json").read_text())
-    stops = stops_table(summary["new_cras"])
-    ids = stops.index.tolist()
-    depot = pd.read_csv(DATA / "depot.csv").iloc[0]
-    D = distance_matrix(depot, stops, load("all47", args.variant).meta["detour_factor"])
-    node = {s: ids.index(s) + 1 for s in ids}
-    name = lambda i: "CEASA" if i == 0 else ids[i - 1]
-
     out = []
-    for r in routes[routes.solver == "joint"].itertuples():
-        seq = [node[s] for s in r.stops.split()]
-        k = args.window
-        if len(seq) < k:
-            continue
-        win, end = seq[:k], (seq[k] if len(seq) > k else 0)
-        d = window_matrix(D, 0, win, end)
+    for w in truck_windows(args.variant, args.window):
+        k, d, sites, end = args.window, w["d"], w["sites"], w["end"]
         ort_km = tour_length(d, [0, *range(1, k + 1), 0])          # OR-Tools' order of the window
         hk, hk_km = held_karp(d)
-        sites = [name(i) for i in win]
-        res = tsp_bfdcqo_solve(args, SimpleNamespace(sites=sites, d=d, tier=f"vrp truck {r.truck}",
+        res = tsp_bfdcqo_solve(args, SimpleNamespace(sites=sites, d=d, tier=f"vrp truck {w['truck']}",
                                                      variant=args.variant), sites)
         ans = res["answer"]
-        relabel = lambda path: None if path is None else ["CEASA", *path[1:-1], name(end)]
-        rec = dict(truck=int(r.truck), route_drops=int(r.drops), window=sites, start="CEASA", end=name(end),
-                   qubits=res["qubits"], ortools_order=["CEASA", *sites, name(end)], ortools_km=ort_km,
+        relabel = lambda path: None if path is None else ["CEASA", *path[1:-1], end]
+        rec = dict(truck=w["truck"], route_drops=w["drops"], window=sites, start="CEASA", end=end,
+                   qubits=res["qubits"], ortools_order=["CEASA", *sites, end], ortools_km=ort_km,
                    exact_order=relabel(res["optimal_route"]), exact_km=hk_km,
                    ortools_is_optimal=bool(ort_km <= hk_km + 1e-9),
                    bfdcqo_order=relabel(ans["route"]), bfdcqo_km=ans["km"], bfdcqo_is_optimal=ans["is_optimal"],
@@ -92,7 +98,7 @@ def main():
                    p_valid_last_round=res["round_results"][-1]["p_valid"],
                    cx=res["round_results"][-1]["gates"]["cx"], penalty_A=res["penalty_A"])
         out.append(rec)
-        print(f"truck {r.truck}: window {sites} -> {name(end)}: OR-Tools {ort_km:.2f} km, exact {hk_km:.2f} km, "
+        print(f"truck {w['truck']}: window {sites} -> {end}: OR-Tools {ort_km:.2f} km, exact {hk_km:.2f} km, "
               f"BF-DCQO {ans['km']} km (optimal {ans['is_optimal']}, round {ans['found_in_round']}, "
               f"{ans['shots_used']} shots)")
     folder = RESULTS / "quantum" / "vrp" / args.variant

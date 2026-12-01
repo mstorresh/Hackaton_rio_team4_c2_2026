@@ -6,14 +6,19 @@ lowest-energy shot; the exact optimum is never used to choose):
 
   1. Split the 47 candidates by Planning Area (meta['site_ap']): AP1 5, AP2 6, AP3 17, AP4 5, AP5 14.
      Each area is a sub-instance with the same hexagons, weights and gains, only its own columns,
-     and p_a = min(p, n_a) sites to open (an area with n_a <= p keeps all its sites without a solve).
-  2. Pool the stage-1 picks (at most 5 x 4 = 20 sites) into one sub-instance with the global p = 4
-     and solve it again. The 20-qubit pool has the size of the medium tier.
+     and keeps k_a = min(--keep, n_a) sites (an area with n_a <= keep keeps all its sites without a
+     solve). --keep defaults to min(p, 4), so the pool never exceeds 5 x 4 = 20 qubits. --keep auto
+     keeps sites in proportion to the area's size, 20 in all (AP1 2, AP2 3, AP3 7, AP4 2, AP5 6): an
+     area's best sites on their own can miss the ones that are best together with other areas.
+  2. Pool the stage-1 picks (at most 20 sites) into one sub-instance with the global p (default 4,
+     --p to change it) and solve it again. The 20-qubit pool has the size of the medium tier.
 
 The answer is repaired to exactly p sites if needed (greedy on the true objective: drop the site
 whose removal costs least, or add the one that gains most) and scored with true_objective() on the
-full all47 instance, against its exact optimum (enumeration of C(47,4) = 178,365 sets, from
-results/network/reference_optima.csv, recomputed here).
+full all47 instance, against its exact optimum: enumeration when there are at most 200,000 sets
+(C(47,4) = 178,365), otherwise an integer program (max coverage with exactly p sites, CBC via PuLP).
+Baselines on the full instance: greedy, and simulated annealing on the same penalty-free QUBO with
+swap moves (src.quantum.compare.sa_swap; 100 runs of 20 sweeps, seed 0).
 
 Control: the same two stages with every sub-problem solved exactly (enumeration). If the control
 misses the global optimum, the loss comes from the decomposition; if only BF-DCQO misses it, from
@@ -28,8 +33,10 @@ Usage (from the repository root):
     python -m src.quantum.decompose --no-cd            # ablation: bias-field loop without the CD evolution
     python -m src.quantum.decompose --seed 1 --tag _s1
     python -m src.quantum.decompose --three-body       # HUBO sub-problems (3-body coverage terms)
+    python -m src.quantum.decompose --variant cutoff30_insecure --p 8   # an instance where greedy misses the optimum
+    python -m src.quantum.decompose --variant cutoff30_plan --p 8 --keep auto
 
-Writes results/quantum/all47/<variant>/decompose[_nocd][_3body]<tag>.json: every stage with its sites,
+Writes results/quantum/all47/<variant>/decompose[_p<p>][_k<keep>][_nocd][_3body]<tag>.json (_p, _k only when not the default): every stage with its sites,
 area, qubits, picks, BF-DCQO answer and rounds, gate counts, shots; the final plan, its true
 objective, ratio to the optimum, newly served residents; the exact control; and every parameter.
 """
@@ -38,8 +45,10 @@ import json
 import time
 from dataclasses import replace
 from itertools import combinations
+from math import comb
 
 import numpy as np
+import pulp
 
 from src.model.instance import DEFAULT_VARIANT, load, newly_served, true_objective
 from src.paths import RESULTS
@@ -59,8 +68,31 @@ def subinstance(inst, idx, p, tier):
                    v=v, overlap=inst.overlap[np.ix_(idx, idx)], triple=inst.triple[np.ix_(idx, idx, idx)], d=d)
 
 
+def exact_ilp(inst):
+    """Best p-set by an integer program: max sum w_i G_ij y_ij, sum_j y_ij <= 1, y_ij <= x_j, sum x = p."""
+    w, G = inst.w, inst.G
+    rows = np.flatnonzero((w > 0) & (G.max(axis=1) > 0))
+    m = pulp.LpProblem("max_coverage", pulp.LpMaximize)
+    x = [pulp.LpVariable(f"x{j}", cat="Binary") for j in range(inst.n)]
+    y = {}
+    for i in rows:
+        js = np.flatnonzero(G[i] > 0)
+        for j in js:
+            y[i, j] = pulp.LpVariable(f"y{i}_{j}", 0, 1)
+            m += y[i, j] <= x[j]
+        m += pulp.lpSum(y[i, j] for j in js) <= 1
+    m += pulp.lpSum(float(w[i] * G[i, j]) * v for (i, j), v in y.items())
+    m += pulp.lpSum(x) == inst.p
+    m.solve(pulp.PULP_CBC_CMD(msg=0))
+    assert pulp.LpStatus[m.status] == "Optimal", pulp.LpStatus[m.status]
+    S = [j for j in range(inst.n) if x[j].value() > 0.5]
+    return S, true_objective(inst, S)
+
+
 def exact(inst):
-    """Best p-set by enumeration of the true objective (sub-instance indices)."""
+    """Best p-set of the true objective (sub-instance indices): enumeration, or the ILP past 200,000 sets."""
+    if comb(inst.n, inst.p) > 200_000:
+        return exact_ilp(inst)
     G = inst.G.astype(np.float64)
     best, best_F = None, -np.inf
     for S in combinations(range(inst.n), inst.p):
@@ -120,13 +152,27 @@ def run_stage(sub, args, solver):
     return S, rec
 
 
+def keep_per_area(inst, keep, pool=20):
+    """{area: sites to keep}: keep for every area, or 'auto' = in proportion to area size, pool in all."""
+    ap = inst.meta["site_ap"]
+    size = {a: sum(1 for s in inst.sites if ap[s] == a) for a in sorted(set(ap.values()))}
+    if keep != "auto":
+        return {a: min(int(keep), n) for a, n in size.items()}
+    k = {a: max(2, min(n, round(pool * n / inst.n))) for a, n in size.items()}
+    while sum(k.values()) > pool:                             # trim the largest share first
+        a = max(k, key=lambda a: k[a] / size[a])
+        k[a] -= 1
+    return k
+
+
 def decompose(inst, args, solver):
     ap = inst.meta["site_ap"]
     areas = sorted(set(ap.values()))
+    keep = keep_per_area(inst, args.keep)
     stage1, pool = [], []
     for a in areas:
         idx = [j for j, s in enumerate(inst.sites) if ap[s] == a]
-        sub = subinstance(inst, idx, min(inst.p, len(idx)), f"all47_AP{a}")
+        sub = subinstance(inst, idx, keep[a], f"all47_AP{a}")
         S, rec = run_stage(sub, args, solver)
         rec["planning_area"] = a
         stage1.append(rec)
@@ -157,35 +203,63 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--no-cd", action="store_true", help="ablation: bias-field loop without the CD evolution")
     ap.add_argument("--three-body", action="store_true", help="HUBO sub-problems: add the 3-body coverage terms")
+    ap.add_argument("--p", type=int, default=None, help="sites to open on all 47 (default: the instance's p = 4)")
+    ap.add_argument("--keep", default=None,
+                    help="sites kept per Planning Area: a number (default min(p, 4)) or 'auto' (by area size, 20 in all)")
     ap.add_argument("--tag", default="")
     args = ap.parse_args()
     args.lam, args.beta, args.stop = None, 0.0, True             # as src.quantum.bfdcqo: lam = 1.05 lambda_min
 
     inst = load("all47", args.variant)
+    p_default = inst.p
+    if args.p:
+        inst = replace(inst, p=args.p, meta=dict(inst.meta, p=args.p))
+    keep_default = str(min(inst.p, 4))
+    args.keep = str(args.keep or keep_default)
     t0 = time.time()
     opt, F_opt = exact(inst)
-    print(f"all47 exact optimum {[inst.sites[j] for j in opt]}: F = {F_opt:,.1f} ({time.time() - t0:.1f}s)")
+    t_exact = time.time() - t0
+    print(f"all47 p={inst.p} exact optimum {[inst.sites[j] for j in opt]}: F = {F_opt:,.1f} ({t_exact:.1f}s)")
     g = greedy(inst, inst.p)
+    from src.model.instance import qubo
+    from src.quantum.compare import sa_swap
+    rng = np.random.default_rng(0)
+    Q, _ = qubo(inst, penalty=False)
+    sa = [sa_swap(Q, inst.n, inst.p, 20, rng) for _ in range(100)]
+    sa_F = np.array([true_objective(inst, S) for S in sa])
+    sa_hit = float(np.mean([sorted(S) == sorted(opt) for S in sa]))
+    print(f"greedy ratio {true_objective(inst, g) / F_opt:.4f}; SA (20 sweeps) P(opt) {sa_hit:.2f}, "
+          f"mean ratio {sa_F.mean() / F_opt:.4f}")
     control = decompose(inst, args, "exact")
     quantum = decompose(inst, args, "bfdcqo")
     for r in (control, quantum):
         r.update(ratio=r["F"] / F_opt, is_optimum=sorted(r["final_sites"]) == sorted(inst.sites[j] for j in opt))
-    out = dict(tier="all47", variant=args.variant, n=inst.n, p=inst.p,
+    out = dict(tier="all47", variant=args.variant, n=inst.n, p=inst.p, keep_rule=args.keep,
+               keep_per_area={f"AP{a}": k for a, k in keep_per_area(inst, args.keep).items()},
                method="two-stage decomposition by Planning Area, then a pooled stage, repaired to p sites",
-               optimum=dict(sites=[inst.sites[j] for j in opt], F=F_opt, method="enumeration of C(47,4) sets"),
+               optimum=dict(sites=[inst.sites[j] for j in opt], F=F_opt, seconds=round(t_exact, 2),
+                            method=(f"enumeration of C(47,{inst.p}) sets" if comb(inst.n, inst.p) <= 200_000
+                                    else "integer program (max coverage, exactly p sites), CBC via PuLP")),
                greedy=dict(sites=[inst.sites[j] for j in g], F=true_objective(inst, g),
-                           ratio=true_objective(inst, g) / F_opt),
+                           ratio=true_objective(inst, g) / F_opt,
+                           is_optimum=sorted(g) == sorted(opt)),
+               simulated_annealing=dict(runs=100, sweeps=20, seed=0, p_opt=sa_hit,
+                                        mean_ratio=float(sa_F.mean() / F_opt), best_ratio=float(sa_F.max() / F_opt),
+                                        method="src.quantum.compare.sa_swap on the penalty-free QUBO, swap moves"),
                bfdcqo=quantum, exact_control=control,
                params=dict(hx=args.hx, n_trot=args.n_trot, rounds=args.rounds, alpha_cvar=args.alpha,
                            shots=args.shots, seed=args.seed, cd=not args.no_cd, three_body=args.three_body,
                            lam="1.05 lambda_min of each sub-QUBO (with the 3-body bound if three_body)",
                            beta_distance=0.0, stop="when the bias field repeats", answer="lowest-energy shot",
                            repair="greedy on the true objective"),
-               note="The all-47 optimum is also the medium-tier optimum (same four sites); decomposition "
-                    "recovering it is weaker evidence than on an instance whose optimum lies outside the medium tier.")
+               note=("The all-47 optimum is also the medium-tier optimum (same four sites); decomposition "
+                     "recovering it is weaker evidence than on an instance whose optimum lies outside the medium tier."
+                     if inst.p == p_default and args.variant == DEFAULT_VARIANT else ""))
     folder = RESULTS / "quantum" / "all47" / args.variant
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"decompose{'_nocd' if args.no_cd else ''}{'_3body' if args.three_body else ''}{args.tag}.json"
+    tags = (f"{f'_p{inst.p}' if inst.p != p_default else ''}{f'_k{args.keep}' if args.keep != keep_default else ''}"
+            f"{'_nocd' if args.no_cd else ''}{'_3body' if args.three_body else ''}{args.tag}")
+    path = folder / f"decompose{tags}.json"
     path.write_text(json.dumps(out, indent=1, default=float))
     print(f"BF-DCQO decomposition: ratio {quantum['ratio']:.4f}, optimum {quantum['is_optimum']}, "
           f"max {quantum['max_qubits']} qubits, {quantum['shots_total']} shots; exact control ratio {control['ratio']:.4f}")

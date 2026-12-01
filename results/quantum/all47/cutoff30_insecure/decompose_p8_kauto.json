@@ -1,0 +1,894 @@
+{
+ "tier": "all47",
+ "variant": "cutoff30_insecure",
+ "n": 47,
+ "p": 8,
+ "keep_rule": "auto",
+ "keep_per_area": {
+  "AP1": 2,
+  "AP2": 3,
+  "AP3": 7,
+  "AP4": 2,
+  "AP5": 6
+ },
+ "method": "two-stage decomposition by Planning Area, then a pooled stage, repaired to p sites",
+ "optimum": {
+  "sites": [
+   "SA149",
+   "SA043",
+   "SA027",
+   "SA026",
+   "SA013",
+   "SA003",
+   "SA031",
+   "SA065"
+  ],
+  "F": 124280.5762,
+  "seconds": 0.21,
+  "method": "integer program (max coverage, exactly p sites), CBC via PuLP"
+ },
+ "greedy": {
+  "sites": [
+   "SA149",
+   "SA043",
+   "SA054",
+   "SA008",
+   "SA026",
+   "SA003",
+   "SA031",
+   "SA065"
+  ],
+  "F": 123032.30292999999,
+  "ratio": 0.9899560067375999,
+  "is_optimum": false
+ },
+ "simulated_annealing": {
+  "runs": 100,
+  "sweeps": 20,
+  "seed": 0,
+  "p_opt": 0.0,
+  "mean_ratio": 0.934384823717932,
+  "best_ratio": 0.9958746386951495,
+  "method": "src.quantum.compare.sa_swap on the penalty-free QUBO, swap moves"
+ },
+ "bfdcqo": {
+  "solver": "BF-DCQO",
+  "stage1": [
+   {
+    "tier": "all47_AP1",
+    "n": 5,
+    "p": 2,
+    "sites": [
+     "SA045",
+     "SA050",
+     "SA018",
+     "SA028",
+     "SA060"
+    ],
+    "exact_sites": [
+     "SA045",
+     "SA050"
+    ],
+    "exact_F": 9954.62902,
+    "solver": "BF-DCQO",
+    "answer": {
+     "sites": [
+      "SA045",
+      "SA050"
+     ],
+     "energy": -1.0964166973997869,
+     "feasible": true,
+     "F": 9954.62902,
+     "route_km": 52.27697566823699,
+     "found_in_round": 1,
+     "stop_round": 3,
+     "shots_used": 3072,
+     "is_target": true
+    },
+    "repair": [],
+    "picked": [
+     "SA045",
+     "SA050"
+    ],
+    "picked_F": 9954.62902,
+    "ratio_to_stage_exact": 1.0,
+    "is_stage_exact": true,
+    "shots_used": 3072,
+    "rounds_run": 3,
+    "lam": 1.0969532754221645,
+    "hamiltonian_scale": 0.5596559890020737,
+    "gates": {
+     "depth": 187,
+     "cx": 120,
+     "total": 271,
+     "ops": {
+      "cx": 120,
+      "rz": 113,
+      "sx": 38
+     },
+     "cd_terms": 25,
+     "initial_state": "Ry product state (no entangling gates)"
+    },
+    "p_opt_by_round": [
+     0.09376217047478301,
+     0.9566740848816528,
+     0.9735751699702624
+    ],
+    "p_feasible_by_round": [
+     0.7920593647630159,
+     0.9617774966729109,
+     0.9760984482940929
+    ],
+    "seconds": 0.54,
+    "planning_area": 1
+   },
+   {
+    "tier": "all47_AP2",
+    "n": 6,
+    "p": 3,
+    "sites": [
+     "SA054",
+     "SA027",
+     "SA013",
+     "SA001",
+     "SA096",
+     "SA100"
+    ],
+    "exact_sites": [
+     "SA027",
+     "SA013",
+     "SA096"
+    ],
+    "exact_F": 46204.84601,
+    "solver": "BF-DCQO",
+    "answer": {
+     "sites": [
+      "SA027",
+      "SA013",
+      "SA096"
+     ],
+     "energy": -1.7768464995755782,
+     "feasible": true,
+     "F": 46204.84601,
+     "route_km": 64.99708712711056,
+     "found_in_round": 1,
+     "stop_round": 3,
+     "shots_used": 3072,
+     "is_target": true
+    },
+    "repair": [],
+    "picked": [
+     "SA027",
+     "SA013",
+     "SA096"
+    ],
+    "picked_F": 46204.84601,
+    "ratio_to_stage_exact": 1.0,
+    "is_stage_exact": true,
+    "shots_used": 3072,
+    "rounds_run": 3,
+    "lam": 2.087279694834578,
+    "hamiltonian_scale": 1.2148592772261044,
+    "gates": {
+     "depth": 259,
+     "cx": 180,
+     "total": 377,
+     "ops": {
+      "cx": 180,
+      "rz": 151,
+      "sx": 46
+     },
+     "cd_terms": 35,
+     "initial_state": "Ry product state (no entangling gates)"
+    },
+    "p_opt_by_round": [
+     0.04730408757822323,
+     0.25715691211764,
+     0.9683467125569144
+    ],
+    "p_feasible_by_round": [
+     0.8444114885607769,
+     0.49322464309253694,
+     0.9728367713083654
+    ],
+    "seconds": 0.78,
+    "planning_area": 2
+   },
+   {
+    "tier": "all47_AP3",
+    "n": 17,
+    "p": 7,
+    "sites": [
+     "SA026",
+     "SA053",
+     "SA003",
+     "SA007",
+     "SA010",
+     "SA073",
+     "SA002",
+     "SA016",
+     "SA023",
+     "SA042",
+     "SA049",
+     "SA059",
+     "SA097",
+     "SA101",
+     "SA111",
+     "SA118",
+     "SA119"
+    ],
+    "exact_sites": [
+     "SA026",
+     "SA003",
+     "SA007",
+     "SA002",
+     "SA016",
+     "SA059",
+     "SA119"
+    ],
+    "exact_F": 63431.09248,
+    "solver": "BF-DCQO",
+    "answer": {
+     "sites": [
+      "SA026",
+      "SA003",
+      "SA007",
+      "SA002",
+      "SA016",
+      "SA059",
+      "SA119"
+     ],
+     "energy": -1.7134689080277332,
+     "feasible": true,
+     "F": 63431.09248,
+     "route_km": 60.69497573672311,
+     "found_in_round": 7,
+     "stop_round": 10,
+     "shots_used": 10240,
+     "is_target": true
+    },
+    "repair": [],
+    "picked": [
+     "SA026",
+     "SA003",
+     "SA007",
+     "SA002",
+     "SA016",
+     "SA059",
+     "SA119"
+    ],
+    "picked_F": 63431.09248,
+    "ratio_to_stage_exact": 1.0,
+    "is_stage_exact": true,
+    "shots_used": 10240,
+    "rounds_run": 10,
+    "lam": 1.9828780009279707,
+    "hamiltonian_scale": 2.974317001391959,
+    "gates": {
+     "depth": 1987,
+     "cx": 1632,
+     "total": 2767,
+     "ops": {
+      "cx": 1632,
+      "rz": 1001,
+      "sx": 134
+     },
+     "cd_terms": 289,
+     "initial_state": "Ry product state (no entangling gates)"
+    },
+    "p_opt_by_round": [
+     3.453632840516252e-05,
+     1.4112193170484523e-05,
+     3.477975770263428e-05,
+     4.661638465582479e-06,
+     1.2811117787244e-05,
+     5.088878375809673e-05,
+     0.0009261051862550766,
+     0.000627408297632056,
+     0.00034270746937795456,
+     0.00033098551400936703
+    ],
+    "p_feasible_by_round": [
+     0.6975501360640138,
+     0.06213582542397703,
+     0.09317970724831529,
+     0.19112399275008118,
+     0.3434496914686412,
+     0.38145125457272216,
+     0.6891599635845644,
+     0.8439726236704973,
+     0.8578223345311389,
+     0.8583750533746143
+    ],
+    "seconds": 53.15,
+    "planning_area": 3
+   },
+   {
+    "tier": "all47_AP4",
+    "n": 5,
+    "p": 2,
+    "sites": [
+     "SA008",
+     "SA056",
+     "SA014",
+     "SA104",
+     "SA116"
+    ],
+    "exact_sites": [
+     "SA008",
+     "SA056"
+    ],
+    "exact_F": 9777.79554,
+    "solver": "BF-DCQO",
+    "answer": {
+     "sites": [
+      "SA008",
+      "SA056"
+     ],
+     "energy": -1.6154776136018594,
+     "feasible": true,
+     "F": 9777.79554,
+     "route_km": 36.797260353444656,
+     "found_in_round": 1,
+     "stop_round": 3,
+     "shots_used": 3072,
+     "is_target": true
+    },
+    "repair": [],
+    "picked": [
+     "SA008",
+     "SA056"
+    ],
+    "picked_F": 9777.79554,
+    "ratio_to_stage_exact": 1.0,
+    "is_stage_exact": true,
+    "shots_used": 3072,
+    "rounds_run": 3,
+    "lam": 1.2139148739826764,
+    "hamiltonian_scale": 0.6428416616597048,
+    "gates": {
+     "depth": 187,
+     "cx": 120,
+     "total": 271,
+     "ops": {
+      "cx": 120,
+      "rz": 113,
+      "sx": 38
+     },
+     "cd_terms": 25,
+     "initial_state": "Ry product state (no entangling gates)"
+    },
+    "p_opt_by_round": [
+     0.0956390400054947,
+     0.9572679058404866,
+     0.9727644227740394
+    ],
+    "p_feasible_by_round": [
+     0.7379501605819646,
+     0.9618437142844537,
+     0.9751707987079079
+    ],
+    "seconds": 0.54,
+    "planning_area": 4
+   },
+   {
+    "tier": "all47_AP5",
+    "n": 14,
+    "p": 6,
+    "sites": [
+     "SA146",
+     "SA149",
+     "SA043",
+     "SA066",
+     "SA015",
+     "SA123",
+     "SA009",
+     "SA019",
+     "SA021",
+     "SA031",
+     "SA055",
+     "SA065",
+     "SA110",
+     "SA130"
+    ],
+    "exact_sites": [
+     "SA149",
+     "SA043",
+     "SA066",
+     "SA019",
+     "SA031",
+     "SA065"
+    ],
+    "exact_F": 49501.57269,
+    "solver": "BF-DCQO",
+    "answer": {
+     "sites": [
+      "SA149",
+      "SA043",
+      "SA066",
+      "SA019",
+      "SA031",
+      "SA065"
+     ],
+     "energy": -3.6307065217057377,
+     "feasible": true,
+     "F": 49501.57269,
+     "route_km": 99.41039067414819,
+     "found_in_round": 2,
+     "stop_round": 5,
+     "shots_used": 5120,
+     "is_target": true
+    },
+    "repair": [],
+    "picked": [
+     "SA149",
+     "SA043",
+     "SA066",
+     "SA019",
+     "SA031",
+     "SA065"
+    ],
+    "picked_F": 49501.57269,
+    "ratio_to_stage_exact": 1.0,
+    "is_stage_exact": true,
+    "shots_used": 5120,
+    "rounds_run": 5,
+    "lam": 1.6236112695970892,
+    "hamiltonian_scale": 1.6237384328898345,
+    "gates": {
+     "depth": 1354,
+     "cx": 1092,
+     "total": 1900,
+     "ops": {
+      "cx": 1092,
+      "rz": 698,
+      "sx": 110
+     },
+     "cd_terms": 196,
+     "initial_state": "Ry product state (no entangling gates)"
+    },
+    "p_opt_by_round": [
+     0.0002807283787977184,
+     0.018680254056781757,
+     0.07669571017034227,
+     0.8447588088817148,
+     0.8774230479396361
+    ],
+    "p_feasible_by_round": [
+     0.7248530452530481,
+     0.5101653486379928,
+     0.5109641698547753,
+     0.8683551773263293,
+     0.8935929329696205
+    ],
+    "seconds": 3.65,
+    "planning_area": 5
+   }
+  ],
+  "pool": [
+   "SA149",
+   "SA043",
+   "SA066",
+   "SA008",
+   "SA027",
+   "SA026",
+   "SA056",
+   "SA013",
+   "SA045",
+   "SA003",
+   "SA007",
+   "SA050",
+   "SA002",
+   "SA016",
+   "SA019",
+   "SA031",
+   "SA059",
+   "SA065",
+   "SA096",
+   "SA119"
+  ],
+  "pool_size": 20,
+  "stage2": {
+   "tier": "all47_pool",
+   "n": 20,
+   "p": 8,
+   "sites": [
+    "SA149",
+    "SA043",
+    "SA066",
+    "SA008",
+    "SA027",
+    "SA026",
+    "SA056",
+    "SA013",
+    "SA045",
+    "SA003",
+    "SA007",
+    "SA050",
+    "SA002",
+    "SA016",
+    "SA019",
+    "SA031",
+    "SA059",
+    "SA065",
+    "SA096",
+    "SA119"
+   ],
+   "exact_sites": [
+    "SA149",
+    "SA043",
+    "SA027",
+    "SA026",
+    "SA013",
+    "SA003",
+    "SA031",
+    "SA065"
+   ],
+   "exact_F": 124280.5762,
+   "solver": "BF-DCQO",
+   "answer": {
+    "sites": [
+     "SA149",
+     "SA043",
+     "SA027",
+     "SA026",
+     "SA013",
+     "SA003",
+     "SA031",
+     "SA065"
+    ],
+    "energy": -3.3572006229849958,
+    "feasible": true,
+    "F": 124280.5762,
+    "route_km": 156.45369069153315,
+    "found_in_round": 2,
+    "stop_round": 6,
+    "shots_used": 6144,
+    "is_target": true
+   },
+   "repair": [],
+   "picked": [
+    "SA149",
+    "SA043",
+    "SA027",
+    "SA026",
+    "SA013",
+    "SA003",
+    "SA031",
+    "SA065"
+   ],
+   "picked_F": 124280.5762,
+   "ratio_to_stage_exact": 1.0,
+   "is_stage_exact": true,
+   "shots_used": 6144,
+   "rounds_run": 6,
+   "lam": 1.9971397742809864,
+   "hamiltonian_scale": 3.9854378706345277,
+   "gates": {
+    "depth": 2740,
+    "cx": 2280,
+    "total": 3796,
+    "ops": {
+     "cx": 2280,
+     "rz": 1358,
+     "sx": 158
+    },
+    "cd_terms": 400,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "p_opt_by_round": [
+    4.894298626917956e-06,
+    0.003355365978857073,
+    0.03481032760179532,
+    0.08890021038891913,
+    0.7911277034953845,
+    0.8025747143784326
+   ],
+   "p_feasible_by_round": [
+    0.6173703003202492,
+    0.23515919421339837,
+    0.32548974191376795,
+    0.38325214430394805,
+    0.8207502090112482,
+    0.8293442180101805
+   ],
+   "seconds": 69.32
+  },
+  "final_sites": [
+   "SA149",
+   "SA043",
+   "SA027",
+   "SA026",
+   "SA013",
+   "SA003",
+   "SA031",
+   "SA065"
+  ],
+  "F": 124280.5762,
+  "newly_served_residents": 893429.46,
+  "newly_served_food_insecure": 124280.5762,
+  "max_qubits": 20,
+  "shots_total": 30720,
+  "ratio": 1.0,
+  "is_optimum": true
+ },
+ "exact_control": {
+  "solver": "exact enumeration",
+  "stage1": [
+   {
+    "tier": "all47_AP1",
+    "n": 5,
+    "p": 2,
+    "sites": [
+     "SA045",
+     "SA050",
+     "SA018",
+     "SA028",
+     "SA060"
+    ],
+    "exact_sites": [
+     "SA045",
+     "SA050"
+    ],
+    "exact_F": 9954.62902,
+    "solver": "exact enumeration",
+    "picked": [
+     "SA045",
+     "SA050"
+    ],
+    "picked_F": 9954.62902,
+    "seconds": 0.0,
+    "planning_area": 1
+   },
+   {
+    "tier": "all47_AP2",
+    "n": 6,
+    "p": 3,
+    "sites": [
+     "SA054",
+     "SA027",
+     "SA013",
+     "SA001",
+     "SA096",
+     "SA100"
+    ],
+    "exact_sites": [
+     "SA027",
+     "SA013",
+     "SA096"
+    ],
+    "exact_F": 46204.84601,
+    "solver": "exact enumeration",
+    "picked": [
+     "SA027",
+     "SA013",
+     "SA096"
+    ],
+    "picked_F": 46204.84601,
+    "seconds": 0.0,
+    "planning_area": 2
+   },
+   {
+    "tier": "all47_AP3",
+    "n": 17,
+    "p": 7,
+    "sites": [
+     "SA026",
+     "SA053",
+     "SA003",
+     "SA007",
+     "SA010",
+     "SA073",
+     "SA002",
+     "SA016",
+     "SA023",
+     "SA042",
+     "SA049",
+     "SA059",
+     "SA097",
+     "SA101",
+     "SA111",
+     "SA118",
+     "SA119"
+    ],
+    "exact_sites": [
+     "SA026",
+     "SA003",
+     "SA007",
+     "SA002",
+     "SA016",
+     "SA059",
+     "SA119"
+    ],
+    "exact_F": 63431.09248,
+    "solver": "exact enumeration",
+    "picked": [
+     "SA026",
+     "SA003",
+     "SA007",
+     "SA002",
+     "SA016",
+     "SA059",
+     "SA119"
+    ],
+    "picked_F": 63431.09248,
+    "seconds": 0.88,
+    "planning_area": 3
+   },
+   {
+    "tier": "all47_AP4",
+    "n": 5,
+    "p": 2,
+    "sites": [
+     "SA008",
+     "SA056",
+     "SA014",
+     "SA104",
+     "SA116"
+    ],
+    "exact_sites": [
+     "SA008",
+     "SA056"
+    ],
+    "exact_F": 9777.79554,
+    "solver": "exact enumeration",
+    "picked": [
+     "SA008",
+     "SA056"
+    ],
+    "picked_F": 9777.79554,
+    "seconds": 0.0,
+    "planning_area": 4
+   },
+   {
+    "tier": "all47_AP5",
+    "n": 14,
+    "p": 6,
+    "sites": [
+     "SA146",
+     "SA149",
+     "SA043",
+     "SA066",
+     "SA015",
+     "SA123",
+     "SA009",
+     "SA019",
+     "SA021",
+     "SA031",
+     "SA055",
+     "SA065",
+     "SA110",
+     "SA130"
+    ],
+    "exact_sites": [
+     "SA149",
+     "SA043",
+     "SA066",
+     "SA019",
+     "SA031",
+     "SA065"
+    ],
+    "exact_F": 49501.57269,
+    "solver": "exact enumeration",
+    "picked": [
+     "SA149",
+     "SA043",
+     "SA066",
+     "SA019",
+     "SA031",
+     "SA065"
+    ],
+    "picked_F": 49501.57269,
+    "seconds": 0.08,
+    "planning_area": 5
+   }
+  ],
+  "pool": [
+   "SA149",
+   "SA043",
+   "SA066",
+   "SA008",
+   "SA027",
+   "SA026",
+   "SA056",
+   "SA013",
+   "SA045",
+   "SA003",
+   "SA007",
+   "SA050",
+   "SA002",
+   "SA016",
+   "SA019",
+   "SA031",
+   "SA059",
+   "SA065",
+   "SA096",
+   "SA119"
+  ],
+  "pool_size": 20,
+  "stage2": {
+   "tier": "all47_pool",
+   "n": 20,
+   "p": 8,
+   "sites": [
+    "SA149",
+    "SA043",
+    "SA066",
+    "SA008",
+    "SA027",
+    "SA026",
+    "SA056",
+    "SA013",
+    "SA045",
+    "SA003",
+    "SA007",
+    "SA050",
+    "SA002",
+    "SA016",
+    "SA019",
+    "SA031",
+    "SA059",
+    "SA065",
+    "SA096",
+    "SA119"
+   ],
+   "exact_sites": [
+    "SA149",
+    "SA043",
+    "SA027",
+    "SA026",
+    "SA013",
+    "SA003",
+    "SA031",
+    "SA065"
+   ],
+   "exact_F": 124280.5762,
+   "solver": "exact enumeration",
+   "picked": [
+    "SA149",
+    "SA043",
+    "SA027",
+    "SA026",
+    "SA013",
+    "SA003",
+    "SA031",
+    "SA065"
+   ],
+   "picked_F": 124280.5762,
+   "seconds": 5.49
+  },
+  "final_sites": [
+   "SA149",
+   "SA043",
+   "SA027",
+   "SA026",
+   "SA013",
+   "SA003",
+   "SA031",
+   "SA065"
+  ],
+  "F": 124280.5762,
+  "newly_served_residents": 893429.46,
+  "newly_served_food_insecure": 124280.5762,
+  "max_qubits": 20,
+  "shots_total": 0,
+  "ratio": 1.0,
+  "is_optimum": true
+ },
+ "params": {
+  "hx": 0.25,
+  "n_trot": 3,
+  "rounds": 10,
+  "alpha_cvar": 0.1,
+  "shots": 1024,
+  "seed": 0,
+  "cd": true,
+  "three_body": false,
+  "lam": "1.05 lambda_min of each sub-QUBO (with the 3-body bound if three_body)",
+  "beta_distance": 0.0,
+  "stop": "when the bias field repeats",
+  "answer": "lowest-energy shot",
+  "repair": "greedy on the true objective"
+ },
+ "note": ""
+}
