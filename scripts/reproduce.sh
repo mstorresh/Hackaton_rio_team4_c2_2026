@@ -40,6 +40,7 @@ run src.quantum.decompose_figure
 run src.quantum.qiskit.vrp_bfdcqo                      # BF-DCQO on 4-stop windows of each truck route (~1 min)
 run src.quantum.compare                         # quantum vs classical table (uses the committed quantum runs)
 run src.quantum.qiskit.hardware                        # compiled CX and depth for all-to-all and heavy-hex (~2 s)
+run src.quantum.pitch_figures                          # scaling_overview, hardware and greedy_fails figures
 [ "$MODE" = results ] && { echo; echo "results rebuilt"; exit 0; }
 
 # ---------------------------------------------------------------- full (hours): the main quantum experiments

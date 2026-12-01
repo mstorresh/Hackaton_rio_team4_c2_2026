@@ -35,6 +35,7 @@ python -m src.quantum.ket.qaoa --tier small --mixer xy --depth 5      # any of t
 | `qiskit/vrp_bfdcqo.py` | BF-DCQO on a 4-stop window (16 qubits) of each truck route of the vehicle-routing plan (`src/classical/vrp.py`), against Held–Karp and OR-Tools → `results/quantum/vrp/<variant>/vrp_bfdcqo.json` |
 | `qiskit/route_tuning.py` | sweep of h_x × penalty × seeds for the route BF-DCQO on the 7 route instances → `results/quantum/route_tuning_<variant>.csv` |
 | `qiskit/hardware.py` | compiles the main circuits for all-to-all and IBM heavy-hex targets: CX, depth, routing overhead → `results/quantum/hardware_resources.csv` |
+| `pitch_figures.py` | three summary figures from committed results: `scaling_overview.png`, `hardware.png`, `greedy_fails.png` in `figures/quantum/` |
 | `tradeoff_figure.py` | BF-DCQO picks at each β on the exact coverage vs route front → `figures/quantum/tradeoff.png` (Qiskit results) |
 
 ## Qiskit and Ket
@@ -115,6 +116,10 @@ The default weights are now the income-adjusted food-insecure residents (`docs/q
 **Previous weighting (`cutoff30_plan`), depth 4, for reference:** small: penalty P(opt) 0.205, XY 0.145; medium: penalty 0.039 (37 % valid), XY 0.009. The ordering on the small tier flipped. On the new weights the optimum stands further from the rest (medium: 2nd best 4.5 % below F*, against 1.5 %), which XY QAOA in particular benefits from.
 
 ![scaling](../../figures/quantum/scaling.png)
+
+![Scaling overview: QAOA with transferred and re-optimised angles; BF-DCQO and the all-47 decomposition](../../figures/quantum/scaling_overview.png)
+
+`figures/quantum/scaling_overview.png` (`pitch_figures.py`) puts the whole scaling story in one picture: the transferred-angle series below, the re-optimised penalty-QAOA points, and the shots BF-DCQO needs to have the exact optimum in hand at N = 10, 20, 22 and, decomposed, at N = 47.
 
 **Scaling (N = 6–22, p = 3, depth 3, small-tier angles reused with no re-optimisation, `scaling_cutoff30_income.csv`):**
 - **XY QAOA** keeps a steady advantage once the optimum stops changing: P(opt) is 17–20× random from N = 16 to 22. Shots to 99 % grow from 14 at N = 10 to 377 at N = 22, against 550 and 7,090 for random valid sets. It dips at N = 7, 9, 11 and 15 (0.2–4× random), around the sizes where the optimum set changes (N = 7, 9, 11, 14), so angles tuned for n10 fit less well there.
@@ -354,6 +359,8 @@ In `compare_<variant>.csv`, P(opt) of `decomp_bfdcqo` is the share of the 5 seed
 
 ### Where greedy fails: all 47 CRAS at p = 7 and 8
 
+![Greedy, simulated annealing and the decomposition with BF-DCQO on all 47 CRAS at p = 7-8](../../figures/quantum/greedy_fails.png)
+
 At p = 4, greedy finds the optimum, so the decomposition above cannot beat it. Greedy is exact on all 47 CRAS for every p from 2 to 10 under the default weights, but it misses by about 1 % from p = 7 under `cutoff30_insecure` and from p = 8 under `cutoff30_plan` (checked with an ILP). On those instances the decomposition is the same two stages, with p = 7 or 8 in the pooled stage. The exact optimum comes from an integer program, since C(47,8) = 314 million sets is too many to enumerate. SA is the same swap-move annealer as `compare.py`, 100 runs of 20 sweeps.
 
 | Instance (all 47 CRAS) | Greedy | SA, P(opt) / mean | Decomposition, 4 kept per area | **Decomposition, kept by area size (`--keep auto`)** | Shots (auto) |
@@ -391,6 +398,8 @@ The plan's VRP extension: OR-Tools routes the whole network (62 stops, 5 trucks,
 `python -m src.quantum.qiskit.bfdcqo --tier n22`: the largest site-selection instance simulated directly (22 candidates, p = 3, 2,772 CX per round). The optimum SA026 + SA013 + SA003 first appears in round 3 and is the run's answer (lowest energy; 10 rounds, 10,240 shots). But the bias field does not settle on it: P(opt) peaks at 0.029 (round 7) and the loop ends on SA149 + SA026 + SA013 (ratio 0.906) at the 10-round cap. **At 22 qubits the bias loop alone would miss the optimum; keeping the best shot rescues it.** Compare medium (20 qubits, p = 4): P(opt) 0.77 from round 6.
 
 ## Hardware resource estimate (`hardware.py`)
+
+![CX per circuit, all-to-all against heavy-hex](../../figures/quantum/hardware.png)
 
 All results above are exact simulations with all-to-all connectivity. `python -m src.quantum.qiskit.hardware` compiles the same circuits, with the committed angles and bias fields, for two targets, and counts what a device would run. The targets are all-to-all (trapped ions, neutral atoms) and IBM's heavy-hex lattice (57-qubit patch), where the router adds SWAPs between distant qubits. Both use the basis CX, RZ, SX, X, at Qiskit optimization level 3, seed 0 (`results/quantum/hardware_resources.csv`).
 
