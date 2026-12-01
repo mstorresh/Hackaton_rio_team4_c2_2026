@@ -1,7 +1,7 @@
 """BF-DCQO on the coverage vs delivery-route trade-off: what the quantum runs picked, on the exact front.
 
 Usage (from the repository root, after src.classical.tradeoff and the BF-DCQO runs
-`python -m src.quantum.bfdcqo --tier small medium` and `--beta <b>`):
+`python -m src.quantum.qiskit.bfdcqo --tier small medium` and `--beta <b>`):
     python -m src.quantum.tradeoff_figure
 
 Reads results/classical/tradeoff_<tier>.csv (every set: true objective F and exact route km, Pareto flag)

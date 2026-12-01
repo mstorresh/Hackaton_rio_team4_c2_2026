@@ -4,15 +4,15 @@ QAOA and BF-DCQO for the site-selection QUBO, and QAOA for the delivery route. S
 
 ```bash
 python -m src.quantum.check                                    # E table, F(S*), XY weight, Aer == Ket
-python -m src.quantum.qaoa --tier small --mixer x  --depth 5   # penalty QAOA
-python -m src.quantum.qaoa --tier small --mixer xy --depth 5   # XY-mixer QAOA
-python -m src.quantum.qaoa --tier medium --mixer xy --depth 4 --maxiter 120 --refine \
+python -m src.quantum.qiskit.qaoa --tier small --mixer x  --depth 5   # penalty QAOA
+python -m src.quantum.qiskit.qaoa --tier small --mixer xy --depth 5   # XY-mixer QAOA
+python -m src.quantum.qiskit.qaoa --tier medium --mixer xy --depth 4 --maxiter 120 --refine \
     --angles results/quantum/small/cutoff30_income/qaoa_xy_gibbs.json   # (same for --mixer x)
-python -m src.quantum.scaling                                  # n06-n22, transferred angles
+python -m src.quantum.qiskit.scaling                                  # n06-n22, transferred angles
 python -m src.quantum.figures                                  # figures/quantum/, summary CSV
 python -m src.quantum.compare                                  # QAOA vs classical references
-python -m src.quantum.bfdcqo                                   # BF-DCQO, plus --no-cd ablation
-python -m src.quantum.tsp_qaoa --mixer perm                    # route QAOA, swap mixer
+python -m src.quantum.qiskit.bfdcqo                                   # BF-DCQO, plus --no-cd ablation
+python -m src.quantum.qiskit.tsp_qaoa --mixer perm                    # route QAOA, swap mixer
 ```
 
 | File | Content |
@@ -110,11 +110,11 @@ The route from CEASA-RJ through the open CRAS of S* (the same stops and the same
 - **Swap-mixer QAOA (`--mixer perm`, Hadfield et al. 2019):** starts in the equal superposition of the n! tours (loaded exactly, like the Dicke state), has no penalty, and mixes with swaps of two stops at adjacent positions: one 4-qubit term per swap, 8 commuting Pauli strings. Every sample is a valid tour (asserted). Checked against a dense-matrix simulation.
 
 ```bash
-python -m src.quantum.tsp_qaoa --tier small --depth 8                       # 3 stops, 9 qubits, ~40 s
-python -m src.quantum.tsp_qaoa --tier small --depth 8 --penalty-scale 0.5   # tighter penalty
-python -m src.quantum.tsp_qaoa --tier medium --depth 4                      # 4 stops, 16 qubits, ~6 min
-python -m src.quantum.tsp_qaoa --mixer perm --tier small --depth 6          # swap mixer, ~2.5 min
-python -m src.quantum.tsp_qaoa --mixer perm --tier medium --depth 4          # ~45 min
+python -m src.quantum.qiskit.tsp_qaoa --tier small --depth 8                       # 3 stops, 9 qubits, ~40 s
+python -m src.quantum.qiskit.tsp_qaoa --tier small --depth 8 --penalty-scale 0.5   # tighter penalty
+python -m src.quantum.qiskit.tsp_qaoa --tier medium --depth 4                      # 4 stops, 16 qubits, ~6 min
+python -m src.quantum.qiskit.tsp_qaoa --mixer perm --tier small --depth 6          # swap mixer, ~2.5 min
+python -m src.quantum.qiskit.tsp_qaoa --mixer perm --tier medium --depth 4          # ~45 min
 ```
 
 | Tier | Method | Depth | P(optimal tour) | Valid samples | Shots to 99 % | CX |
@@ -142,9 +142,9 @@ python -m src.quantum.tsp_qaoa --mixer perm --tier medium --depth 4          # ~
 The same BF-DCQO as for site selection (next section), on the penalty route Hamiltonian: A = 0.5 × the longest valid tour, h_x = 0.25 (taken from the site tuning, not tuned for the route), 3 Trotter steps, 1,024 shots per round, at most 25 rounds, seed 0. The answer is the lowest-energy shot before the bias field repeats; the exact Held-Karp tour only grades it.
 
 ```bash
-python -m src.quantum.tsp_bfdcqo                 # small and medium S* routes, ~5 s each
-python -m src.quantum.tsp_bfdcqo --no-cd         # ablation
-python -m src.quantum.tsp_bfdcqo --tier medium --sites SA027 SA026 SA013 SA003   # the knee set of the trade-off
+python -m src.quantum.qiskit.tsp_bfdcqo                 # small and medium S* routes, ~5 s each
+python -m src.quantum.qiskit.tsp_bfdcqo --no-cd         # ablation
+python -m src.quantum.qiskit.tsp_bfdcqo --tier medium --sites SA027 SA026 SA013 SA003   # the knee set of the trade-off
 ```
 
 | Route | Method | Answer (exact) | Found in round | Stops at round (shots) | P(optimal tour) at stop | Valid at stop | CX per circuit |
@@ -171,8 +171,8 @@ Bias-field digitized counterdiabatic optimisation (Cadavid et al. 2025) for site
 - **Ablation (`--no-cd`):** the same bias-field loop with the counterdiabatic evolution switched off, so only product states are sampled. It isolates what the quantum evolution adds.
 
 ```bash
-python -m src.quantum.bfdcqo            # small and medium, ~10 s and ~3.5 min
-python -m src.quantum.bfdcqo --no-cd    # ablation
+python -m src.quantum.qiskit.bfdcqo            # small and medium, ~10 s and ~3.5 min
+python -m src.quantum.qiskit.bfdcqo --no-cd    # ablation
 ```
 
 | Tier | Method | Answer = optimum? | Found in round | Stops at round (shots) | P(opt) at stop | P(opt), round 10 | Valid, round 10 | CX per circuit |
@@ -198,8 +198,8 @@ For comparison at depth 4 (Gibbs, optimised angles): medium penalty QAOA P(opt) 
 The classical front (`src/classical/tradeoff.py`) shows that swapping SA149 for SA027 halves the delivery route for −4.8 % residents. The quantum methods were run at points on that front, with the delivery-cost weight β in the QUBO. P(opt) there means the exact QUBO optimum at that β, not S*.
 
 ```bash
-python -m src.quantum.bfdcqo --tier medium --beta 0.1      # also 0.225, 1.4; small: --beta 0.15
-python -m src.quantum.tsp_qaoa --mixer perm --tier medium --depth 2 --sites SA027 SA026 SA013 SA003
+python -m src.quantum.qiskit.bfdcqo --tier medium --beta 0.1      # also 0.225, 1.4; small: --beta 0.15
+python -m src.quantum.qiskit.tsp_qaoa --mixer perm --tier medium --depth 2 --sites SA027 SA026 SA013 SA003
 ```
 
 Figure: `figures/quantum/tradeoff.png` (`python -m src.quantum.tradeoff_figure`) marks each BF-DCQO answer on the exact front.
@@ -225,7 +225,7 @@ Following Kotil et al. 2025 ([docs/papers/README.md](../../docs/papers/README.md
 3. Keep the non-dominated samples and score them with the true objective and the exact route km. Quality = hypervolume (HV) against the reference point (min F, max km), as a share of the exact front's HV.
 
 ```bash
-python -m src.quantum.pareto            # small and medium, ~5 s and a few minutes
+python -m src.quantum.qiskit.pareto            # small and medium, ~5 s and a few minutes
 ```
 
 | Medium tier (4,845 sets) | Front points found (of 14) | Non-supported found (of 10) | HV at 100 samples | at 1,000 | at 12,000 |

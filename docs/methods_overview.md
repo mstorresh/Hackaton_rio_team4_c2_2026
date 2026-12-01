@@ -82,10 +82,10 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 | Greedy | classical heuristic | `src/quantum/compare.py` | 1 | 100 % | 1.4 ms | exact on every tier, including all 47 CRAS |
 | Simulated annealing, 20 / 5 / 1 sweeps | classical heuristic | `src/quantum/compare.py` | 0.48 / 0.14 / 0.020 | 100 % | 10 / 3 / 1 ms per run | |
 | Random valid set | baseline | | 0.0002 | 100 % | | 22,310 draws for a 99 % chance |
-| **BF-DCQO** | quantum, no optimiser | `src/quantum/bfdcqo.py` | **0.77** | 79 % | 2,280 CX; ~6 rounds × 1,024 shots | answer = optimum, found in round 2 |
-| BF-DCQO without the CD step | ablation (product states) | `src/quantum/bfdcqo.py --no-cd` | 0.043 | 26 % | 10 rounds × 1,024 shots | answer also = optimum (round 4): the CD step adds speed and concentration |
-| Penalty QAOA, depth 4 | quantum, variational | `src/quantum/qaoa.py --mixer x` | 0.027 | 11 % | 1,520 CX; ~480 circuit runs to tune 8 angles | |
-| XY-mixer QAOA, depth 4 | quantum, variational | `src/quantum/qaoa.py --mixer xy` | 0.020 | 100 % | 296 CX + Dicke state | angles from the small tier, refined |
+| **BF-DCQO** | quantum, no optimiser | `src/quantum/qiskit/bfdcqo.py` | **0.77** | 79 % | 2,280 CX; ~6 rounds × 1,024 shots | answer = optimum, found in round 2 |
+| BF-DCQO without the CD step | ablation (product states) | `src/quantum/qiskit/bfdcqo.py --no-cd` | 0.043 | 26 % | 10 rounds × 1,024 shots | answer also = optimum (round 4): the CD step adds speed and concentration |
+| Penalty QAOA, depth 4 | quantum, variational | `src/quantum/qiskit/qaoa.py --mixer x` | 0.027 | 11 % | 1,520 CX; ~480 circuit runs to tune 8 angles | |
+| XY-mixer QAOA, depth 4 | quantum, variational | `src/quantum/qiskit/qaoa.py --mixer xy` | 0.020 | 100 % | 296 CX + Dicke state | angles from the small tier, refined |
 
 ### Delivery route: CEASA-RJ → the 4 open CRAS → CEASA-RJ
 
@@ -93,10 +93,10 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 |---|---|---|---|---|---|---|
 | Held-Karp, brute force | classical, exact | `src/classical/tsp.py` | 1 | 100 % | ~0.1 ms | 131.6 km (S*); 65.4 km for the knee set |
 | Random visit order | baseline | | 0.083 | 100 % | | 12 distinct tours |
-| **Swap-mixer QAOA, depth 4** | quantum, variational | `src/quantum/tsp_qaoa.py --mixer perm` | **0.93** | 100 % | 1,512 CX; ~1,700 circuit runs to tune | every sample is a tour |
-| **BF-DCQO** | quantum, no optimiser | `src/quantum/tsp_bfdcqo.py` | **0.90** | 90 % | 1,008 CX; 10 rounds × 1,024 shots | answer = optimal tour, found in round 1 |
-| BF-DCQO without the CD step | ablation | `src/quantum/tsp_bfdcqo.py --no-cd` | 0.000 | 79 % | 19 rounds | **wrong answer**: 137.2 km |
-| Penalty QAOA, depth 4 | quantum, variational | `src/quantum/tsp_qaoa.py` | 0.024 | 27 % | 672 CX | small route: penalty scale 0.5 doubles P(opt) |
+| **Swap-mixer QAOA, depth 4** | quantum, variational | `src/quantum/qiskit/tsp_qaoa.py --mixer perm` | **0.93** | 100 % | 1,512 CX; ~1,700 circuit runs to tune | every sample is a tour |
+| **BF-DCQO** | quantum, no optimiser | `src/quantum/qiskit/tsp_bfdcqo.py` | **0.90** | 90 % | 1,008 CX; 10 rounds × 1,024 shots | answer = optimal tour, found in round 1 |
+| BF-DCQO without the CD step | ablation | `src/quantum/qiskit/tsp_bfdcqo.py --no-cd` | 0.000 | 79 % | 19 rounds | **wrong answer**: 137.2 km |
+| Penalty QAOA, depth 4 | quantum, variational | `src/quantum/qiskit/tsp_qaoa.py` | 0.024 | 27 % | 672 CX | small route: penalty scale 0.5 doubles P(opt) |
 
 ### Coverage vs delivery-route trade-off
 
@@ -104,8 +104,8 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 |---|---|---|---|---|
 | Exact enumeration and Pareto front | classical, exact | `src/classical/tradeoff.py` | all 14 | swapping SA149 for SA027 halves the route (131.6 → 65.4 km) for −4.8 % residents |
 | Weighted sum (β sweep), solved exactly | classical | `src/classical/tradeoff.py` | 4 sets, all on the front | reaches supported points only; never plans C and D |
-| BF-DCQO at fixed β (0.1, 0.225, 1.4) | quantum | `src/quantum/bfdcqo.py --beta` | each run's target (the β optimum) | one weighted-sum optimum per run |
-| **Multi-objective QAOA** (Kotil et al. 2025) | quantum, transferred angles | `src/quantum/pareto.py` | **11 of 14, 8 of them non-supported** | ahead of random sets up to ~4,500 samples (HV 0.88 vs 0.68 at 100); random catches up at 12,000 |
+| BF-DCQO at fixed β (0.1, 0.225, 1.4) | quantum | `src/quantum/qiskit/bfdcqo.py --beta` | each run's target (the β optimum) | one weighted-sum optimum per run |
+| **Multi-objective QAOA** (Kotil et al. 2025) | quantum, transferred angles | `src/quantum/qiskit/pareto.py` | **11 of 14, 8 of them non-supported** | ahead of random sets up to ~4,500 samples (HV 0.88 vs 0.68 at 100); random catches up at 12,000 |
 
 ### Considered and not done
 

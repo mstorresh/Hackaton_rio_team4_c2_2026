@@ -15,7 +15,7 @@ from ket.qulib import prepare
 
 from src.model.instance import load, to_qiskit
 from src.paths import RESULTS
-from src.quantum.qaoa import QAOA, ring_edges
+from src.quantum.qiskit.qaoa import QAOA, ring_edges
 
 ANGLES = np.array([0.31, 0.17, 0.52, 0.29])  # depth 2: gammas, betas
 

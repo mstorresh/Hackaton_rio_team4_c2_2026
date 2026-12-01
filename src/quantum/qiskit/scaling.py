@@ -1,13 +1,13 @@
 """Scaling study: QAOA on the nested instances n06 ... n24 (p = 3) with transferred angles.
 
-Usage (from the repository root, after the small-tier runs of src.quantum.qaoa):
-    python -m src.quantum.scaling                    # both mixers, depths 1-3, N = 6..22
-    python -m src.quantum.scaling --max-n 24         # n22 peaks at 1.4 GB; n24 needs ~4x that
+Usage (from the repository root, after the small-tier runs of src.quantum.qiskit.qaoa):
+    python -m src.quantum.qiskit.scaling                    # both mixers, depths 1-3, N = 6..22
+    python -m src.quantum.qiskit.scaling --max-n 24         # n22 peaks at 1.4 GB; n24 needs ~4x that
 
 The angles come from results/quantum/small/<variant>/qaoa_<mixer>_gibbs.json (the small tier is
 n10, so N = 10 is the training point). gamma is in units of the feasible-energy spread, so the
 same scaled angles are reused at every N with no further optimisation: one statevector run per
-(N, mixer, depth). Metrics as in src.quantum.qaoa, including the uniform-random baseline.
+(N, mixer, depth). Metrics as in src.quantum.qiskit.qaoa, including the uniform-random baseline.
 
 Writes results/quantum/scaling_<variant>.csv (one row per N, mixer and depth, with the angles file).
 """
@@ -20,7 +20,7 @@ from src.model.instance import DEFAULT_VARIANT, load
 from src.paths import RESULTS
 from math import comb
 
-from src.quantum.qaoa import shots_to_99, solve
+from src.quantum.qiskit.qaoa import shots_to_99, solve
 
 
 def main():

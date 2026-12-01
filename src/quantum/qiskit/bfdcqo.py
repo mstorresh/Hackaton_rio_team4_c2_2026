@@ -23,14 +23,14 @@ Ry(theta_j)|0>, theta_j = atan2(h_x, b_j) (|+> when b = 0); evolve; draw shots; 
 over the best alpha_cvar fraction of the shots by energy; repeat for --rounds rounds.
 
 Exact statevector with Qiskit Aer; shots drawn from the exact distribution (seed + round).
-Metrics as src.quantum.qaoa (same E table, true objective F(S), P(opt), valid share, shots to
+Metrics as src.quantum.qiskit.qaoa (same E table, true objective F(S), P(opt), valid share, shots to
 99 %), so the results sit in the same tables as QAOA.
 
 Usage (from the repository root):
-    python -m src.quantum.bfdcqo                         # small and medium, 10 rounds
-    python -m src.quantum.bfdcqo --tier small --n-trot 5 --rounds 15
-    python -m src.quantum.bfdcqo --no-cd                 # ablation: same loop without the CD evolution
-    python -m src.quantum.bfdcqo --tier medium --beta 0.1   # a point on the coverage vs route trade-off
+    python -m src.quantum.qiskit.bfdcqo                         # small and medium, 10 rounds
+    python -m src.quantum.qiskit.bfdcqo --tier small --n-trot 5 --rounds 15
+    python -m src.quantum.qiskit.bfdcqo --no-cd                 # ablation: same loop without the CD evolution
+    python -m src.quantum.qiskit.bfdcqo --tier medium --beta 0.1   # a point on the coverage vs route trade-off
 
 Writes results/quantum/<tier>/<variant>/bfdcqo[_nocd][_beta<b>].json: one entry per round with the bias field,
 metrics, gate counts, and every parameter used (lam, h_x, n_trot, alpha_cvar, shots, seeds).
@@ -50,7 +50,7 @@ from qiskit_aer import AerSimulator
 from src.classical.tradeoff import route_km
 from src.model.instance import DEFAULT_VARIANT, load
 from src.paths import RESULTS
-from src.quantum.qaoa import BASIS, QAOA
+from src.quantum.qiskit.qaoa import BASIS, QAOA
 
 
 def ising_op(terms, n, scale):

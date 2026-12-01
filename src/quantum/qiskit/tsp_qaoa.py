@@ -16,7 +16,7 @@ least 2A, more than any saving in distance. The script checks that the ground st
 an optimal tour before running.
 
 Two QAOA variants, both with the cost layer, Gibbs objective (eta = 5) and angle search of
-src.quantum.qaoa (depth 1: 16 x 16 grid, then COBYLA from the 3 best points; depth d+1: COBYLA
+src.quantum.qiskit.qaoa (depth 1: 16 x 16 grid, then COBYLA from the 3 best points; depth d+1: COBYLA
 from INTERP and from the padded depth d); gamma is in units of 1/sigma, sigma = spread of E over
 the valid tours. Exact statevector with Qiskit Aer.
     x     penalty QAOA: |+>^N start, X mixer, E with the penalty A (--penalty-scale s: A = s x
@@ -28,11 +28,11 @@ the valid tours. Exact statevector with Qiskit Aer.
           Swaps are applied for even t, then odd t. Every sample is a valid tour.
 
 Usage (from the repository root):
-    python -m src.quantum.tsp_qaoa                              # small (9 qubits) and medium (16 qubits)
-    python -m src.quantum.tsp_qaoa --tier small --depth 5
-    python -m src.quantum.tsp_qaoa --tier small --sites SA026 SA054 SA149
-    python -m src.quantum.tsp_qaoa --mixer perm --tier small --depth 6
-    python -m src.quantum.tsp_qaoa --tier medium --depth 6 --penalty-scale 0.5
+    python -m src.quantum.qiskit.tsp_qaoa                              # small (9 qubits) and medium (16 qubits)
+    python -m src.quantum.qiskit.tsp_qaoa --tier small --depth 5
+    python -m src.quantum.qiskit.tsp_qaoa --tier small --sites SA026 SA054 SA149
+    python -m src.quantum.qiskit.tsp_qaoa --mixer perm --tier small --depth 6
+    python -m src.quantum.qiskit.tsp_qaoa --tier medium --depth 6 --penalty-scale 0.5
 
 Writes results/quantum/<tier>/<variant>/tsp_qaoa[_perm][_A<s>][_<sites>].json (sites only with --sites): one entry per depth with angles,
 P(optimal tour), share of valid samples, expected and best-shot tour length against the
@@ -59,7 +59,7 @@ from scipy.optimize import minimize
 from src.classical.tsp import held_karp, optimum_sites, tour_length
 from src.model.instance import DEFAULT_VARIANT, load
 from src.paths import RESULTS
-from src.quantum.qaoa import QAOA, cost_layer, energy_table, gate_counts, grid_depth1, interp, qaoa_body, shots_to_99
+from src.quantum.qiskit.qaoa import QAOA, cost_layer, energy_table, gate_counts, grid_depth1, interp, qaoa_body, shots_to_99
 
 
 def tsp_qubo(d, A):

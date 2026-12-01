@@ -1,7 +1,7 @@
 """BF-DCQO for the delivery route (TSP) from CEASA-RJ through the open CRAS, no classical optimiser.
 
-Same method as src.quantum.bfdcqo (impulse-regime first-order counterdiabatic term, bias-field loop,
-energy-only stopping rule and answer), on the route Hamiltonian of src.quantum.tsp_qaoa: position
+Same method as src.quantum.qiskit.bfdcqo (impulse-regime first-order counterdiabatic term, bias-field loop,
+energy-only stopping rule and answer), on the route Hamiltonian of src.quantum.qiskit.tsp_qaoa: position
 encoding x[i, t], n stops -> n^2 qubits, depot fixed, penalty A (each stop once, each position once)
 = --penalty-scale x the longest valid tour (default 0.5, the best value of the penalty-QAOA sweep;
 the ground-state check rejects too small an A). Stops and distances as src.classical.tsp: the tier's
@@ -15,9 +15,9 @@ tour), answer.is_optimal). --no-cd: the same loop without the counterdiabatic ev
 h_x = 0.25 comes from the site-selection tuning; it was not tuned for the route.
 
 Usage (from the repository root):
-    python -m src.quantum.tsp_bfdcqo                       # small (9 qubits) and medium (16 qubits)
-    python -m src.quantum.tsp_bfdcqo --no-cd               # ablation
-    python -m src.quantum.tsp_bfdcqo --tier medium --sites SA027 SA026 SA013 SA003
+    python -m src.quantum.qiskit.tsp_bfdcqo                       # small (9 qubits) and medium (16 qubits)
+    python -m src.quantum.qiskit.tsp_bfdcqo --no-cd               # ablation
+    python -m src.quantum.qiskit.tsp_bfdcqo --tier medium --sites SA027 SA026 SA013 SA003
 
 Writes results/quantum/<tier>/<variant>/tsp_bfdcqo[_nocd][_<sites>].json: one entry per round with the
 bias field and route metrics, the answer, and every parameter used (A, h_x, n_trot, shots, seeds).
@@ -35,8 +35,8 @@ from qiskit_aer import AerSimulator
 from src.classical.tsp import held_karp, optimum_sites, tour_length
 from src.model.instance import DEFAULT_VARIANT, load
 from src.paths import RESULTS
-from src.quantum.bfdcqo import BFDCQO, ising_op
-from src.quantum.tsp_qaoa import TSPQAOA
+from src.quantum.qiskit.bfdcqo import BFDCQO, ising_op
+from src.quantum.qiskit.tsp_qaoa import TSPQAOA
 
 
 class TSPBFDCQO(BFDCQO):

@@ -57,7 +57,7 @@ Outputs: figures in [`figures/`](figures/) (`eda/`, `network/`, `classical/`, `r
 - [x] QUBO formulation: weights, gain matrix, QUBO/HUBO builder, scaling instances, Ket/Qiskit operators ([docs/qubo_design.md](docs/qubo_design.md), `src/model/`)
 - [x] Classical formulation: coverage of food-insecure residents minus a cost λ per CRAS ([docs/classical.md](docs/classical.md))
 - [x] Classical solvers: brute force and ILP, exact ([docs/classical_report.md](docs/classical_report.md), [docs/classical.md](docs/classical.md), `src/classical/`)
-- [x] Delivery route (TSP) from CEASA-RJ: exact Held-Karp (`src/classical/tsp.py`), map in `figures/route/`; QAOA version on 9 and 16 qubits (`src/quantum/tsp_qaoa.py`)
+- [x] Delivery route (TSP) from CEASA-RJ: exact Held-Karp (`src/classical/tsp.py`), map in `figures/route/`; QAOA version on 9 and 16 qubits (`src/quantum/qiskit/tsp_qaoa.py`)
 - [x] QAOA: penalty and XY-mixer, depth sweep, scaling N = 6–22 (Qiskit Aer, cross-checked with Ket; [src/quantum/README.md](src/quantum/README.md))
 - [x] BF-DCQO (no classical optimiser, with a no-CD ablation) for sites and route, and route QAOA with a swap mixer ([src/quantum/README.md](src/quantum/README.md))
 - [x] Coverage vs delivery-route trade-off: exact Pareto front, QUBO β sweep, BF-DCQO and route QAOA on the front (`src/classical/tradeoff.py`, [src/quantum/README.md](src/quantum/README.md#coverage-vs-route-trade-off))
@@ -122,7 +122,7 @@ python -m src.model.build                  # results/network/<tier>/cutoff30_inc
 python -m src.model.check                  # sanity checks, encoding_report.csv, reference_optima.csv
 python -m src.classical.run                # results/classical/, figures/classical/
 python -m src.quantum.check                # QAOA consistency checks (Aer vs Ket)
-python -m src.quantum.qaoa --tier small    # QAOA; see src/quantum/README.md for all runs
+python -m src.quantum.qiskit.qaoa --tier small    # QAOA; see src/quantum/README.md for all runs
 ```
 
 ## Key EDA findings

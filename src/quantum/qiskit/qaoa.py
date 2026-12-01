@@ -6,10 +6,10 @@ Two variants, both on the QUBO from src.model.instance (one qubit per candidate 
         every sample has exactly p sites open
 
 Usage (from the repository root):
-    python -m src.quantum.qaoa --tier small --mixer x --depth 5           # Gibbs objective, eta = 5
-    python -m src.quantum.qaoa --tier medium --mixer xy --depth 3 --objective cvar --alpha 0.1
-    python -m src.quantum.qaoa --tier medium --mixer xy --depth 4 --angles results/quantum/small/cutoff30_plan/qaoa_xy_gibbs.json --refine --maxiter 120
-    python -m src.quantum.qaoa --tier n14 --mixer xy --depth 3 --angles results/quantum/small/cutoff30_plan/qaoa_xy_gibbs.json
+    python -m src.quantum.qiskit.qaoa --tier small --mixer x --depth 5           # Gibbs objective, eta = 5
+    python -m src.quantum.qiskit.qaoa --tier medium --mixer xy --depth 3 --objective cvar --alpha 0.1
+    python -m src.quantum.qiskit.qaoa --tier medium --mixer xy --depth 4 --angles results/quantum/small/cutoff30_plan/qaoa_xy_gibbs.json --refine --maxiter 120
+    python -m src.quantum.qiskit.qaoa --tier n14 --mixer xy --depth 3 --angles results/quantum/small/cutoff30_plan/qaoa_xy_gibbs.json
 
 Angles: gamma is measured in units of 1/sigma, sigma = spread (std) of the energy over the
 feasible sets, so the cost phases are O(1) whatever the instance (and angles transfer between

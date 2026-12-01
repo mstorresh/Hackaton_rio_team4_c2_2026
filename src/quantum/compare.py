@@ -1,6 +1,6 @@
 """Compare the QAOA results with simple classical references, on the same instances and metrics.
 
-Usage (from the repository root, after src.quantum.qaoa, src.quantum.scaling and src.quantum.figures):
+Usage (from the repository root, after src.quantum.qiskit.qaoa, src.quantum.qiskit.scaling and src.quantum.figures):
     python -m src.quantum.compare
 
 Every method is scored with the true objective F(S) (src.model.instance.true_objective) against
@@ -20,7 +20,7 @@ interchange, simulated annealing, ILP on this model) belong to the classical wor
     random       a uniformly random valid set
 
 Quantum rows: QAOA at depth QAOA_DEPTH (from summary_<variant>.csv and the scaling run), and the
-last round of BF-DCQO and of its no-CD ablation (src.quantum.bfdcqo), small and medium.
+last round of BF-DCQO and of its no-CD ablation (src.quantum.qiskit.bfdcqo), small and medium.
 
 Writes results/quantum/compare_<variant>.csv.
 """
@@ -34,7 +34,7 @@ import pandas as pd
 from src.model.check import all_scores
 from src.model.instance import DEFAULT_VARIANT, load, qubo, true_objective
 from src.paths import RESULTS
-from src.quantum.qaoa import shots_to_99
+from src.quantum.qiskit.qaoa import shots_to_99
 
 TIERS = ["small", "medium", "n22", "all47"]
 SWEEPS = [1, 5, 20]
