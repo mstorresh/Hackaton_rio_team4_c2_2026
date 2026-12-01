@@ -9,3 +9,4 @@ qiskit-ibm-runtime
 scipy
 ortools  # src/classical/vrp.py: vehicle routing
 pytest   # tests/
+jupyterlab  # demo.ipynb
