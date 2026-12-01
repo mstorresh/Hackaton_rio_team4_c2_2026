@@ -67,6 +67,10 @@ for k in 4 auto; do                                # where greedy fails: p = 7-8
   run src.quantum.qiskit.decompose --variant cutoff30_insecure --p 8 --keep $k
   run src.quantum.qiskit.decompose --variant cutoff30_plan --p 8 --keep $k
 done
+for s in 1 2 3 4; do for vp in "cutoff30_insecure 7" "cutoff30_insecure 8" "cutoff30_plan 8"; do
+  set -- $vp; run src.quantum.qiskit.decompose --variant $1 --p $2 --keep auto --seed $s --tag _s$s
+done; done
+run src.quantum.greedy_fails_benchmark            # greedy vs SA (20/200/1,000 sweeps) vs decomposition seeds
 run src.quantum.qiskit.route_tuning                       # h_x x penalty x seeds for the route BF-DCQO (~30 min)
 run src.quantum.qiskit.tsp_qaoa
 run src.quantum.qiskit.tsp_qaoa --mixer perm

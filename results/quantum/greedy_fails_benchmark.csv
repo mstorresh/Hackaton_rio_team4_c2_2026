@@ -1,0 +1,16 @@
+instance,method,runs,success_rate,mean_ratio,worst_ratio,cost_per_run
+"cutoff30_insecure, p = 7",greedy,1,0.0,0.9937512712302337,0.9937512712302337,ms
+"cutoff30_insecure, p = 7",sa_20,100,0.0,0.9328649211446455,0.7469215706374915,25 ms
+"cutoff30_insecure, p = 7",sa_200,100,0.24,0.9910378653244737,0.9664936256733698,286 ms
+"cutoff30_insecure, p = 7",sa_1000,100,0.44,0.9962235613134819,0.9849514538880169,1429 ms
+"cutoff30_insecure, p = 7",decomposition + BF-DCQO,5,1.0,1.0,1.0,"26,624-33,792 shots, <= 20 qubits"
+"cutoff30_insecure, p = 8",greedy,1,0.0,0.9899560067375999,0.9899560067375999,ms
+"cutoff30_insecure, p = 8",sa_20,100,0.0,0.9343848237179319,0.8163228722623189,30 ms
+"cutoff30_insecure, p = 8",sa_200,100,0.19,0.9875949773807053,0.9538476802620423,334 ms
+"cutoff30_insecure, p = 8",sa_1000,100,0.7,0.9973576877502438,0.9816210506111251,1499 ms
+"cutoff30_insecure, p = 8",decomposition + BF-DCQO,5,1.0,1.0,1.0,"25,600-30,720 shots, <= 20 qubits"
+"cutoff30_plan, p = 8",greedy,1,0.0,0.9911849118904266,0.9911849118904266,ms
+"cutoff30_plan, p = 8",sa_20,100,0.02,0.9531458047584459,0.8652458524371545,46 ms
+"cutoff30_plan, p = 8",sa_200,100,0.19,0.9921072130438805,0.9567318482540873,299 ms
+"cutoff30_plan, p = 8",sa_1000,100,0.52,0.9970376806284049,0.990559034896927,1454 ms
+"cutoff30_plan, p = 8",decomposition + BF-DCQO,5,1.0,1.0,1.0,"21,504-28,672 shots, <= 20 qubits"

@@ -371,9 +371,22 @@ At p = 4, greedy finds the optimum, so the decomposition above cannot beat it. G
 
 Ratios are F / F(S*). Every run is BF-DCQO with the default settings, seed 0, at most 20 qubits. The exact control (same split, exact sub-solves) gives the same ratios in every column, so every loss is the split's, never BF-DCQO's.
 
-- **The quantum workflow finds the exact optimum where both classical heuristics miss** on all three instances. Greedy is 0.6–1.0 % short, and SA almost never finds the optimum.
+- **The quantum workflow finds the exact optimum where both quick classical heuristics miss** on all three instances. Greedy is 0.6–1.0 % short, and SA with 20 sweeps almost never finds the optimum. With a fair SA budget the gap narrows (below).
 - **The split rule matters.** Keeping each area's own best 4 loses the `cutoff30_plan` optimum: its best plan uses SA065 (AP5) and SA019 (AP3), which only pay off together with sites in other areas. Keeping sites in proportion to area size (AP1 2, AP2 3, AP3 7, AP4 2, AP5 6; 20 in all) keeps them. Neither rule is guaranteed, and the exact control is how we detect a loss.
 - **Still not an advantage:** the ILP solves each of these instances exactly in about 0.1 s. The point is that the workflow beats the simple heuristics on the instances where they fail, while staying within 20 qubits.
+
+**Fair comparison** (`python -m src.quantum.greedy_fails_benchmark` → `results/quantum/greedy_fails_benchmark.csv`): share of independent runs that return the exact optimum.
+
+| Instance | Greedy | SA, 20 sweeps | SA, 200 | SA, 1,000 (time per run) | Decomposition + BF-DCQO, `--keep auto` (shots per run) |
+|---|---|---|---|---|---|
+| `cutoff30_insecure`, p = 7 | 0 (0.994) | 0 % | 24 % | 44 % (1.4 s) | **5 of 5 seeds** (26,624–33,792) |
+| `cutoff30_insecure`, p = 8 | 0 (0.990) | 0 % | 19 % | 70 % (1.5 s) | **5 of 5** (25,600–30,720) |
+| `cutoff30_plan`, p = 8 | 0 (0.991) | 2 % | 19 % | 52 % (1.5 s) | **5 of 5** (21,504–28,672) |
+
+SA: 100 runs per budget, seed 0, swap moves on the penalty-free QUBO. Decomposition: seeds 0–4.
+
+- **Per run, the decomposition is right every time (15 of 15)**, against 44–70 % for SA at 1,000 sweeps. With 5 seeds per instance the true success rate could still be as low as ~55 % (95 % confidence).
+- **This is not an overall advantage.** Five SA restarts at 1,000 sweeps (~7 s) find the optimum at least once ~95 % of the time, and the ILP is exact in ~0.1 s. The fair claim: where greedy and short SA runs fail, the quantum workflow reliably returns the optimum within 20 qubits; a classical heuristic needs a longer schedule or restarts to match it.
 
 ## Vehicle-routing windows (`vrp_bfdcqo.py`)
 

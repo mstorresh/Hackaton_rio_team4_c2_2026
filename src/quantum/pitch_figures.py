@@ -207,10 +207,10 @@ def greedy_fails():
     ax.set_ylim(-0.6, len(cases) - 0.4)
     ax.set_xlim(0.925, 1.004)
     ax.set_xlabel("coverage of the plan / exact optimum (ILP)", color=INK)
-    ax.set_title("All 47 CRAS where greedy fails: the decomposition with BF-DCQO finds the optimum", loc="left")
+    ax.set_title("All 47 CRAS where greedy fails: the decomposition returns the optimum (seed 0 shown)", loc="left")
     from matplotlib.lines import Line2D
     ax.legend(handles=[Line2D([], [], ls="none", marker="v", ms=9, color=GREY_LIGHT, mec=GREY_MID,
-                              label="simulated annealing (mean of 100 runs)"),
+                              label="simulated annealing, 20 sweeps (mean of 100 runs)"),
                        Line2D([], [], ls="none", marker="s", ms=9, color=GREY_DARK, label="greedy"),
                        Line2D([], [], ls="none", marker="D", ms=9, mfc="white", mec=AQUA, mew=2.2,
                               label="decomposition + BF-DCQO, 4 kept per area"),
@@ -218,10 +218,10 @@ def greedy_fails():
                               label="decomposition + BF-DCQO, kept by area size")],
               loc="upper left", bbox_to_anchor=(0, -0.2), ncol=2, frameon=False, fontsize=9)
     style_axes(ax, grid="x")
-    fig.text(0.01, 0.01, "At most 20 qubits per circuit. The ILP solves each instance in ~0.1 s, so this is "
-             "not an advantage: it shows the workflow beating the simple heuristics where they fail.",
+    fig.text(0.01, 0.01, "Decomposition (kept by area size): optimal in 5 of 5 seeds on each instance, at most 20 qubits.\n"
+             "SA with 1,000 sweeps finds the optimum in 44-70 % of runs; the ILP solves each in ~0.1 s.",
              fontsize=8, color=INK2)
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     return fig
 
 
