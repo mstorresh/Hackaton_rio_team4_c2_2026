@@ -82,6 +82,15 @@ The default weights are now the income-adjusted food-insecure residents (`docs/q
 **Scaling (N = 6–22, p = 3, depth 3, small-tier angles reused with no re-optimisation, `scaling_cutoff30_income.csv`):**
 - **XY QAOA** keeps a steady advantage once the optimum stops changing: P(opt) is 17–20× random from N = 16 to 22. Shots to 99 % grow from 14 at N = 10 to 377 at N = 22, against 550 and 7,090 for random valid sets. It dips at N = 7, 9, 11 and 15 (0.2–4× random), around the sizes where the optimum set changes (N = 7, 9, 11, 14), so angles tuned for n10 fit less well there.
 - **Penalty QAOA** collapses away from N = 10. The share of valid samples drops from 55 % to 1–2 % (≈ 0 at N = 19–21), because λ and the spectrum change with N and the transferred angles no longer balance them. Without per-instance tuning, the XY mixer is the one that scales.
+- **Re-optimising the angles rescues penalty QAOA** (`python -m src.quantum.qaoa --tier n20 --mixer x --depth 3 --refine --maxiter 120 --angles results/quantum/small/cutoff30_income/qaoa_x_gibbs.json --tag _reopt`, also n12 and n16; COBYLA from the transferred and padded angles, 242 circuit evaluations; `results/quantum/<tier>/cutoff30_income/qaoa_x_gibbs_reopt.json`):
+
+  | N (p = 3, depth 3) | P(opt), transferred | P(opt), re-optimised | Valid samples, transferred → re-optimised | Random valid set |
+  |---|---|---|---|---|
+  | 12 | 0.025 | 0.066 | 11 % → 25 % | 0.0045 |
+  | 16 | 0.0068 | 0.050 | 1.7 % → 7.1 % | 0.0018 |
+  | 20 | 6 × 10⁻⁷ | 0.020 | 0.015 % → 3.2 % | 0.00088 |
+
+  The collapse is an angle-transfer problem, not a limit of the penalty encoding at this size. The cost is a classical optimisation loop per instance (2.5 min of simulation at N = 20), which the XY mixer and BF-DCQO do without.
 - **N = 23 and 24 are not run.** N = 22 already peaks at 1.4 GB, and this machine has 3 GB. Run them with `--max-n 24` on a larger machine.
 
 ## Comparison with classical methods (`compare.py`, `results/quantum/compare_cutoff30_income.csv`)
@@ -313,6 +322,6 @@ The plan's VRP extension: OR-Tools routes the whole network (62 stops, 5 trucks,
 - BF-DCQO for the route: h_x tuned for the route.
 - Noise-model runs.
 - Decomposition with QAOA (XY mixer) per Planning Area, beside BF-DCQO; an instance whose optimum lies outside the medium tier (e.g. larger p).
-- Re-optimised (rather than transferred) angles along the scaling series, at least for penalty QAOA.
+- Re-optimised angles for the XY mixer along the scaling series, and for penalty QAOA beyond N = 12, 16, 20.
 
 Not planned: a warm start from the greedy solution. Greedy already returns the exact optimum on every instance here (small, medium, n22, all47; `compare.py`), so a warm-started circuit would begin at the answer and show nothing.

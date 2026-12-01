@@ -1,0 +1,216 @@
+{
+ "tier": "n12",
+ "variant": "cutoff30_income",
+ "n": 12,
+ "p": 3,
+ "sites": [
+  "SA146",
+  "SA149",
+  "SA043",
+  "SA066",
+  "SA015",
+  "SA054",
+  "SA008",
+  "SA027",
+  "SA026",
+  "SA056",
+  "SA013",
+  "SA045"
+ ],
+ "F_opt": 59279.38306183792,
+ "opt_set": [
+  "SA149",
+  "SA026",
+  "SA013"
+ ],
+ "mixer": "x",
+ "objective": "gibbs",
+ "alpha": null,
+ "eta": 5.0,
+ "lam": 1.6166829416819128,
+ "beta_distance": 0.0,
+ "three_body": false,
+ "optimizer": "COBYLA",
+ "maxiter": 120,
+ "angles_from": "results/quantum/small/cutoff30_income/qaoa_x_gibbs.json",
+ "refine": true,
+ "grid": 16,
+ "shots": 1024,
+ "seed": 0,
+ "simulator": "qiskit-aer statevector, double precision",
+ "qiskit": "2.6.2",
+ "qiskit_aer": "0.18.4",
+ "depths": [
+  {
+   "depth": 1,
+   "gammas": [
+    5.502152818972748
+   ],
+   "betas": [
+    0.7084554118703665
+   ],
+   "gammas_scaled": [
+    2.2912728241204396
+   ],
+   "sigma": 0.4164320584153132,
+   "loss": 3.863423176703746,
+   "note": "COBYLA from 1 starts, best from transfer (84 evals)",
+   "evaluations": 86,
+   "seconds": 0.48,
+   "gates": {
+    "depth": 69,
+    "cx": 132,
+    "total": 270,
+    "ops": {
+     "cx": 132,
+     "rz": 114,
+     "sx": 24
+    },
+    "initial_state": "Hadamard on 12 qubits"
+   },
+   "energy": 13.835265165905238,
+   "p_opt": 0.01844462294365274,
+   "p_opt_random": 0.000244140625,
+   "shots_99": 247.36575584311137,
+   "shots_99_random": 1010.8331074657839,
+   "p_feasible": 0.1520223766926881,
+   "p_feasible_random": 0.0537109375,
+   "expected_ratio_feasible": 0.7779423509011653,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 177,
+   "shots_opt": 16,
+   "best_set": [
+    "SA149",
+    "SA026",
+    "SA013"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.7660359644457739,
+   "most_likely_set": [
+    "SA026",
+    "SA013",
+    "SA045"
+   ],
+   "most_likely_ratio": 0.8465809190846713
+  },
+  {
+   "depth": 2,
+   "gammas": [
+    4.786779190434176,
+    -0.7562741457775258
+   ],
+   "betas": [
+    0.7363473792858148,
+    -0.13626928530100801
+   ],
+   "gammas_scaled": [
+    1.9933683114520906,
+    -0.31493679925241774
+   ],
+   "sigma": 0.4164320584153132,
+   "loss": 2.5667331496295076,
+   "note": "COBYLA from 2 starts, best from transfer (120 evals)",
+   "evaluations": 242,
+   "seconds": 1.69,
+   "gates": {
+    "depth": 110,
+    "cx": 264,
+    "total": 528,
+    "ops": {
+     "cx": 264,
+     "rz": 216,
+     "sx": 48
+    },
+    "initial_state": "Hadamard on 12 qubits"
+   },
+   "energy": 24.526934951061524,
+   "p_opt": 0.0645022442628629,
+   "p_opt_random": 0.000244140625,
+   "shots_99": 69.06733192723138,
+   "shots_99_random": 1010.8331074657839,
+   "p_feasible": 0.23212108323907532,
+   "p_feasible_random": 0.0537109375,
+   "expected_ratio_feasible": 0.8994657017000943,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 221,
+   "shots_opt": 60,
+   "best_set": [
+    "SA149",
+    "SA026",
+    "SA013"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.8985434129977595,
+   "most_likely_set": [
+    "SA149",
+    "SA026",
+    "SA013"
+   ],
+   "most_likely_ratio": 1.0
+  },
+  {
+   "depth": 3,
+   "gammas": [
+    4.783967350137792,
+    -0.7545485402709051,
+    -0.03660175513596016
+   ],
+   "betas": [
+    0.7557209186309028,
+    -0.15618078297845936,
+    -0.016035355361171413
+   ],
+   "gammas_scaled": [
+    1.9921973710095322,
+    -0.3142182017992829,
+    -0.015242144232881153
+   ],
+   "sigma": 0.4164320584153132,
+   "loss": 2.534895301798154,
+   "note": "COBYLA from 2 starts, best from padded (120 evals)",
+   "evaluations": 242,
+   "seconds": 2.53,
+   "gates": {
+    "depth": 151,
+    "cx": 396,
+    "total": 786,
+    "ops": {
+     "cx": 396,
+     "rz": 318,
+     "sx": 72
+    },
+    "initial_state": "Hadamard on 12 qubits"
+   },
+   "energy": 24.176153035945013,
+   "p_opt": 0.06618088437984018,
+   "p_opt_random": 0.000244140625,
+   "shots_99": 67.25573691883844,
+   "shots_99_random": 1010.8331074657839,
+   "p_feasible": 0.24525526409776888,
+   "p_feasible_random": 0.0537109375,
+   "expected_ratio_feasible": 0.8963527655864476,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 220,
+   "shots_opt": 59,
+   "best_set": [
+    "SA149",
+    "SA026",
+    "SA013"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.887047006097897,
+   "most_likely_set": [
+    "SA149",
+    "SA026",
+    "SA013"
+   ],
+   "most_likely_ratio": 1.0
+  }
+ ]
+}
