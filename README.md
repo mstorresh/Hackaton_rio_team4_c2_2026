@@ -13,7 +13,7 @@ Where should new food-access facilities be opened among the city's social-assist
 - [x] QUBO formulation: weights, gain matrix, QUBO/HUBO builder, scaling instances, Ket/Qiskit operators ([docs/qubo_design.md](docs/qubo_design.md), `src/model/`)
 - [x] Classical formulation: coverage of food-insecure residents minus a cost λ per CRAS ([docs/classical.md](docs/classical.md))
 - [x] Classical solvers: brute force and ILP, exact ([docs/classical.md](docs/classical.md), `src/classical/`)
-- [ ] Delivery route (TSP) from CEASA-RJ
+- [x] Delivery route (TSP) from CEASA-RJ: exact Held-Karp (`src/classical/tsp.py`), map in `figures/route/`; QAOA version on 9 and 16 qubits (`src/quantum/tsp_qaoa.py`)
 - [x] QAOA: penalty and XY-mixer, depth sweep, scaling N = 6–22 (Qiskit Aer, cross-checked with Ket; [src/quantum/README.md](src/quantum/README.md))
 - [ ] BF-DCQO, all-47 decomposition, and benchmarking against the classical baselines
 
@@ -37,7 +37,7 @@ newly_served(inst, [1, 5, 8])        # (residents, food-insecure residents) newl
 | small (10 sites, p = 3) | SA149 + SA054 + SA026 | 53,924 | 50,415 |
 | medium (20 sites, p = 4) | SA149 + SA026 + SA013 + SA003 | 78,709 | 75,200 |
 
-**Default weights changed on 2026-11-30** from `cutoff30_plan` (Planning Area food insecurity × affordability × food environment) to `cutoff30_income`: each hexagon's estimated food-insecure residents, spread by income within its Planning Area and calibrated to the survey, the same estimate as the classical report. The objective is now the headline number, and the classical report, the exact baselines and QAOA share one model. `cutoff30_plan` and `cutoff30_insecure` are kept as sensitivity variants; the QAOA results in `results/quantum/` were run on `cutoff30_plan`. Why: [docs/qubo_design.md](docs/qubo_design.md), decision 6.
+**Default weights changed on 2026-11-30** from `cutoff30_plan` (Planning Area food insecurity × affordability × food environment) to `cutoff30_income`: each hexagon's estimated food-insecure residents, spread by income within its Planning Area and calibrated to the survey, the same estimate as the classical report. The objective is now the headline number, and the classical report, the exact baselines and QAOA share one model. `cutoff30_plan` and `cutoff30_insecure` are kept as sensitivity variants; the QAOA results in `results/quantum/` were re-run on `cutoff30_income` (the earlier `cutoff30_plan` runs are kept next to them). Why: [docs/qubo_design.md](docs/qubo_design.md), decision 6.
 
 Report the approximation ratio F(S)/F(S*), **and** the probability of sampling S*, the share of feasible samples and the rank of the returned set: the second-best set is within 2 % of the optimum, so a ratio of 0.98 alone can hide a miss. Definitions, the other variants and the QUBO are in [docs/qubo_design.md](docs/qubo_design.md).
 
