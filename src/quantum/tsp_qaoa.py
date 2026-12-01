@@ -15,17 +15,26 @@ in km. Default A = the longest valid tour: dropping or doubling one assignment c
 least 2A, more than any saving in distance. The script checks that the ground state of E is
 an optimal tour before running.
 
-QAOA: penalty QAOA as in src.quantum.qaoa (--mixer x): |+>^N start, X mixer, the same cost
-layer, Gibbs objective (eta = 5) and angle search (depth 1: 16 x 16 grid, then COBYLA from the
-3 best points; depth d+1: COBYLA from INTERP and from the padded depth d). gamma is in units of
-1/sigma, sigma = spread of E over the valid tours. Exact statevector with Qiskit Aer.
+Two QAOA variants, both with the cost layer, Gibbs objective (eta = 5) and angle search of
+src.quantum.qaoa (depth 1: 16 x 16 grid, then COBYLA from the 3 best points; depth d+1: COBYLA
+from INTERP and from the padded depth d); gamma is in units of 1/sigma, sigma = spread of E over
+the valid tours. Exact statevector with Qiskit Aer.
+    x     penalty QAOA: |+>^N start, X mixer, E with the penalty A (--penalty-scale s: A = s x
+          the longest valid tour; the ground-state check rejects too small an A)
+    perm  constraint-preserving QAOA (Hadfield et al. 2019): start in the equal superposition of
+          the n! tours (loaded exactly, as the Dicke state in qaoa.py), no penalty, and a swap
+          mixer: for adjacent positions (t, t+1) and stops i < j, exp(-i beta (S + S^dag)) with
+          S = |j at t, i at t+1><i at t, j at t+1|, a 4-qubit term whose 8 Pauli strings commute.
+          Swaps are applied for even t, then odd t. Every sample is a valid tour.
 
 Usage (from the repository root):
     python -m src.quantum.tsp_qaoa                              # small (9 qubits) and medium (16 qubits)
     python -m src.quantum.tsp_qaoa --tier small --depth 5
     python -m src.quantum.tsp_qaoa --tier small --sites SA026 SA054 SA149
+    python -m src.quantum.tsp_qaoa --mixer perm --tier small --depth 6
+    python -m src.quantum.tsp_qaoa --tier medium --depth 6 --penalty-scale 0.5
 
-Writes results/quantum/<tier>/<variant>/tsp_qaoa.json: one entry per depth with angles,
+Writes results/quantum/<tier>/<variant>/tsp_qaoa[_perm][_A<s>].json: one entry per depth with angles,
 P(optimal tour), share of valid samples, expected and best-shot tour length against the
 Held-Karp optimum, shots to 99 %, gate counts, and every parameter used (A, eta, depth,
 shots, seeds, versions).
@@ -40,13 +49,17 @@ import numpy as np
 import qiskit
 import qiskit_aer
 from qiskit import QuantumCircuit, transpile
+from qiskit.circuit import ParameterVector
+from qiskit.circuit.library import PauliEvolutionGate
+from qiskit.quantum_info import SparsePauliOp
+from qiskit_aer.library import SetStatevector
 from qiskit_aer import AerSimulator
 from scipy.optimize import minimize
 
 from src.classical.tsp import held_karp, optimum_sites, tour_length
 from src.model.instance import DEFAULT_VARIANT, load
 from src.paths import RESULTS
-from src.quantum.qaoa import QAOA, energy_table, gate_counts, grid_depth1, interp, qaoa_body, shots_to_99
+from src.quantum.qaoa import QAOA, cost_layer, energy_table, gate_counts, grid_depth1, interp, qaoa_body, shots_to_99
 
 
 def tsp_qubo(d, A):
@@ -96,11 +109,49 @@ def tour_index(perm, n):
     return int(sum(1 << (i * n + t) for t, i in enumerate(perm)))
 
 
-class TSPQAOA(QAOA):
-    """Penalty QAOA on the TSP QUBO; reuses QAOA's simulation, loss and angle scaling."""
+def swap_operator(a, b, c, e, N):
+    """S + S^dag, S = |0><1|_a |1><0|_b |1><0|_c |0><1|_e on N qubits (Qiskit order)."""
+    low = SparsePauliOp(["X", "Y"], [0.5, 0.5j])                # |0><1| = (X + iY) / 2
+    up = SparsePauliOp(["X", "Y"], [0.5, -0.5j])                # |1><0| = (X - iY) / 2
+    S = None
+    for q, op in sorted([(a, low), (b, up), (c, up), (e, low)]):
+        S = op if S is None else op ^ S                         # tensor: qubit q to the left of the lower ones
+    order = sorted([a, b, c, e])
+    S = (S + S.adjoint()).simplify()
+    return SparsePauliOp.from_sparse_list([(lbl.to_label()[::-1], order, co) for lbl, co in zip(S.paulis, S.coeffs)], N).simplify()
 
-    def __init__(self, d, depth, A, eta):
-        self.mixer, self.depth, self.eta, self.evals = "x", depth, eta, 0
+
+def perm_swaps(n):
+    """Swap terms (one per adjacent position pair t, t+1 and stop pair i < j), even t first, then odd t."""
+    N = n * n
+    idx = lambda i, t: i * n + t
+    ts = [t for t in range(0, n - 1, 2)] + [t for t in range(1, n - 1, 2)]
+    ops = []
+    for t in ts:
+        for i, j in combinations(range(n), 2):
+            H = swap_operator(idx(i, t), idx(j, t), idx(i, t + 1), idx(j, t + 1), N)
+            assert np.allclose(H.coeffs.imag, 0) and len(H) == 8
+            ops.append(SparsePauliOp(H.paulis, H.coeffs.real))
+    return ops
+
+
+def perm_body(N, terms, depth, swaps):
+    """QAOA layers with the cost layer of qaoa.py and the swap mixer."""
+    g, b = ParameterVector("g", depth), ParameterVector("b", depth)
+    qc = QuantumCircuit(N)
+    for layer in range(depth):
+        cost_layer(qc, terms, g[layer])
+        for H in swaps:                                         # the 8 strings commute: exact exponential
+            qc.append(PauliEvolutionGate(H, time=b[layer]), range(N))
+    return qc, list(g) + list(b)
+
+
+class TSPQAOA(QAOA):
+    """Penalty (x) or swap-mixer (perm) QAOA on the TSP; reuses QAOA's simulation, loss and angle scaling."""
+
+    def __init__(self, d, depth, A, eta, mixer="x"):
+        self.mixer, self.depth, self.eta, self.evals = mixer, depth, eta, 0
+        A = A if mixer == "x" else 0.0
         self.n_stops = n = len(d) - 1
         self.nq = N = n * n
         self.A = A
@@ -114,17 +165,29 @@ class TSPQAOA(QAOA):
         assert np.allclose(self.E[self.valid], self.L[self.valid]), "E != tour length on valid tours"
         self.L_opt = float(np.nanmin(self.L))
         self.opt = np.flatnonzero(self.valid & (self.L <= self.L_opt + 1e-9))
-        assert self.E.argmin() in self.opt, f"A = {A:.1f}: ground state of E is not an optimal tour"
+        if mixer == "x":
+            assert self.E.argmin() in self.opt, f"A = {A:.1f}: ground state of E is not an optimal tour"
+        else:                                                     # invalid states are never reached;
+            self.E[~self.valid] = self.E[self.valid].max()       # keep E.min() = the optimal tour for Gibbs
         self.order = np.argsort(self.E, kind="stable")
         self.sigma = float(self.E[self.valid].std())
-        body, self.params = qaoa_body(N, self.terms, depth, "x")
         qc = QuantumCircuit(N)
-        qc.h(range(N))
+        if mixer == "x":
+            body, self.params = qaoa_body(N, self.terms, depth, "x")
+            qc.h(range(N))
+        else:
+            body, self.params = perm_body(N, self.terms, depth, perm_swaps(n))
+            psi = np.zeros(2 ** N)
+            psi[list(self.tours)] = 1 / np.sqrt(len(self.tours))
+            qc.append(SetStatevector(psi), range(N))
         qc.compose(body, inplace=True)
         qc.save_statevector()
         self.sim = AerSimulator(method="statevector", precision="double")
         self.circuit = transpile(qc, self.sim, optimization_level=0)
         self.counts = gate_counts(body, self.params, N, "x", 0)
+        if mixer == "perm":
+            self.counts["initial_state"] = (f"equal superposition of the {len(self.tours)} tours (simulated as an "
+                                            "exact initial state; on hardware a permutation-state preparation)")
 
     def decode(self, b):
         n = self.n_stops
@@ -133,6 +196,8 @@ class TSPQAOA(QAOA):
     def metrics(self, P, shots, seed, names):
         L, valid, n = self.L, self.valid, self.n_stops
         p_valid = float(P[valid].sum())
+        if self.mixer == "perm":
+            assert abs(p_valid - 1) < 1e-9, f"swap mixer left the valid tours: P(valid) = {p_valid}"
         p_opt = float(P[self.opt].sum())
         rng = np.random.default_rng(seed)
         draws = rng.choice(len(P), size=shots, p=P / P.sum())
@@ -167,11 +232,12 @@ def solve(args, inst, sites):
     d = inst.d[np.ix_(nodes, nodes)]
     hk_tour, hk_km = held_karp(d)
     names = list(sites)
-    A = args.penalty or max(tour_length(d, [0, *(i + 1 for i in p), 0]) for p in permutations(range(len(sites))))
+    longest = max(tour_length(d, [0, *(i + 1 for i in p), 0]) for p in permutations(range(len(sites))))
+    A = args.penalty or args.penalty_scale * longest
     rows, prev = [], None
     for depth in range(1, args.depth + 1):
         t0 = time.time()
-        q = TSPQAOA(d, depth, A, args.eta)
+        q = TSPQAOA(d, depth, A, args.eta, args.mixer)
         f = lambda u: q.loss(q.probabilities_scaled(u), "gibbs", None)
         if prev is None:
             starts = grid_depth1(q, "gibbs", None, args.grid)
@@ -191,7 +257,7 @@ def solve(args, inst, sites):
                          gammas_scaled=u[:depth].tolist(), sigma=q.sigma, loss=float(res.fun),
                          note=f"COBYLA from {len(starts)} starts, best from {lab} ({res.nfev} evals)",
                          evaluations=q.evals, seconds=round(time.time() - t0, 2), gates=q.counts, **m))
-        print(f"{inst.tier} TSP {q.nq} qubits p={depth}: P(opt tour)={m['p_opt']:.4f} "
+        print(f"{inst.tier} TSP {args.mixer} {q.nq} qubits p={depth}: P(opt tour)={m['p_opt']:.4f} "
               f"(random bits {m['p_opt_random']:.4f}), valid={m['p_valid']:.3f} (random {m['p_valid_random']:.4f}), "
               f"E[km|valid]={m['expected_km_valid'] or float('nan'):.1f} vs opt {hk_km:.1f}, "
               f"best shot {m.get('best_shot_km', float('nan')):.1f} km, {q.evals} evals, {time.time() - t0:.1f}s")
@@ -199,9 +265,11 @@ def solve(args, inst, sites):
                 distance="inst.d (detour factor x straight-line km)", detour_factor=inst.meta["detour_factor"],
                 optimal_route=["CEASA", *(names[i - 1] for i in hk_tour[1:-1]), "CEASA"], optimal_km=hk_km,
                 exact_solver="Held-Karp (src.classical.tsp)", optimal_bitstrings=len(q.opt),
-                encoding="position encoding x[i,t], depot fixed, n^2 qubits", penalty_A=A,
-                penalty_rule="given" if args.penalty else "longest valid tour (km)",
-                mixer="x", objective="gibbs", eta=args.eta, optimizer="COBYLA", maxiter=args.maxiter,
+                encoding="position encoding x[i,t], depot fixed, n^2 qubits",
+                penalty_A=A if args.mixer == "x" else None, longest_tour_km=longest,
+                penalty_rule=None if args.mixer == "perm" else "given" if args.penalty
+                else f"{args.penalty_scale} x longest valid tour (km)",
+                mixer=args.mixer, objective="gibbs", eta=args.eta, optimizer="COBYLA", maxiter=args.maxiter,
                 grid=args.grid, shots=args.shots, seed=args.seed, pauli_terms=len(q.terms) - 1,
                 simulator="qiskit-aer statevector, double precision", qiskit=qiskit.__version__,
                 qiskit_aer=qiskit_aer.__version__, depths=rows)
@@ -213,7 +281,9 @@ def main():
     ap.add_argument("--variant", default=DEFAULT_VARIANT)
     ap.add_argument("--sites", nargs="+", help="facility ids to visit (default: the tier's exact optimum)")
     ap.add_argument("--depth", type=int, default=4, help="largest QAOA depth; every depth 1..depth is run")
-    ap.add_argument("--penalty", type=float, default=None, help="A in km; default the longest valid tour")
+    ap.add_argument("--mixer", choices=["x", "perm"], default="x", help="x: penalty QAOA; perm: swap mixer, no penalty")
+    ap.add_argument("--penalty", type=float, default=None, help="A in km (x mixer); overrides --penalty-scale")
+    ap.add_argument("--penalty-scale", type=float, default=1.0, help="A = scale x the longest valid tour (x mixer)")
     ap.add_argument("--eta", type=float, default=5.0, help="Gibbs inverse temperature, in units of 1/sigma")
     ap.add_argument("--maxiter", type=int, default=300, help="COBYLA iterations per start")
     ap.add_argument("--grid", type=int, default=16, help="grid points per angle at depth 1")
@@ -229,8 +299,11 @@ def main():
         out = solve(args, inst, sites)
         folder = RESULTS / "quantum" / tier / args.variant
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / "tsp_qaoa.json").write_text(json.dumps(out, indent=1))
-        print(f"-> {folder / 'tsp_qaoa.json'}")
+        name = ("tsp_qaoa_perm" if args.mixer == "perm" else
+                "tsp_qaoa" + ("" if args.penalty is None and args.penalty_scale == 1 else
+                              f"_A{args.penalty:g}km" if args.penalty is not None else f"_A{args.penalty_scale:g}"))
+        (folder / f"{name}.json").write_text(json.dumps(out, indent=1))
+        print(f"-> {folder / name}.json")
 
 
 if __name__ == "__main__":

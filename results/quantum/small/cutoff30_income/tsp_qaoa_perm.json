@@ -1,0 +1,440 @@
+{
+ "tier": "small",
+ "variant": "cutoff30_income",
+ "stops": [
+  "SA149",
+  "SA054",
+  "SA026"
+ ],
+ "n_stops": 3,
+ "qubits": 9,
+ "distance": "inst.d (detour factor x straight-line km)",
+ "detour_factor": 1.35,
+ "optimal_route": [
+  "CEASA",
+  "SA026",
+  "SA054",
+  "SA149",
+  "CEASA"
+ ],
+ "optimal_km": 135.56681694114732,
+ "exact_solver": "Held-Karp (src.classical.tsp)",
+ "optimal_bitstrings": 2,
+ "encoding": "position encoding x[i,t], depot fixed, n^2 qubits",
+ "penalty_A": null,
+ "longest_tour_km": 150.39127940100607,
+ "penalty_rule": null,
+ "mixer": "perm",
+ "objective": "gibbs",
+ "eta": 5.0,
+ "optimizer": "COBYLA",
+ "maxiter": 300,
+ "grid": 16,
+ "shots": 1024,
+ "seed": 0,
+ "pauli_terms": 21,
+ "simulator": "qiskit-aer statevector, double precision",
+ "qiskit": "2.6.2",
+ "qiskit_aer": "0.18.4",
+ "depths": [
+  {
+   "depth": 1,
+   "gammas": [
+    0.555164557528777
+   ],
+   "betas": [
+    2.519338196047924
+   ],
+   "gammas_scaled": [
+    3.49771000351951
+   ],
+   "sigma": 6.300312143644375,
+   "loss": 0.07850918588542326,
+   "note": "COBYLA from 3 starts, best from grid (30 evals)",
+   "evaluations": 349,
+   "seconds": 4.51,
+   "gates": {
+    "depth": 310,
+    "cx": 128,
+    "total": 481,
+    "ops": {
+     "rz": 221,
+     "sx": 132,
+     "cx": 128
+    },
+    "initial_state": "equal superposition of the 6 tours (simulated as an exact initial state; on hardware a permutation-state preparation)"
+   },
+   "energy": 136.3558137758394,
+   "p_opt": 0.9227945142574774,
+   "p_opt_random": 0.00390625,
+   "p_opt_random_valid": 0.3333333333333333,
+   "shots_99": 1.7979922606717125,
+   "shots_99_random_valid": 11.357747174535145,
+   "p_valid": 0.9999999999999981,
+   "p_valid_random": 0.01171875,
+   "expected_km_valid": 136.35581377583955,
+   "mean_km_random_valid": 141.74080642635838,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_valid": 1024,
+   "shots_opt": 950,
+   "best_shot_route": [
+    "CEASA",
+    "SA149",
+    "SA054",
+    "SA026",
+    "CEASA"
+   ],
+   "best_shot_km": 135.56681694114732,
+   "best_shot_ratio": 1.0,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA054",
+    "SA149",
+    "CEASA"
+   ],
+   "most_likely_km": 135.56681694114732
+  },
+  {
+   "depth": 2,
+   "gammas": [
+    0.5578208038819024,
+    0.005753494681691616
+   ],
+   "betas": [
+    2.8046476449860727,
+    -0.33417917636437416
+   ],
+   "gammas_scaled": [
+    3.514445184674617,
+    0.03624881241145502
+   ],
+   "sigma": 6.300312143644375,
+   "loss": 0.02277704279288095,
+   "note": "COBYLA from 2 starts, best from padded (284 evals)",
+   "evaluations": 585,
+   "seconds": 11.93,
+   "gates": {
+    "depth": 619,
+    "cx": 256,
+    "total": 961,
+    "ops": {
+     "rz": 441,
+     "sx": 264,
+     "cx": 256
+    },
+    "initial_state": "equal superposition of the 6 tours (simulated as an exact initial state; on hardware a permutation-state preparation)"
+   },
+   "energy": 135.79020519940178,
+   "p_opt": 0.9769123309872356,
+   "p_opt_random": 0.00390625,
+   "p_opt_random_valid": 0.3333333333333333,
+   "shots_99": 1.22203083622083,
+   "shots_99_random_valid": 11.357747174535145,
+   "p_valid": 0.9999999999999933,
+   "p_valid_random": 0.01171875,
+   "expected_km_valid": 135.79020519940264,
+   "mean_km_random_valid": 141.74080642635838,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_valid": 1024,
+   "shots_opt": 1002,
+   "best_shot_route": [
+    "CEASA",
+    "SA149",
+    "SA054",
+    "SA026",
+    "CEASA"
+   ],
+   "best_shot_km": 135.56681694114732,
+   "best_shot_ratio": 1.0,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA054",
+    "SA149",
+    "CEASA"
+   ],
+   "most_likely_km": 135.56681694114732
+  },
+  {
+   "depth": 3,
+   "gammas": [
+    0.4821616586369964,
+    0.06566089348509455,
+    0.10402519330814634
+   ],
+   "betas": [
+    4.212608102494393,
+    0.9614919556044377,
+    -0.7574026140297941
+   ],
+   "gammas_scaled": [
+    3.0377689531103824,
+    0.413684124586681,
+    0.655391188644268
+   ],
+   "sigma": 6.300312143644375,
+   "loss": 0.010042967894482438,
+   "note": "COBYLA from 2 starts, best from INTERP (300 evals)",
+   "evaluations": 601,
+   "seconds": 24.0,
+   "gates": {
+    "depth": 928,
+    "cx": 384,
+    "total": 1441,
+    "ops": {
+     "rz": 661,
+     "sx": 396,
+     "cx": 384
+    },
+    "initial_state": "equal superposition of the 6 tours (simulated as an exact initial state; on hardware a permutation-state preparation)"
+   },
+   "energy": 135.62267422266268,
+   "p_opt": 0.989532770951373,
+   "p_opt_random": 0.00390625,
+   "p_opt_random_valid": 0.3333333333333333,
+   "shots_99": 1.010015172941056,
+   "shots_99_random_valid": 11.357747174535145,
+   "p_valid": 0.9999999999999942,
+   "p_valid_random": 0.01171875,
+   "expected_km_valid": 135.62267422266336,
+   "mean_km_random_valid": 141.74080642635838,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_valid": 1024,
+   "shots_opt": 1008,
+   "best_shot_route": [
+    "CEASA",
+    "SA149",
+    "SA054",
+    "SA026",
+    "CEASA"
+   ],
+   "best_shot_km": 135.56681694114732,
+   "best_shot_ratio": 1.0,
+   "most_likely_route": [
+    "CEASA",
+    "SA149",
+    "SA054",
+    "SA026",
+    "CEASA"
+   ],
+   "most_likely_km": 135.56681694114732
+  },
+  {
+   "depth": 4,
+   "gammas": [
+    0.6351399181620672,
+    0.3588485034044177,
+    0.1740101161757738,
+    0.18681348877021767
+   ],
+   "betas": [
+    3.8254742063826477,
+    2.4700214797897773,
+    0.6124891145381895,
+    -0.46400577689124606
+   ],
+   "gammas_scaled": [
+    4.001579739309767,
+    2.260857583727463,
+    1.0963180480591963,
+    1.1769832918955745
+   ],
+   "sigma": 6.300312143644375,
+   "loss": 0.004955327539826411,
+   "note": "COBYLA from 2 starts, best from INTERP (300 evals)",
+   "evaluations": 601,
+   "seconds": 23.22,
+   "gates": {
+    "depth": 1237,
+    "cx": 512,
+    "total": 1921,
+    "ops": {
+     "rz": 881,
+     "sx": 528,
+     "cx": 512
+    },
+    "initial_state": "equal superposition of the 6 tours (simulated as an exact initial state; on hardware a permutation-state preparation)"
+   },
+   "energy": 135.6002373637279,
+   "p_opt": 0.9948519648716703,
+   "p_opt_random": 0.00390625,
+   "p_opt_random_valid": 0.3333333333333333,
+   "shots_99": 0.8739889320206293,
+   "shots_99_random_valid": 11.357747174535145,
+   "p_valid": 0.9999999999999964,
+   "p_valid_random": 0.01171875,
+   "expected_km_valid": 135.6002373637283,
+   "mean_km_random_valid": 141.74080642635838,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_valid": 1024,
+   "shots_opt": 1019,
+   "best_shot_route": [
+    "CEASA",
+    "SA149",
+    "SA054",
+    "SA026",
+    "CEASA"
+   ],
+   "best_shot_km": 135.56681694114732,
+   "best_shot_ratio": 1.0,
+   "most_likely_route": [
+    "CEASA",
+    "SA149",
+    "SA054",
+    "SA026",
+    "CEASA"
+   ],
+   "most_likely_km": 135.56681694114732
+  },
+  {
+   "depth": 5,
+   "gammas": [
+    0.6296336434506621,
+    0.3665793444827707,
+    0.1660089648181879,
+    0.20125334001117318,
+    0.049927869552725816
+   ],
+   "betas": [
+    3.828316175719539,
+    2.4533370197545894,
+    0.6265341029072148,
+    -0.4800558016712946,
+    0.012620795329331467
+   ],
+   "gammas_scaled": [
+    3.966888489879259,
+    2.309564295653995,
+    1.045908296997861,
+    1.2679588620213849,
+    0.3145611628493307
+   ],
+   "sigma": 6.300312143644375,
+   "loss": 0.0038196093135052047,
+   "note": "COBYLA from 2 starts, best from padded (300 evals)",
+   "evaluations": 601,
+   "seconds": 38.72,
+   "gates": {
+    "depth": 1546,
+    "cx": 640,
+    "total": 2401,
+    "ops": {
+     "rz": 1101,
+     "sx": 660,
+     "cx": 640
+    },
+    "initial_state": "equal superposition of the 6 tours (simulated as an exact initial state; on hardware a permutation-state preparation)"
+   },
+   "energy": 135.5883201715021,
+   "p_opt": 0.9960076330886893,
+   "p_opt_random": 0.00390625,
+   "p_opt_random_valid": 0.3333333333333333,
+   "shots_99": 0.8337607912018188,
+   "shots_99_random_valid": 11.357747174535145,
+   "p_valid": 1.0000000000000007,
+   "p_valid_random": 0.01171875,
+   "expected_km_valid": 135.58832017150192,
+   "mean_km_random_valid": 141.74080642635838,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_valid": 1024,
+   "shots_opt": 1022,
+   "best_shot_route": [
+    "CEASA",
+    "SA149",
+    "SA054",
+    "SA026",
+    "CEASA"
+   ],
+   "best_shot_km": 135.56681694114732,
+   "best_shot_ratio": 1.0,
+   "most_likely_route": [
+    "CEASA",
+    "SA149",
+    "SA054",
+    "SA026",
+    "CEASA"
+   ],
+   "most_likely_km": 135.56681694114732
+  },
+  {
+   "depth": 6,
+   "gammas": [
+    0.5974378497775102,
+    0.4526519026296256,
+    0.31525988911817576,
+    0.15061749385477813,
+    0.19380654865239558,
+    0.07610782323603237
+   ],
+   "betas": [
+    4.024055081507306,
+    3.437872946494045,
+    1.2585196730946415,
+    1.001059347166351,
+    -0.48691896920530703,
+    -0.7043254778386222
+   ],
+   "gammas_scaled": [
+    3.764044940026032,
+    2.8518482789811617,
+    1.9862357078152222,
+    0.9489372255785408,
+    1.2210417519924923,
+    0.47950304296031426
+   ],
+   "sigma": 6.300312143644375,
+   "loss": 0.00014063998098972594,
+   "note": "COBYLA from 2 starts, best from INTERP (300 evals)",
+   "evaluations": 601,
+   "seconds": 37.02,
+   "gates": {
+    "depth": 1855,
+    "cx": 768,
+    "total": 2881,
+    "ops": {
+     "rz": 1321,
+     "sx": 792,
+     "cx": 768
+    },
+    "initial_state": "equal superposition of the 6 tours (simulated as an exact initial state; on hardware a permutation-state preparation)"
+   },
+   "energy": 135.56875173841541,
+   "p_opt": 0.9998585976925882,
+   "p_opt_random": 0.00390625,
+   "p_opt_random_valid": 0.3333333333333333,
+   "shots_99": 0.5195421218413733,
+   "shots_99_random_valid": 11.357747174535145,
+   "p_valid": 1.000000000000004,
+   "p_valid_random": 0.01171875,
+   "expected_km_valid": 135.56875173841482,
+   "mean_km_random_valid": 141.74080642635838,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_valid": 1024,
+   "shots_opt": 1023,
+   "best_shot_route": [
+    "CEASA",
+    "SA149",
+    "SA054",
+    "SA026",
+    "CEASA"
+   ],
+   "best_shot_km": 135.56681694114732,
+   "best_shot_ratio": 1.0,
+   "most_likely_route": [
+    "CEASA",
+    "SA149",
+    "SA054",
+    "SA026",
+    "CEASA"
+   ],
+   "most_likely_km": 135.56681694114732
+  }
+ ]
+}
