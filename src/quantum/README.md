@@ -20,6 +20,7 @@ python -m src.quantum.compare                                  # QAOA vs classic
 | `scaling.py` | transfers the small-tier angles to n06–n22 → `results/quantum/scaling_<variant>.csv` |
 | `figures.py` | `figures/quantum/depth_sweep.png`, `scaling.png`, `results/quantum/summary_<variant>.csv` |
 | `compare.py` | QAOA vs quick classical references on the same metrics → `results/quantum/compare_<variant>.csv` |
+| `tsp_qaoa.py` | QAOA for the delivery route (TSP) through the open CRAS, against the exact Held-Karp tour → `results/quantum/<tier>/<variant>/tsp_qaoa.json` |
 
 ## Method
 
@@ -95,9 +96,29 @@ Same instances, same true objective, same metrics. The classical rows are quick 
 
 **What this shows, and what it does not.** The exact optimum takes milliseconds classically: C(20, 4) = 4,845 sets, or an ILP for all 47 CRAS. These runs show a complete, verified quantum workflow on the real instance, scored on the true objective. They do not show a quantum advantage. Also, the objective (Gibbs, η = 5) was chosen on the small tier (under the previous weighting) and the small-tier numbers come from those same settings; the medium tier and the scaling series are the out-of-sample evidence.
 
+## Delivery route: QAOA for the TSP (`tsp_qaoa.py`)
+
+The route from CEASA-RJ through the open CRAS of S* (the same stops and the same `inst.d` road-estimate km as `src/classical/tsp.py`), as a QUBO with position encoding: x[i, t] = 1 if stop i is visited t-th, n stops → n² qubits, the depot fixed at both ends. Penalty A (each stop once, each position once) = the longest valid tour, in km; the script checks that the ground state is the optimal tour. Penalty QAOA with the same circuit, Gibbs objective (η = 5) and angle search as `qaoa.py`. Seed 0, 1,024 shots.
+
+```bash
+python -m src.quantum.tsp_qaoa --tier small --depth 8     # 3 stops, 9 qubits, ~40 s
+python -m src.quantum.tsp_qaoa --tier medium --depth 4    # 4 stops, 16 qubits, ~6 min
+```
+
+| Tier | Qubits | Depth | P(optimal tour) | Valid samples | P(opt \| valid) | Random valid tour | Shots to 99 % | Best shot |
+|---|---|---|---|---|---|---|---|---|
+| small (3 stops) | 9 | 8 | 0.046 | 5.1 % (random bits 1.2 %) | 0.90 | 0.33 | 99 | 135.6 km = optimum |
+| medium (4 stops) | 16 | 4 | 0.024 | 27 % (random bits 0.04 %) | 0.087 | 0.083 | 192 | 131.6 km = optimum |
+
+- On both tiers the best shot is the exact Held-Karp tour (small: CEASA → SA026 → SA054 → SA149 → CEASA, medium: CEASA → SA003 → SA026 → SA013 → SA149 → CEASA).
+- **Small tier:** among valid samples QAOA strongly prefers the optimal tour (90 %, against 1 in 3 at random). Only 5 % of samples are valid, though.
+- **Medium tier:** depth 4 mostly learns the constraints (valid share 0.04 % → 27 %) and has no preference among valid tours yet (8.7 % against 8.3 % at random).
+- **Context:** 3–4 stops have 3–12 distinct tours, solved exactly in microseconds. Sampling random permutations needs fewer shots (11 and 53 to 99 %) than QAOA on bit strings, because QAOA spends most of its samples on invalid assignments. This is the case for a constraint-preserving mixer, as with XY for site selection. The run shows the routing half of the plan as a verified quantum workflow, not an advantage.
+
 ## Still to do
 
 - BF-DCQO (bias-field digitised counterdiabatic optimisation) on the same Hamiltonian, compared on the same metrics; HUBO version with `--three-body` terms.
 - A warm start from the greedy solution, and noise-model runs.
 - Decomposition of `all47` (47 qubits cannot be simulated): sub-QUBOs by Planning Area, then merge and repair.
 - Re-optimised (rather than transferred) angles along the scaling series, at least for penalty QAOA.
+- TSP with a permutation-preserving mixer (Hadfield et al. 2019), so every sample is a valid tour.
