@@ -31,7 +31,8 @@ from src.classical.tsp import optimum_sites, route
 from src.model.instance import DEFAULT_VARIANT, load, newly_served
 from src.paths import DATA, FIGURES, RESULTS
 
-SITE_COLOURS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]  # fixed order, never cycled
+# categorical palette of the dataviz skill, fixed order, never cycled (8 slots: at most 8 distinct sites per figure)
+SITE_COLOURS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 SERVED_NOW, NOT_SERVED, OVERLAP = "#d4dbe3", "#efefef", "#3a3a3a"
 INK, INK_2 = "#1f1f1f", "#5c5c5c"
 HEX = 9  # marker size that tiles the H3 res-9 hexagons at this figure size
@@ -81,8 +82,14 @@ def by_area(inst, S):
     return df.groupby("planning_area", as_index=False).sum()
 
 
-def draw(tier, variant, sites):
-    inst = load(tier, variant)
+def draw_plan(ax, inst, sites, colours=None, detail=True, hex_size=HEX, legend=True):
+    """Draw one plan on `ax`: coverage per open CRAS, Planning Areas, existing facilities, route.
+
+    colours maps site id -> colour (default: SITE_COLOURS in the order of `sites`); pass the same
+    mapping to several panels so a CRAS keeps its colour. detail=False labels only "order. site".
+    Returns residents and food-insecure residents newly served, the route and T.
+    """
+    colours = colours or dict(zip(sites, SITE_COLOURS))
     S = [inst.sites.index(s) for s in sites]
     T = inst.meta["access"]["T_min"]
     served_now = (tt[existing] <= T).any(axis=1).to_numpy()
@@ -90,53 +97,67 @@ def draw(tier, variant, sites):
     n = reach.sum(axis=1)
     residents, insecure = newly_served(inst, S)
     r = route(inst, sites)
+    scale = 1 if detail else 0.6
 
-    fig, ax = plt.subplots(figsize=(13, 7.6))
-    ax.scatter(hexes.lon, hexes.lat, s=HEX, marker="h", linewidths=0, zorder=0,
+    ax.scatter(hexes.lon, hexes.lat, s=hex_size, marker="h", linewidths=0, zorder=0,
                c=np.where(served_now, SERVED_NOW, NOT_SERVED))
-    for k in range(len(S)):
+    for k, site in enumerate(sites):
         only = (n == 1) & reach[:, k]
-        ax.scatter(hexes.lon[only], hexes.lat[only], s=HEX, marker="h", linewidths=0, c=SITE_COLOURS[k], zorder=0)
-    ax.scatter(hexes.lon[n > 1], hexes.lat[n > 1], s=HEX, marker="h", linewidths=0, c=OVERLAP, zorder=0)
+        ax.scatter(hexes.lon[only], hexes.lat[only], s=hex_size, marker="h", linewidths=0, c=colours[site], zorder=0)
+    ax.scatter(hexes.lon[n > 1], hexes.lat[n > 1], s=hex_size, marker="h", linewidths=0, c=OVERLAP, zorder=0)
     planning_areas(ax)
-    ax.scatter(fac.loc[existing].lon, fac.loc[existing].lat, s=9, c="#1f4e8c", zorder=3)
+    ax.scatter(fac.loc[existing].lon, fac.loc[existing].lat, s=9 * scale, c="#1f4e8c", zorder=3)
 
     lonlat = {s: (fac.at[s, "lon"], fac.at[s, "lat"]) for s in sites} | {"CEASA": (depot.lon, depot.lat)}
     path = np.array([lonlat[s] for s in r["stops"]])
-    ax.plot(path[:, 0], path[:, 1], c=INK, lw=2, zorder=4, solid_capstyle="round")
+    ax.plot(path[:, 0], path[:, 1], c=INK, lw=2 * scale, zorder=4, solid_capstyle="round")
     for (x0, y0), (x1, y1), km in zip(path[:-1], path[1:], r["legs_km"]):
         mx, my = (x0 + x1) / 2, (y0 + y1) / 2
         ax.annotate("", xy=(mx + (x1 - x0) * 0.02, my + (y1 - y0) * 0.02), xytext=(mx, my), zorder=5,
-                    arrowprops=dict(arrowstyle="-|>", color=INK, lw=2, mutation_scale=16))
-        ax.annotate(f"{km:.0f} km", (mx, my), xytext=(0, -12), textcoords="offset points", fontsize=8,
-                    color=INK_2, ha="center", zorder=5,
-                    bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
+                    arrowprops=dict(arrowstyle="-|>", color=INK, lw=2 * scale, mutation_scale=16 * scale))
+        if detail:
+            ax.annotate(f"{km:.0f} km", (mx, my), xytext=(0, -12), textcoords="offset points", fontsize=8,
+                        color=INK_2, ha="center", zorder=5,
+                        bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85))
     for order, s in enumerate(r["stops"][1:-1], start=1):
         k = sites.index(s)
-        out_dir = outward(path[order - 1], path[order], path[order + 1], path[:-1].mean(axis=0))
-        ax.scatter(*lonlat[s], s=170, marker="^", color=SITE_COLOURS[k], edgecolor="white", linewidth=2, zorder=6)
-        ax.annotate(f"{order}. {s}\n{inst.pop[reach[:, k]].sum() / 1e3:,.0f} k residents\n"
-                    f"{inst.insecure[reach[:, k]].sum() / 1e3:,.1f} k food-insecure",
-                    lonlat[s], xytext=out_dir, textcoords="offset points", fontsize=8, color=INK,
-                    zorder=7, ha="left" if out_dir[0] >= 0 else "right", va="bottom" if out_dir[1] >= 0 else "top",
-                    arrowprops=dict(arrowstyle="-", color=SITE_COLOURS[k], lw=1),
-                    bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=SITE_COLOURS[k], lw=1.2, alpha=0.92))
-    ax.scatter(depot.lon, depot.lat, s=380, marker="*", c="gold", edgecolor=INK, zorder=8)
-    ax.annotate("CEASA-RJ", (depot.lon, depot.lat), xytext=(10, 8), textcoords="offset points",
-                fontsize=9, weight="bold", color=INK, zorder=8)
+        dx, dy = outward(path[order - 1], path[order], path[order + 1], path[:-1].mean(axis=0))
+        out_dir = (dx * scale, dy * scale)
+        text = (f"{order}. {s}\n{inst.pop[reach[:, k]].sum() / 1e3:,.0f} k residents\n"
+                f"{inst.insecure[reach[:, k]].sum() / 1e3:,.1f} k food-insecure") if detail else f"{order}. {s}"
+        ax.scatter(*lonlat[s], s=170 * scale, marker="^", color=colours[s], edgecolor="white", linewidth=2 * scale,
+                   zorder=6)
+        ax.annotate(text, lonlat[s], xytext=out_dir, textcoords="offset points", fontsize=8 if detail else 7,
+                    color=INK, zorder=7, ha="left" if out_dir[0] >= 0 else "right",
+                    va="bottom" if out_dir[1] >= 0 else "top",
+                    arrowprops=dict(arrowstyle="-", color=colours[s], lw=1),
+                    bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=colours[s], lw=1.2, alpha=0.92))
+    ax.scatter(depot.lon, depot.lat, s=380 * scale, marker="*", c="gold", edgecolor=INK, zorder=8)
+    if detail:
+        ax.annotate("CEASA-RJ", (depot.lon, depot.lat), xytext=(10, 8), textcoords="offset points",
+                    fontsize=9, weight="bold", color=INK, zorder=8)
 
-    handles = ([Line2D([], [], ls="", marker="*", ms=15, mfc="gold", mec=INK),
-                Line2D([], [], c=INK, lw=2), Line2D([], [], ls="", marker="o", ms=4, color="#1f4e8c")]
-               + [Patch(fc=SITE_COLOURS[k]) for k in range(len(S))]
-               + [Patch(fc=OVERLAP)] * bool((n > 1).any()) + [Patch(fc=SERVED_NOW), Patch(fc=NOT_SERVED, ec="#cccccc")])
-    labels = (["CEASA-RJ depot", f"delivery route, {r['km']:.0f} km (road estimate)",
-               "existing kitchen / popular restaurant"]
-              + [f"newly served only by {s}" for s in sites]
-              + ["newly served by 2+ open CRAS"] * bool((n > 1).any())
-              + [f"already within {T} min of an existing facility",
-                 f"not within {T} min"])
-    ax.legend(handles, labels, loc="lower left", fontsize=8, frameon=False)
-    ax.set_title(f"+{insecure / 1e3:,.1f} k food-insecure residents ({residents / 1e3:,.0f} k residents) "
+    if legend:
+        handles = ([Line2D([], [], ls="", marker="*", ms=15, mfc="gold", mec=INK),
+                    Line2D([], [], c=INK, lw=2), Line2D([], [], ls="", marker="o", ms=4, color="#1f4e8c")]
+                   + [Patch(fc=colours[s]) for s in sites]
+                   + [Patch(fc=OVERLAP)] * bool((n > 1).any())
+                   + [Patch(fc=SERVED_NOW), Patch(fc=NOT_SERVED, ec="#cccccc")])
+        labels = (["CEASA-RJ depot", f"delivery route, {r['km']:.0f} km (road estimate)",
+                   "existing kitchen / popular restaurant"]
+                  + [f"newly served only by {s}" for s in sites]
+                  + ["newly served by 2+ open CRAS"] * bool((n > 1).any())
+                  + [f"already within {T} min of an existing facility", f"not within {T} min"])
+        ax.legend(handles, labels, loc="lower left", fontsize=8, frameon=False)
+    return {"residents": residents, "insecure": insecure, "route": r, "T": T, "overlap": bool((n > 1).any())}
+
+
+def draw(tier, variant, sites):
+    inst = load(tier, variant)
+    fig, ax = plt.subplots(figsize=(13, 7.6))
+    st = draw_plan(ax, inst, sites)
+    r, T = st["route"], st["T"]
+    ax.set_title(f"+{st['insecure'] / 1e3:,.1f} k food-insecure residents ({st['residents'] / 1e3:,.0f} k residents) "
                  f"newly within {T} min of food\n", fontsize=14, color=INK, loc="left", weight="bold")
     ax.text(0, 1.0, f"{len(sites)} CRAS opened ({tier} tier, exact optimum of {variant}), "
             f"supplied from CEASA-RJ on one {r['km']:.0f} km loop",
@@ -147,11 +168,11 @@ def draw(tier, variant, sites):
     fig.savefig(out / f"final_{tier}.png", dpi=170)
     plt.close(fig)
 
-    table = by_area(inst, S)
+    table = by_area(inst, [inst.sites.index(s) for s in sites])
     table.insert(0, "tier", tier)
     table.insert(1, "sites", " ".join(sites))
-    print(f"{tier}: {' -> '.join(r['stops'])} {r['km']:.1f} km; newly served {residents:,.0f} residents, "
-          f"{insecure:,.0f} food-insecure -> {out / f'final_{tier}.png'}")
+    print(f"{tier}: {' -> '.join(r['stops'])} {r['km']:.1f} km; newly served {st['residents']:,.0f} residents, "
+          f"{st['insecure']:,.0f} food-insecure -> {out / f'final_{tier}.png'}")
     return table
 
 
