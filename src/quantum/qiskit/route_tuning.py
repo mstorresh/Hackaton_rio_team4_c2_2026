@@ -1,6 +1,6 @@
 """Tune BF-DCQO for the delivery route: sweep the transverse field h_x and the penalty scale A.
 
-The route BF-DCQO (src.quantum.tsp_bfdcqo, src.quantum.vrp_bfdcqo) reuses h_x = 0.25 from the
+The route BF-DCQO (src.quantum.qiskit.tsp_bfdcqo, src.quantum.qiskit.vrp_bfdcqo) reuses h_x = 0.25 from the
 site-selection tuning and A = 0.5 x the longest valid tour; neither was tuned for routes, and on
 one truck window (truck 4) it never samples the optimum. This script runs the same BF-DCQO over a
 grid of (h_x, A scale) and seeds on every route instance we have:
@@ -10,8 +10,8 @@ Everything else as tsp_bfdcqo.py: 3 Trotter steps, alpha 0.1, 1,024 shots per ro
 rounds, stop when the bias field repeats, answer = lowest-energy shot (Held-Karp only grades it).
 
 Usage (from the repository root, after python -m src.classical.vrp):
-    python -m src.quantum.route_tuning
-    python -m src.quantum.route_tuning --hx 0.25 0.5 1.0 --scale 0.5 1.0 1.5 --seeds 0 1 2
+    python -m src.quantum.qiskit.route_tuning
+    python -m src.quantum.qiskit.route_tuning --hx 0.25 0.5 1.0 --scale 0.5 1.0 1.5 --seeds 0 1 2
 
 Writes results/quantum/route_tuning_<variant>.csv (one row per instance, h_x, A scale and seed: answer
 optimal?, km ratio to the optimum, round the optimum was first sampled, stop round, shots, final
@@ -28,8 +28,8 @@ import pandas as pd
 from src.classical.tsp import optimum_sites
 from src.model.instance import DEFAULT_VARIANT, load
 from src.paths import RESULTS
-from src.quantum.tsp_bfdcqo import solve as tsp_bfdcqo_solve
-from src.quantum.vrp_bfdcqo import truck_windows
+from src.quantum.qiskit.tsp_bfdcqo import solve as tsp_bfdcqo_solve
+from src.quantum.qiskit.vrp_bfdcqo import truck_windows
 
 
 def instances(variant):

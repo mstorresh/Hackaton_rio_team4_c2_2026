@@ -1,6 +1,6 @@
 """Compare the QAOA results with simple classical references, on the same instances and metrics.
 
-Usage (from the repository root, after src.quantum.qaoa, src.quantum.scaling and src.quantum.figures):
+Usage (from the repository root, after src.quantum.qiskit.qaoa, src.quantum.qiskit.scaling and src.quantum.figures):
     python -m src.quantum.compare
 
 Every method is scored with the true objective F(S) (src.model.instance.true_objective) against
@@ -20,8 +20,8 @@ interchange, simulated annealing, ILP on this model) belong to the classical wor
     random       a uniformly random valid set
 
 Quantum rows: QAOA at depth QAOA_DEPTH (from summary_<variant>.csv and the scaling run), and the
-last round of BF-DCQO and of its no-CD ablation (src.quantum.bfdcqo), small and medium; on all47,
-the two-stage decomposition (src.quantum.decompose) with BF-DCQO and with exact sub-solves.
+last round of BF-DCQO and of its no-CD ablation (src.quantum.qiskit.bfdcqo), small, medium and n22;
+on all47, the two-stage decomposition (src.quantum.qiskit.decompose) with BF-DCQO and with exact sub-solves.
 
 Writes results/quantum/compare_<variant>.csv.
 """
@@ -35,7 +35,7 @@ import pandas as pd
 from src.model.check import all_scores
 from src.model.instance import DEFAULT_VARIANT, load, qubo, true_objective
 from src.paths import RESULTS
-from src.quantum.qaoa import shots_to_99
+from src.quantum.qiskit.qaoa import shots_to_99
 
 TIERS = ["small", "medium", "n22", "all47"]
 SWEEPS = [1, 5, 20]
@@ -130,7 +130,7 @@ def qaoa_rows(variant):
                                     f"{run['shots']} shots, optimum first seen in round {run['first_round_opt_in_shots']}; "
                                     f"run's answer (lowest-energy shot) = optimum: {run['answer']['is_target']}, "
                                     f"found in round {run['answer']['found_in_round']}; p_opt is the last round only"))
-    folder = RESULTS / "quantum" / "all47" / variant          # all47: two-stage decomposition (src.quantum.decompose)
+    folder = RESULTS / "quantum" / "all47" / variant          # all47: two-stage decomposition (src.quantum.qiskit.decompose)
     for label, key, pattern in [("decomp_bfdcqo", "bfdcqo", "decompose.json decompose_s*.json"),
                                 ("decomp_bfdcqo_nocd", "bfdcqo", "decompose_nocd.json"),
                                 ("decomp_exact", "exact_control", "decompose.json")]:

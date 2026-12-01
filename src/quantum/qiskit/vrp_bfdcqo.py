@@ -4,7 +4,7 @@ The plan's quantum part of the VRP extension: "solved by quantum on a subset and
 OR-Tools at full size". A whole truck route (10-14 stops) needs 100-196 qubits in the position
 encoding, so each route is cut into a window that fits: its first 4 stops after the depot, as an
 open path from CEASA-RJ to the 5th stop (fixed ends). The window is the 16-qubit route problem of
-src.quantum.tsp_bfdcqo with an asymmetric "depot" row: d[0, i] = km from the start to stop i,
+src.quantum.qiskit.tsp_bfdcqo with an asymmetric "depot" row: d[0, i] = km from the start to stop i,
 d[i, 0] = km from stop i to the end. Its exact optimum (Held-Karp) grades both OR-Tools' order
 of those 4 stops and BF-DCQO's answer.
 
@@ -13,8 +13,8 @@ alpha 0.1, 1,024 shots per round, at most 25 rounds, stop when the bias field re
 lowest-energy shot (the exact order is never used to choose).
 
 Usage (from the repository root, after python -m src.classical.vrp):
-    python -m src.quantum.vrp_bfdcqo
-    python -m src.quantum.vrp_bfdcqo --window 4 --seed 1
+    python -m src.quantum.qiskit.vrp_bfdcqo
+    python -m src.quantum.qiskit.vrp_bfdcqo --window 4 --seed 1
 
 Writes results/quantum/vrp/<variant>/vrp_bfdcqo.json: per truck the window, its start and end,
 OR-Tools' order and km, the exact order and km, BF-DCQO's answer, rounds, shots, gate counts, and
@@ -31,7 +31,7 @@ from src.classical.tsp import held_karp, tour_length
 from src.classical.vrp import distance_matrix, stops_table
 from src.model.instance import DEFAULT_VARIANT, load
 from src.paths import DATA, RESULTS
-from src.quantum.tsp_bfdcqo import solve as tsp_bfdcqo_solve
+from src.quantum.qiskit.tsp_bfdcqo import solve as tsp_bfdcqo_solve
 
 
 def window_matrix(D, start, stops, end):

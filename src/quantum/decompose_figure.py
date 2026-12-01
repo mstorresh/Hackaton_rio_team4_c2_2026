@@ -1,6 +1,6 @@
 """Map of the all-47 decomposition: the 47 candidate CRAS, the 4 each Planning Area keeps, and the final plan.
 
-Usage (from the repository root, after python -m src.quantum.decompose):
+Usage (from the repository root, after python -m src.quantum.qiskit.decompose):
     python -m src.quantum.decompose_figure
     python -m src.quantum.decompose_figure --run decompose_3body
 

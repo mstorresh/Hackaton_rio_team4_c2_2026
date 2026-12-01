@@ -23,7 +23,7 @@ Also printed, only as a rule of thumb (the noise-model runs are separate): the p
 circuit runs with no two-qubit error, (1 - e)^n_cx for e = 0.1 % and 0.5 %.
 
 Usage (from the repository root):
-    python -m src.quantum.hardware
+    python -m src.quantum.qiskit.hardware
 
 Writes results/quantum/hardware_resources.csv: target, circuit, instance, qubits (logical, and
 physical used on heavy-hex), CX, depth, two-qubit depth, SWAP overhead (heavy-hex CX / all-to-all CX),
@@ -42,10 +42,10 @@ from qiskit.transpiler import CouplingMap
 from src.classical.tsp import optimum_sites, tour_length
 from src.model.instance import DEFAULT_VARIANT, load, pauli_terms
 from src.paths import RESULTS
-from src.quantum.bfdcqo import BFDCQO
-from src.quantum.decompose import subinstance
-from src.quantum.qaoa import BASIS, qaoa_body
-from src.quantum.tsp_bfdcqo import TSPBFDCQO
+from src.quantum.qiskit.bfdcqo import BFDCQO
+from src.quantum.qiskit.decompose import subinstance
+from src.quantum.qiskit.qaoa import BASIS, qaoa_body
+from src.quantum.qiskit.tsp_bfdcqo import TSPBFDCQO
 
 VARIANT = DEFAULT_VARIANT
 SEED = 0

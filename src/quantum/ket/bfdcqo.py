@@ -22,129 +22,117 @@ Bias-field loop (no variational parameters): start in the ground state of H_i, t
 Ry(theta_j)|0>, theta_j = atan2(h_x, b_j) (|+> when b = 0); evolve; draw shots; set b_j = <z_j>
 over the best alpha_cvar fraction of the shots by energy; repeat for --rounds rounds.
 
-Exact statevector with Qiskit Aer; shots drawn from the exact distribution (seed + round).
-Metrics as src.quantum.qaoa (same E table, true objective F(S), P(opt), valid share, shots to
-99 %), so the results sit in the same tables as QAOA.
+Ket port of src.quantum.qiskit.bfdcqo. The Pauli algebra (H_i, H_f, O, alpha) uses Ket Hamiltonians
+and ket.commutator, which give the same terms, coefficients and term order as Qiskit's SparsePauliOp;
+the evolution uses ket.evolve, one exp(-i a c_k P_k) per term of O in that order, as the transpiled
+Qiskit circuit does. Exact Ket dense statevector; shots drawn from the exact distribution (seed + round).
+Metrics as src.quantum.ket.qaoa (same E table, true objective F(S), P(opt), valid share, shots to
+99 %), so the results sit in the same tables as QAOA. Gate counts from ket.qulib.gate_count.
 
-Usage (from the repository root):
-    python -m src.quantum.bfdcqo                         # small and medium, 10 rounds
-    python -m src.quantum.bfdcqo --tier small --n-trot 5 --rounds 15
-    python -m src.quantum.bfdcqo --no-cd                 # ablation: same loop without the CD evolution
-    python -m src.quantum.bfdcqo --tier medium --beta 0.1   # a point on the coverage vs route trade-off
-    python -m src.quantum.bfdcqo --three-body            # HUBO: with the 3-body coverage terms (Romero et al. 2025)
+Usage (from the repository root, Python >= 3.10 for Ket):
+    python -m src.quantum.ket.bfdcqo                         # small and medium, 10 rounds
+    python -m src.quantum.ket.bfdcqo --tier small --n-trot 5 --rounds 15
+    python -m src.quantum.ket.bfdcqo --no-cd                 # ablation: same loop without the CD evolution
+    python -m src.quantum.ket.bfdcqo --tier medium --beta 0.1   # a point on the coverage vs route trade-off
 
-Writes results/quantum/<tier>/<variant>/bfdcqo[_nocd][_3body][_beta<b>].json: one entry per round with the bias field,
+Writes results/quantum/ket/<tier>/<variant>/bfdcqo[_nocd][_beta<b>].json: one entry per round with the bias field,
 metrics, gate counts, and every parameter used (lam, h_x, n_trot, alpha_cvar, shots, seeds).
 """
 import argparse
 import json
+import operator
 import time
+from functools import reduce
 
 import numpy as np
-import qiskit
-import qiskit_aer
-from qiskit import QuantumCircuit, transpile
-from qiskit.circuit.library import PauliEvolutionGate
-from qiskit.quantum_info import SparsePauliOp
-from qiskit_aer import AerSimulator
+from ket import RY, X, Z, commutator, evolve, obs
+from ket.qulib import gate_count
 
 from src.classical.tradeoff import route_km
-from src.model.instance import DEFAULT_VARIANT, lambda_min, load
+from src.model.instance import DEFAULT_VARIANT, load
 from src.paths import RESULTS
-from src.quantum.qaoa import BASIS, QAOA
+from src.quantum.ket.qaoa import KET_VERSION, QAOA, SIMULATOR, probabilities_of
 
 
 def ising_op(terms, n, scale):
-    """H_f as a SparsePauliOp (constant dropped), divided by scale."""
-    return SparsePauliOp.from_sparse_list([("Z" * len(U), list(U), c / scale) for U, c in terms.items() if U], n)
+    """H_f as an unbound Ket Hamiltonian on n qubits (constant dropped), divided by scale."""
+    with obs(n) as v:
+        return sum((c / scale) * reduce(operator.mul, [Z(v[j]) for j in U]) for U, c in terms.items() if U)
+
+
+def coefficients(op):
+    """{Pauli product: coefficient} of a Ket Hamiltonian, identity factors ignored, like terms summed."""
+    out = {}
+    for t in op.terms:
+        key = tuple(sorted((q, p) for q, p in t.map.items() if p != "I"))
+        out[key] = out.get(key, 0) + t.coef
+    return out
 
 
 def inner(a, b):
     """<a, b> = Tr(a^dag b) / 2^n for Pauli sums."""
-    a, b = a.simplify(), b.simplify()
-    lb = {p.to_label(): c for p, c in zip(b.paulis, b.coeffs)}
-    return float(np.real(sum(np.conj(c) * lb.get(p.to_label(), 0) for p, c in zip(a.paulis, a.coeffs))))
-
-
-def commutator(a, b):
-    return (a.dot(b) - b.dot(a)).simplify()            # dot = matrix product a @ b (compose is b @ a)
+    ca, cb = coefficients(a), coefficients(b)
+    return float(np.real(sum(np.conj(c) * cb.get(k, 0) for k, c in ca.items())))
 
 
 def cd_operator(Hi, Hf):
-    """O = i [H_i, H_f], Hermitian, real coefficients."""
-    O = (1j * commutator(Hi, Hf)).simplify()
-    assert np.allclose(O.coeffs.imag, 0)
-    return SparsePauliOp(O.paulis, O.coeffs.real)
+    """O = i [H_i, H_f], Hermitian: its coefficients are real (stored as complex with zero imaginary part)."""
+    O = 1j * commutator(Hi, Hf)                        # ket.commutator: a @ b - b @ a, like terms merged
+    assert all(abs(complex(t.coef).imag) < 1e-9 for t in O.terms)
+    return O
 
 
 def alpha(lam, Hi, Hf, O):
     """Variational first-order coefficient at lam: argmin_a || B + a i[O, H(lam)] ||."""
-    H = ((1 - lam) * Hi + lam * Hf).simplify()
-    B = (Hf - Hi).simplify()
-    C = (1j * commutator(O, H)).simplify()
+    H = (1 - lam) * Hi + lam * Hf
+    B = Hf - Hi
+    C = 1j * commutator(O, H)
     return -inner(B, C) / inner(C, C)
 
 
-def bias_state(qc, b, hx):
+def bias_state(r, b, hx):
     """Ground state of -sum (h_x X_j + b_j Z_j): Bloch vector along (h_x, 0, b_j)."""
     for j, bj in enumerate(b):
-        qc.ry(float(np.arctan2(hx, bj)), j)
-
-
-def lambda_min_3body(inst, beta=0.0):
-    """lambda_min plus the largest sum of |three-body terms| through one site (hubo3 coefficients are -triple / C).
-
-    Same argument as lambda_min (flipping one bit changes the objective by at most this much), so with
-    lam >= this bound every minimiser of the HUBO is still feasible.
-    """
-    C = inst.meta["coverage_scale"]
-    T = np.abs(inst.triple) / C                      # symmetric, zero unless j, k, l distinct
-    return lambda_min(inst, beta) + float(T.sum(axis=(1, 2)).max() / 2)   # each unordered pair {k, l} counted twice
+        RY(float(np.arctan2(hx, bj)), r[j])
 
 
 class BFDCQO:
-    def __init__(self, inst, lam_pen, hx, n_trot, cd=True, beta=0.0, three_body=False):
-        if three_body and lam_pen is None:
-            lam_pen = 1.05 * lambda_min_3body(inst, beta)
-        self.q = QAOA(inst, "x", 1, lam=lam_pen, beta_dist=beta,       # E table, F table, metrics, lam = 1.05 lambda_min
-                      three_body=three_body)
-        self.three_body = three_body
+    def __init__(self, inst, lam_pen, hx, n_trot, cd=True, beta=0.0):
+        self.q = QAOA(inst, "x", 1, lam=lam_pen, beta_dist=beta)   # E table, F table, metrics, lam = 1.05 lambda_min
         if beta:                                                    # target = the QUBO optimum at this beta,
             E = np.where(self.q.feasible, self.q.E, np.inf)         # not the coverage-only S*
             self.q.opt = int(np.argmin(E))
         self.inst, self.n, self.hx, self.n_trot, self.cd = inst, inst.n, hx, n_trot, cd
         self.scale = max(abs(c) for U, c in self.q.terms.items() if U)
         self.Hf = ising_op(self.q.terms, self.n, self.scale)
-        self.sim = AerSimulator(method="statevector", precision="double")
 
     def schedule(self, b):
         """(angle_k) per Trotter step: alpha(lam_mid) * dlam, with H_i holding the bias b."""
         n = self.n
-        Hi = SparsePauliOp.from_sparse_list([("X", [j], -self.hx) for j in range(n)]
-                                            + [("Z", [j], -float(bj)) for j, bj in enumerate(b) if bj], n)
+        with obs(n) as v:
+            Hi = (sum(-self.hx * X(v[j]) for j in range(n))
+                  + sum(-float(bj) * Z(v[j]) for j, bj in enumerate(b) if bj))
         O = cd_operator(Hi, self.Hf)
         lam = np.sin(np.pi * np.linspace(0, 1, self.n_trot + 1) / 2) ** 2
         mid = np.sin(np.pi * (np.arange(self.n_trot) + 0.5) / self.n_trot / 2) ** 2
         return O, [alpha(m, Hi, self.Hf, O) * dl for m, dl in zip(mid, np.diff(lam))]
 
     def circuit(self, b):
+        """The round's circuit as a gate on the register r (r[j] = qubit j)."""
         O, angles = self.schedule(b)
-        qc = QuantumCircuit(self.n)
-        bias_state(qc, b, self.hx)
-        for a in angles if self.cd else []:                       # --no-cd: bias-field loop only (ablation)
-            qc.append(PauliEvolutionGate(O, time=a), range(self.n))   # Lie-Trotter over the terms of O
-        return qc, O, angles
+
+        def gates(r):
+            bias_state(r, b, self.hx)
+            for a in angles if self.cd else []:                   # --no-cd: bias-field loop only (ablation)
+                evolve(float(a) * O, r)                           # Lie-Trotter: exp(-i a c_k P_k) per term of O, in order
+        return gates, O, angles
 
     def run_round(self, b):
-        qc, O, angles = self.circuit(b)
-        t = transpile(qc, basis_gates=BASIS, optimization_level=1, seed_transpiler=0)
-        ops = dict(t.count_ops())
-        sv_qc = qc.copy()
-        sv_qc.save_statevector()
-        sv = self.sim.run(transpile(sv_qc, self.sim, optimization_level=0)).result().get_statevector()
-        P = np.abs(np.asarray(sv)) ** 2
-        gates = dict(depth=t.depth(), cx=int(ops.get("cx", 0)), total=int(sum(ops.values())), ops=ops,
-                     cd_terms=len(O), initial_state="Ry product state (no entangling gates)")
+        gates_fn, O, angles = self.circuit(b)
+        ops, cnot_depth = gate_count(gates_fn, self.n)
+        P = probabilities_of(self.n, [gates_fn])
+        gates = dict(cx=int(ops.get("cnot", 0)), cnot_depth=int(cnot_depth), total=int(sum(ops.values())), ops=dict(ops),
+                     cd_terms=len(O.terms), initial_state="Ry product state (no entangling gates)")
         return P, angles, gates
 
     def new_bias(self, P, shots, seed, alpha_cvar):
@@ -167,8 +155,7 @@ class BFDCQO:
 
 
 def solve(args, inst):
-    m = BFDCQO(inst, args.lam, args.hx, args.n_trot, cd=not args.no_cd, beta=args.beta,
-               three_body=getattr(args, "three_body", False))
+    m = BFDCQO(inst, args.lam, args.hx, args.n_trot, cd=not args.no_cd, beta=args.beta)
     b = np.zeros(inst.n)
     rows, first_seen = [], None
     best_state, best_round, stop_round = None, None, None
@@ -210,12 +197,10 @@ def solve(args, inst):
                 answer_rule="stop when the bias field repeats (the next round would be identical) or after --rounds; "
                             "answer = lowest-energy shot seen up to then (uses only the energy, never the exact optimum)",
                 shots_until_opt_seen=None if first_seen is None else first_seen * args.shots,
-                three_body=m.three_body, qubo_optimum=m.describe(int(np.argmin(q.E)))["sites"],
                 lam=q.lam, hamiltonian_scale=m.scale, hx=args.hx, n_trot=args.n_trot,
                 schedule="lam = sin^2(pi t / 2T), midpoint per Trotter step", rounds=args.rounds,
                 alpha_cvar=args.alpha, shots=args.shots, seed=args.seed,
-                simulator="qiskit-aer statevector, double precision", qiskit=qiskit.__version__,
-                qiskit_aer=qiskit_aer.__version__, round_results=rows)
+                simulator=SIMULATOR, ket=KET_VERSION, round_results=rows)
 
 
 def main():
@@ -235,17 +220,14 @@ def main():
     ap.add_argument("--stop", action="store_true",
                     help="stop at the stopping round instead of running all --rounds (the answer is the same)")
     ap.add_argument("--no-cd", action="store_true", help="ablation: skip the CD evolution, keep the bias loop")
-    ap.add_argument("--three-body", action="store_true",
-                    help="HUBO: add the 3-body coverage terms (hubo3); lam defaults to 1.05 x a bound that includes them")
     ap.add_argument("--tag", default="", help="suffix for the output file name")
     args = ap.parse_args()
     for tier in args.tier:
         inst = load(tier, args.variant)
         out = solve(args, inst)
-        folder = RESULTS / "quantum" / tier / args.variant
+        folder = RESULTS / "quantum" / "ket" / tier / args.variant
         folder.mkdir(parents=True, exist_ok=True)
-        name = (f"bfdcqo{'_nocd' if args.no_cd else ''}{'_3body' if args.three_body else ''}"
-                f"{f'_beta{args.beta:g}' if args.beta else ''}{args.tag}.json")
+        name = f"bfdcqo{'_nocd' if args.no_cd else ''}{f'_beta{args.beta:g}' if args.beta else ''}{args.tag}.json"
         (folder / name).write_text(json.dumps(out, indent=1))
         print(f"-> {folder / name}")
 

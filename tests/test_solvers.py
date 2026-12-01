@@ -28,7 +28,7 @@ def test_held_karp_equals_brute_force_on_random_asymmetric_matrices():
 
 
 def test_tsp_qubo_ground_state_is_an_optimal_tour():
-    from src.quantum.tsp_qaoa import TSPQAOA          # asserts on construction that argmin E is optimal
+    from src.quantum.qiskit.tsp_qaoa import TSPQAOA          # asserts on construction that argmin E is optimal
     inst = load("small")
     d = inst.d[:4, :4]
     q = TSPQAOA(d, 1, A=max(d.sum(axis=1)) * 2, eta=5.0, mixer="x")
@@ -36,7 +36,7 @@ def test_tsp_qubo_ground_state_is_an_optimal_tour():
 
 
 def test_vrp_window_matrix_gives_open_path_lengths():
-    from src.quantum.vrp_bfdcqo import window_matrix
+    from src.quantum.qiskit.vrp_bfdcqo import window_matrix
     rng = np.random.default_rng(1)
     D = rng.uniform(1, 10, (8, 8))
     D = (D + D.T) / 2
@@ -60,7 +60,7 @@ def test_vrp_routes_visit_every_stop_once_within_capacity():
 # ------------------------------------------------------------------ decomposition
 
 def test_subinstance_scores_like_the_parent():
-    from src.quantum.decompose import subinstance
+    from src.quantum.qiskit.decompose import subinstance
     inst = load("all47")
     idx = [3, 8, 10, 13, 20, 30]
     sub = subinstance(inst, idx, 3, "test")
@@ -80,7 +80,7 @@ def test_decomposition_result_is_the_exact_optimum():
 
 
 def test_ilp_agrees_with_enumeration_on_all47():
-    from src.quantum.decompose import exact_ilp
+    from src.quantum.qiskit.decompose import exact_ilp
     inst = load("all47")
     ref = pd.read_csv(RESULTS / "network" / "reference_optima.csv").set_index(["tier", "variant"])
     S, F = exact_ilp(inst)
@@ -88,7 +88,7 @@ def test_ilp_agrees_with_enumeration_on_all47():
 
 
 def test_keep_auto_fills_a_20_site_pool():
-    from src.quantum.decompose import keep_per_area
+    from src.quantum.qiskit.decompose import keep_per_area
     inst = load("all47")
     k = keep_per_area(inst, "auto")
     assert sum(k.values()) == 20 and all(v >= 2 for v in k.values())
@@ -96,7 +96,7 @@ def test_keep_auto_fills_a_20_site_pool():
 
 
 def test_greedy_repair_reaches_p_sites():
-    from src.quantum.decompose import repair
+    from src.quantum.qiskit.decompose import repair
     inst = load("small")
     assert len(repair(inst, [0, 1, 2, 3, 4], inst.p)[0]) == inst.p
     assert len(repair(inst, [0], inst.p)[0]) == inst.p
@@ -104,7 +104,7 @@ def test_greedy_repair_reaches_p_sites():
 
 @pytest.mark.parametrize("tier", ["small", "medium"])
 def test_three_body_penalty_keeps_the_minimum_feasible(tier):
-    from src.quantum.bfdcqo import BFDCQO
+    from src.quantum.qiskit.bfdcqo import BFDCQO
     m = BFDCQO(load(tier), None, 0.25, 3, three_body=True)
     b = int(np.argmin(m.q.E))
     assert m.q.feasible[b] and b == m.q.opt
@@ -113,7 +113,7 @@ def test_three_body_penalty_keeps_the_minimum_feasible(tier):
 # ------------------------------------------------------------------ circuits
 
 def test_xy_mixer_stays_in_the_feasible_subspace():
-    from src.quantum.qaoa import QAOA
+    from src.quantum.qiskit.qaoa import QAOA
     q = QAOA(load("small"), "xy", 2)
     P = q.probabilities(np.array([0.3, 0.7, 0.4, 0.2]))
     assert np.isclose(P.sum(), 1)
@@ -122,7 +122,7 @@ def test_xy_mixer_stays_in_the_feasible_subspace():
 
 def test_energy_table_matches_the_qiskit_operator():
     from src.model.instance import pauli_terms, to_qiskit
-    from src.quantum.qaoa import energy_table
+    from src.quantum.qiskit.qaoa import energy_table
     inst = load("small")
     terms = pauli_terms(inst)
     diag = np.real(np.diag(to_qiskit(terms, inst.n).to_matrix()))
@@ -130,7 +130,7 @@ def test_energy_table_matches_the_qiskit_operator():
 
 
 def test_bfdcqo_round_returns_a_distribution():
-    from src.quantum.bfdcqo import BFDCQO
+    from src.quantum.qiskit.bfdcqo import BFDCQO
     m = BFDCQO(load("small"), None, 0.25, 3)
     P, angles, gates = m.run_round(np.zeros(m.n))
     assert np.isclose(P.sum(), 1) and len(angles) == 3 and gates["cx"] > 0

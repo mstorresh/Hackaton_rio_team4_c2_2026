@@ -1,15 +1,19 @@
-"""Scaling study: QAOA on the nested instances n06 ... n24 (p = 3) with transferred angles.
+"""Scaling study: QAOA on the nested instances n06 ... n24 (p = 3) with transferred angles, with Ket.
 
-Usage (from the repository root, after the small-tier runs of src.quantum.qaoa):
-    python -m src.quantum.scaling                    # both mixers, depths 1-3, N = 6..22
-    python -m src.quantum.scaling --max-n 24         # n22 peaks at 1.4 GB; n24 needs ~4x that
+Ket port of src.quantum.qiskit.scaling, on src.quantum.ket.qaoa.
 
-The angles come from results/quantum/small/<variant>/qaoa_<mixer>_gibbs.json (the small tier is
+Usage (from the repository root, after the small-tier runs of src.quantum.ket.qaoa):
+    python -m src.quantum.ket.scaling                    # both mixers, depths 1-3, N = 6..22
+    python -m src.quantum.ket.scaling --max-n 24         # slower than Aer: Ket's dump returns a Python dict of
+                                                         # every non-zero amplitude (~4 s at N = 20 with the X mixer)
+
+The angles come from results/quantum/ket/small/<variant>/qaoa_<mixer>_gibbs.json (the small tier is
 n10, so N = 10 is the training point). gamma is in units of the feasible-energy spread, so the
 same scaled angles are reused at every N with no further optimisation: one statevector run per
-(N, mixer, depth). Metrics as in src.quantum.qaoa, including the uniform-random baseline.
+(N, mixer, depth). Metrics as in src.quantum.ket.qaoa, including the uniform-random baseline.
 
-Writes results/quantum/scaling_<variant>.csv (one row per N, mixer and depth, with the angles file).
+Writes results/quantum/ket/scaling_<variant>.csv (one row per N, mixer and depth, with the angles file).
+Gate counts are Ket's (ket.qulib.gate_count): CNOT count and CNOT depth.
 """
 import argparse
 from argparse import Namespace
@@ -20,7 +24,7 @@ from src.model.instance import DEFAULT_VARIANT, load
 from src.paths import RESULTS
 from math import comb
 
-from src.quantum.qaoa import shots_to_99, solve
+from src.quantum.ket.qaoa import shots_to_99, solve
 
 
 def main():
@@ -35,7 +39,7 @@ def main():
 
     rows = []
     for mixer in ["xy", "x"]:
-        angles = RESULTS / "quantum" / "small" / args.variant / f"qaoa_{mixer}_gibbs.json"
+        angles = RESULTS / "quantum" / "ket" / "small" / args.variant / f"qaoa_{mixer}_gibbs.json"
         for n in range(args.min_n, args.max_n + 1):
             inst = load(f"n{n:02d}", args.variant)
             run = Namespace(mixer=mixer, depth=args.depth, objective="gibbs", alpha=0.1, eta=5.0, lam=None,
@@ -49,11 +53,11 @@ def main():
                                  shots_99_random_valid=shots_to_99(1 / comb(n, inst.p)),
                                  p_feasible=r["p_feasible"], expected_ratio_feasible=r["expected_ratio_feasible"],
                                  best_ratio=r.get("best_ratio"), best_rank=r.get("best_rank"),
-                                 cx=r["gates"]["cx"], circuit_depth=r["gates"]["depth"],
+                                 cx=r["gates"]["cx"], cnot_depth=r["gates"]["cnot_depth"],
                                  lam=out["lam"], angles_from=str(angles.relative_to(RESULTS.parent)),
                                  shots=args.shots, seed=args.seed))
-            pd.DataFrame(rows).to_csv(RESULTS / "quantum" / f"scaling_{args.variant}.csv", index=False)
-    print(f"-> {RESULTS / 'quantum' / f'scaling_{args.variant}.csv'}")
+            pd.DataFrame(rows).to_csv(RESULTS / "quantum" / "ket" / f"scaling_{args.variant}.csv", index=False)
+    print(f"-> {RESULTS / 'quantum' / 'ket' / f'scaling_{args.variant}.csv'}")
 
 
 if __name__ == "__main__":

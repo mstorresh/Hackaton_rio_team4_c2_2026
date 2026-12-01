@@ -35,43 +35,43 @@ run src.classical.route_map                     # final plan maps
 run src.classical.robustness                    # every weighting's plan under every other
 run src.classical.tradeoff --tier small medium all47   # coverage vs route Pareto front
 run src.classical.vrp                           # fleet routing, OR-Tools (~5 min, deterministic)
-run src.quantum.decompose                       # all 47 CRAS by Planning Area (~30 s)
+run src.quantum.qiskit.decompose                       # all 47 CRAS by Planning Area (~30 s)
 run src.quantum.decompose_figure
-run src.quantum.vrp_bfdcqo                      # BF-DCQO on 4-stop windows of each truck route (~1 min)
+run src.quantum.qiskit.vrp_bfdcqo                      # BF-DCQO on 4-stop windows of each truck route (~1 min)
 run src.quantum.compare                         # quantum vs classical table (uses the committed quantum runs)
-run src.quantum.hardware                        # compiled CX and depth for all-to-all and heavy-hex (~2 s)
+run src.quantum.qiskit.hardware                        # compiled CX and depth for all-to-all and heavy-hex (~2 s)
 [ "$MODE" = results ] && { echo; echo "results rebuilt"; exit 0; }
 
 # ---------------------------------------------------------------- full (hours): the main quantum experiments
 # (parameter sweeps such as the beta points, penalty scales and route windows of other plans are listed in src/quantum/README.md)
 ANG=results/quantum/small/cutoff30_income
-run src.quantum.qaoa --tier small --mixer x  --depth 5
-run src.quantum.qaoa --tier small --mixer xy --depth 5
-run src.quantum.qaoa --tier medium --mixer xy --depth 4 --maxiter 120 --refine --angles $ANG/qaoa_xy_gibbs.json
-run src.quantum.qaoa --tier medium --mixer x  --depth 4 --maxiter 120 --refine --angles $ANG/qaoa_x_gibbs.json
+run src.quantum.qiskit.qaoa --tier small --mixer x  --depth 5
+run src.quantum.qiskit.qaoa --tier small --mixer xy --depth 5
+run src.quantum.qiskit.qaoa --tier medium --mixer xy --depth 4 --maxiter 120 --refine --angles $ANG/qaoa_xy_gibbs.json
+run src.quantum.qiskit.qaoa --tier medium --mixer x  --depth 4 --maxiter 120 --refine --angles $ANG/qaoa_x_gibbs.json
 for t in n12 n16 n20; do
-  run src.quantum.qaoa --tier $t --mixer x --depth 3 --refine --maxiter 120 --angles $ANG/qaoa_x_gibbs.json --tag _reopt
+  run src.quantum.qiskit.qaoa --tier $t --mixer x --depth 3 --refine --maxiter 120 --angles $ANG/qaoa_x_gibbs.json --tag _reopt
 done
-run src.quantum.scaling                         # n06-n22, transferred angles
+run src.quantum.qiskit.scaling                         # n06-n22, transferred angles
 run src.quantum.figures
-run src.quantum.bfdcqo                          # small, medium
-run src.quantum.bfdcqo --no-cd
-run src.quantum.bfdcqo --three-body
-run src.quantum.bfdcqo --tier n22
-run src.quantum.decompose --no-cd
-run src.quantum.decompose --three-body
-for s in 1 2 3 4; do run src.quantum.decompose --seed $s --tag _s$s; done
+run src.quantum.qiskit.bfdcqo                          # small, medium
+run src.quantum.qiskit.bfdcqo --no-cd
+run src.quantum.qiskit.bfdcqo --three-body
+run src.quantum.qiskit.bfdcqo --tier n22
+run src.quantum.qiskit.decompose --no-cd
+run src.quantum.qiskit.decompose --three-body
+for s in 1 2 3 4; do run src.quantum.qiskit.decompose --seed $s --tag _s$s; done
 for k in 4 auto; do                                # where greedy fails: p = 7-8 on two sensitivity weightings
-  run src.quantum.decompose --variant cutoff30_insecure --p 7 --keep $k
-  run src.quantum.decompose --variant cutoff30_insecure --p 8 --keep $k
-  run src.quantum.decompose --variant cutoff30_plan --p 8 --keep $k
+  run src.quantum.qiskit.decompose --variant cutoff30_insecure --p 7 --keep $k
+  run src.quantum.qiskit.decompose --variant cutoff30_insecure --p 8 --keep $k
+  run src.quantum.qiskit.decompose --variant cutoff30_plan --p 8 --keep $k
 done
-run src.quantum.route_tuning                       # h_x x penalty x seeds for the route BF-DCQO (~30 min)
-run src.quantum.tsp_qaoa
-run src.quantum.tsp_qaoa --mixer perm
-run src.quantum.tsp_bfdcqo
-run src.quantum.tsp_bfdcqo --no-cd
-run src.quantum.pareto
+run src.quantum.qiskit.route_tuning                       # h_x x penalty x seeds for the route BF-DCQO (~30 min)
+run src.quantum.qiskit.tsp_qaoa
+run src.quantum.qiskit.tsp_qaoa --mixer perm
+run src.quantum.qiskit.tsp_bfdcqo
+run src.quantum.qiskit.tsp_bfdcqo --no-cd
+run src.quantum.qiskit.pareto
 run src.quantum.tradeoff_figure
 run src.quantum.compare
 echo; echo "full reproduction done"

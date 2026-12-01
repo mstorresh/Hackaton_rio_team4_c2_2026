@@ -1,6 +1,6 @@
 """Decomposition of the all-47 CRAS instance (47 qubits, too many to simulate) into simulable sub-QUBOs.
 
-Two stages, both solved with BF-DCQO (src.quantum.bfdcqo, same defaults: h_x 0.25, 3 Trotter steps,
+Two stages, both solved with BF-DCQO (src.quantum.qiskit.bfdcqo, same defaults: h_x 0.25, 3 Trotter steps,
 alpha 0.1, 1,024 shots per round, at most 10 rounds, stop when the bias field repeats, answer =
 lowest-energy shot; the exact optimum is never used to choose):
 
@@ -29,12 +29,12 @@ the model is never rebuilt. Their QUBO normalisation follows src.model.build (co
 max v, distance_scale = max d of the slice), and lambda = 1.05 lambda_min of the slice.
 
 Usage (from the repository root):
-    python -m src.quantum.decompose                    # BF-DCQO, default variant
-    python -m src.quantum.decompose --no-cd            # ablation: bias-field loop without the CD evolution
-    python -m src.quantum.decompose --seed 1 --tag _s1
-    python -m src.quantum.decompose --three-body       # HUBO sub-problems (3-body coverage terms)
-    python -m src.quantum.decompose --variant cutoff30_insecure --p 8   # an instance where greedy misses the optimum
-    python -m src.quantum.decompose --variant cutoff30_plan --p 8 --keep auto
+    python -m src.quantum.qiskit.decompose                    # BF-DCQO, default variant
+    python -m src.quantum.qiskit.decompose --no-cd            # ablation: bias-field loop without the CD evolution
+    python -m src.quantum.qiskit.decompose --seed 1 --tag _s1
+    python -m src.quantum.qiskit.decompose --three-body       # HUBO sub-problems (3-body coverage terms)
+    python -m src.quantum.qiskit.decompose --variant cutoff30_insecure --p 8   # an instance where greedy misses the optimum
+    python -m src.quantum.qiskit.decompose --variant cutoff30_plan --p 8 --keep auto
 
 Writes results/quantum/all47/<variant>/decompose[_p<p>][_k<keep>][_nocd][_3body]<tag>.json (_p, _k only when not the default): every stage with its sites,
 area, qubits, picks, BF-DCQO answer and rounds, gate counts, shots; the final plan, its true
@@ -52,7 +52,7 @@ import pulp
 
 from src.model.instance import DEFAULT_VARIANT, load, newly_served, true_objective
 from src.paths import RESULTS
-from src.quantum.bfdcqo import solve as bfdcqo_solve
+from src.quantum.qiskit.bfdcqo import solve as bfdcqo_solve
 
 
 def subinstance(inst, idx, p, tier):
@@ -208,7 +208,7 @@ def main():
                     help="sites kept per Planning Area: a number (default min(p, 4)) or 'auto' (by area size, 20 in all)")
     ap.add_argument("--tag", default="")
     args = ap.parse_args()
-    args.lam, args.beta, args.stop = None, 0.0, True             # as src.quantum.bfdcqo: lam = 1.05 lambda_min
+    args.lam, args.beta, args.stop = None, 0.0, True             # as src.quantum.qiskit.bfdcqo: lam = 1.05 lambda_min
 
     inst = load("all47", args.variant)
     p_default = inst.p
