@@ -27,7 +27,7 @@ import numpy as np
 
 from src.paths import RESULTS
 
-DEFAULT_VARIANT = "cutoff30_insecure"  # food-insecure head-count weights (was cutoff30_plan until 2026-11-30)
+DEFAULT_VARIANT = "cutoff30_income"  # income-adjusted food-insecure residents (was cutoff30_plan until 2026-11-30)
 
 
 @dataclass

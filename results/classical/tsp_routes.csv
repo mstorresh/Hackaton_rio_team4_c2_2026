@@ -1,3 +1,3 @@
 tier,variant,n_stops,stops,legs_km,km,bf_seconds,hk_seconds,orders_checked_bf,detour_factor
-small,cutoff30_insecure,3,CEASA -> SA026 -> SA054 -> SA043 -> CEASA,11.49 18.74 52.29 32.15,114.6685,0.0000,0.0001,3,1.3500
-medium,cutoff30_insecure,4,CEASA -> SA003 -> SA054 -> SA026 -> SA043 -> CEASA,10.67 20.86 18.74 36.52 32.15,118.9309,0.0000,0.0001,12,1.3500
+small,cutoff30_income,3,CEASA -> SA026 -> SA054 -> SA149 -> CEASA,11.49 18.74 61.85 43.48,135.5668,0.0000,0.0001,3,1.3500
+medium,cutoff30_income,4,CEASA -> SA003 -> SA026 -> SA013 -> SA149 -> CEASA,10.67 7.35 15.53 54.54 43.48,131.5782,0.0000,0.0001,12,1.3500

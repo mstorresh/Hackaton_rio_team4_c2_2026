@@ -1,12 +1,14 @@
 """Robustness of the chosen CRAS to the modelling choices (weights and access function).
 
-Four variants of the small and medium tiers (src/model/build.py, docs/qubo_design.md):
-    cutoff30_insecure  food-insecure head-count weights, within 30 min   (default)
-    decay20_insecure   same weights, access decays with time (tau = 20 min)   -> access sensitivity
-    cutoff30_plan      x affordability x food environment (previous default) -> weight sensitivity
-    cutoff30_pop       every resident counts the same                        -> weight sensitivity
-All share the sites, residents, food-insecure residents and the 30-min "newly served" mask;
-only the weights w and gains G, and so true_objective, differ.
+Five variants of the small and medium tiers (src/model/build.py, docs/qubo_design.md):
+    cutoff30_income    food-insecure residents, share by income, within 30 min (default)
+    decay20_income     same weights, access decays with time (tau = 20 min)  -> access sensitivity
+    cutoff30_insecure  same share in every hexagon of a Planning Area         -> weight sensitivity
+    cutoff30_plan      AP share x affordability x food environment            -> weight sensitivity
+    cutoff30_pop       every resident counts the same                         -> weight sensitivity
+All share the sites, residents and the 30-min "newly served" mask; the weights w and gains G,
+and so true_objective, differ. People are always counted with the default variant's
+income-adjusted food-insecure residents, so the people columns compare like with like.
 
 For each tier, the exact optimum of every variant (results/network/reference_optima.csv) is
 scored under every variant: ratio = F_b(S*_a) / F_b(S*_b), using true_objective. It also gets
@@ -25,8 +27,9 @@ from src.classical.tsp import optimum_sites
 from src.model.instance import DEFAULT_VARIANT, load, newly_served, true_objective
 from src.paths import FIGURES, RESULTS
 
-VARIANTS = {"cutoff30_insecure": "food-insecure head-count, 30-min cutoff (default)",
-            "decay20_insecure": "food-insecure head-count, decaying access (τ = 20 min)",
+VARIANTS = {"cutoff30_income": "food-insecure, income-adjusted, 30-min cutoff (default)",
+            "decay20_income": "food-insecure, income-adjusted, decaying access (τ = 20 min)",
+            "cutoff30_insecure": "food-insecure, even within Planning Area, 30-min cutoff",
             "cutoff30_plan": "× affordability × food environment, 30-min cutoff",
             "cutoff30_pop": "every resident, 30-min cutoff"}
 DEFAULT = next(iter(VARIANTS))
@@ -45,7 +48,7 @@ def cross_scores(tier):
             S = [inst.sites.index(s) for s in sites]
             F, F_opt = true_objective(inst, S), ref.loc[(tier, b), "F_opt"]
             assert F <= F_opt * (1 + 1e-9), (tier, a, b, F, F_opt)
-            residents, insecure = newly_served(inst, S)
+            residents, insecure = newly_served(insts[DEFAULT], S)  # one people measure for all
             rows.append({"tier": tier, "chosen_under": a, "scored_under": b, "sites": " ".join(sites),
                          "F": F, "F_opt": F_opt, "ratio": F / F_opt,
                          "residents_new": residents, "food_insecure_new": insecure})
@@ -58,8 +61,10 @@ def cross_scores(tier):
 def figure(tier, df, plans, insts):
     union = list(dict.fromkeys(s for v in VARIANTS for s in plans[v]))   # first appearance, default plan first
     colours = dict(zip(union, SITE_COLOURS + [OTHER] * max(0, len(union) - len(SITE_COLOURS))))
-    fig, axes = plt.subplots(2, 2, figsize=(15, 10.5))
+    fig, axes = plt.subplots(2, 3, figsize=(22, 10.5))
     axes = axes.ravel()
+    for ax in axes[len(VARIANTS):]:
+        ax.axis("off")
     kms = {}
     for ax, v in zip(axes, VARIANTS):
         st = draw_plan(ax, insts[DEFAULT], plans[v], colours=colours, detail=False, hex_size=2.2,

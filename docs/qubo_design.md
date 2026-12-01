@@ -3,10 +3,11 @@
 How the site-selection model in `src/model/` is built, and the choices behind it. The approach plan sets the overall method; this file records the concrete decisions taken while implementing it, so every teammate (and every Claude session) uses the same ones.
 
 ```bash
-python -m src.model.build                          # default variant cutoff30_insecure (since 2026-11-30)
-python -m src.model.build --weights plan           # cutoff30_plan (the previous default, sensitivity)
+python -m src.model.build                          # default variant cutoff30_income (since 2026-11-30)
+python -m src.model.build --weights insecure       # cutoff30_insecure (even share within a Planning Area, sensitivity)
+python -m src.model.build --weights plan           # cutoff30_plan (the original default, sensitivity)
 python -m src.model.build --weights pop            # cutoff30_pop (checks, sensitivity)
-python -m src.model.build --access decay --tau 20  # decay20_insecure (sensitivity; add --weights plan for decay20_plan)
+python -m src.model.build --access decay --tau 20  # decay20_income (sensitivity; add --weights plan for decay20_plan)
 python -m src.model.build --tiers scale all47      # only the scaling series n06–n24 and all47
 python -m src.model.check                          # sanity checks, encoding_report.csv, reference_optima.csv
 ```
@@ -20,7 +21,7 @@ One binary variable xⱼ per candidate site j (1 = open), exactly p of them open
 
    G[i,j] = max(0, A(t_ij) − max over existing k of A(t_ik))
 
-3. **Demand weight** wᵢ = population × insecurity: the hexagon's food-insecure residents (decision 6 below; until 2026-11-30 it also multiplied by affordability × food environment).
+3. **Demand weight** wᵢ = population × pᵢ, the hexagon's estimated food-insecure residents, with pᵢ from income and calibrated to its Planning Area's survey rate (decision 6 below; until 2026-11-30 it was population × insecurity × affordability × food environment).
 4. **Coverage** of the open set S: each hexagon counts its best new gain, weighted.
 
    coverage(S) = Σᵢ wᵢ · max over j ∈ S of G[i,j]
@@ -43,7 +44,7 @@ $$
 - **In words:** for each hexagon, take the best access gain any open site gives it (over the existing facilities), weight it by wᵢ, and add up.
 - **Code:** `true_objective(inst, x)`, with x a 0/1 vector or a list of site indices.
 - **Feasibility:** F is only defined for |S| = p. A sample with the wrong number of open sites counts as **infeasible**; report it as such, never score it.
-- **Units:** `cutoff30_insecure` (default): food-insecure residents newly within 30 min, the headline number itself. `cutoff30_pop`: people newly within 30 min. `cutoff30_plan`: vulnerability-weighted people newly within 30 min (people × insecurity × affordability × food environment). `decay20_*`: the same, but with partial credit for shorter trips.
+- **Units:** `cutoff30_income` (default): food-insecure residents newly within 30 min, the headline number itself. `cutoff30_insecure`: the same with an even share within each Planning Area. `cutoff30_pop`: people newly within 30 min. `cutoff30_plan`: vulnerability-weighted people newly within 30 min (people × insecurity × affordability × food environment). `decay20_*`: the same, but with partial credit for shorter trips.
 - **Not in F:** delivery cost. If a solver runs with β > 0, compare it on F and report the route length (from the TSP module) separately.
 
 **How F differs from the QUBO energy E(x):**
@@ -60,10 +61,12 @@ $$
 
 | Tier | Variant | Optimum S* | F(S*) | 2nd best | Median set | Worst set |
 |---|---|---|---|---|---|---|
-| small | **cutoff30_insecure** (default) | SA043 + SA054 + SA026 | 76,322 | 74,941 | 39,634 | 14,509 |
-| medium | **cutoff30_insecure** (default) | SA043 + SA054 + SA026 + SA003 | 90,096 | 88,716 | 35,795 | 4,418 |
-| small | decay20_insecure | SA146 + SA054 + SA026 | 19,700 | 19,628 | 12,032 | 5,515 |
-| medium | decay20_insecure | SA146 + SA054 + SA026 + SA003 | 25,647 | 25,575 | 12,221 | 3,034 |
+| small | **cutoff30_income** (default) | SA149 + SA054 + SA026 | 53,924 | 50,415 | 29,546 | 15,983 |
+| medium | **cutoff30_income** (default) | SA149 + SA026 + SA013 + SA003 | 78,709 | 75,200 | 31,734 | 4,611 |
+| small | decay20_income | SA149 + SA054 + SA026 | 16,695 | 16,453 | 10,173 | 4,360 |
+| medium | decay20_income | SA149 + SA026 + SA013 + SA003 | 26,746 | 26,505 | 12,079 | 2,960 |
+| small | cutoff30_insecure | SA043 + SA054 + SA026 | 76,322 | 74,941 | 39,634 | 14,509 |
+| medium | cutoff30_insecure | SA043 + SA054 + SA026 + SA003 | 90,096 | 88,716 | 35,795 | 4,418 |
 | small | cutoff30_plan (default until 2026-11-30) | SA149 + SA043 + SA026 | 24,111 | 23,644 | 13,984 | 6,434 |
 | medium | cutoff30_plan (default until 2026-11-30) | SA149 + SA043 + SA026 + SA003 | 30,803 | 30,336 | 13,128 | 2,094 |
 | small | cutoff30_pop | SA054 + SA008 + SA026 | 595,226 | 572,459 | 354,168 | 103,333 |
@@ -158,7 +161,7 @@ Files: `results/network/<tier>/<variant>/instance.npz` (arrays) and `meta.json` 
 | 3 | **Default access: 30-min cutoff**, A(t) = 1 if t ≤ 30. **Sensitivity: decay** exp(−t/τ), τ = 20 min. | Cutoff is easy to explain and matches the headline metric. |
 | 4 | **Blank travel time = no access** (A = 0) under both forms, never dropped. | Blank means "not reachable within 60 min". |
 | 5 | **Gain over existing facilities:** G = max(0, A(t_ij) − max over the 58 existing kitchens/restaurants of A(t_ik)). | A CRAS next to an existing kitchen adds ≈ 0. |
-| 6 | **Default weights (`insecure`, since 2026-11-30):** w = population × insecurity, the hexagon's food-insecure residents. Insecurity = moderate + severe share of the hexagon's Planning Area. **Previous default (`plan`, kept as a sensitivity variant):** × affordability × food environment, with affordability = min(1, 723.75 / per-capita income) and food environment = 1 − fresh / (fresh + ultra + 1), outlets within 1 km. | **Changed by team decision on 2026-11-30.** With `insecure` the objective *is* the headline (food-insecure residents newly within 30 min), and its optimum is robust: it keeps ≥ 92 % of the optimum under every other variant, against ≥ 54 % for `plan` (`python -m src.classical.robustness`). **Trade-off, accepted knowingly:** `plan` targets the poorest. Of the food-insecure residents it reaches, more have an income below the food basket: 9.0 k vs 4.8 k (small), 18.0 k vs 13.8 k (medium), while reaching fewer food-insecure residents overall (62 k vs 76 k small, 76 k vs 90 k medium). The approach plan's formula is `plan`; this is a deliberate departure from it. `pop` variant (w = residents) for checks and sensitivity. |
+| 6 | **Default weights (`income`, since 2026-11-30):** w = population × pᵢ, the hexagon's estimated food-insecure residents. pᵢ = sigmoid(α_AP + β ln(income / food basket)): one slope β (= −1.28) fitted on the 5 Planning Areas, and each α_AP calibrated so the Planning Area's population-weighted mean of pᵢ equals its survey rate (moderate + severe) exactly. Same estimate as the classical report (`estimate_food_insecurity`, now in `src/model/build.py` and imported by `src/classical/instance.py`). **Sensitivity variants:** `insecure` (w = population × the Planning Area's rate, the same share in every hexagon) and `plan` (the approach plan's formula: Planning Area rate × affordability × food environment, the default until 2026-11-30). | **Changed by team decision on 2026-11-30** (first to `insecure`, then the same day to `income`). The objective now *is* the headline, food-insecure residents newly within 30 min, and the pipeline, the classical report, the exact baselines and QAOA all optimise the same model. Each Planning Area keeps its survey total; income only decides *where inside it* the food-insecure residents live, which is more realistic than an even share. Measured with this estimate, the default optimum reaches both the most food-insecure residents (78.7 k medium vs 64.0 k for `plan`, 68.0 k for `insecure`) and the most below the food basket (42.4 k vs 27.7 k and 24.8 k). **Caveat:** β is fitted on only 5 data points, and the survey counts households, not residents. `pop` variant (w = residents) for checks and sensitivity. |
 | 7 | **Missing income (132 hexagons, 13 k residents):** population-weighted mean of the 6 nearest hexagons with income. | Their census tracts have no income either, so the plan's "impute from tracts" is impossible. The tract formula itself reproduces the given income exactly (r = 0.999998). |
 | 8 | **Distances:** 1.35 × straight-line km between planar coordinates, (N+1)×(N+1). | No road network supplied; the detour factor is a stated assumption. Same matrix for the TSP. |
 | 9 | **QUBO = maximise coverage, exported as minimisation:** E(x) = −(Σ vⱼxⱼ − Σ overlapⱼₖxⱼxₖ)/C + β(Σ d₀ⱼxⱼ + Σ dⱼₖxⱼxₖ)/D + λ(Σx − p)². | C = max vⱼ and D = max d, so coverage and distance terms are both O(1). |
@@ -166,45 +169,47 @@ Files: `results/network/<tier>/<variant>/instance.npz` (arrays) and `meta.json` 
 | 11 | **λ = 1.05 × λ_min**, λ_min = maxⱼ (|linearⱼ| + Σₖ |quadⱼₖ|). | With λ > λ_min, removing a site from an over-full state (or adding one to an under-full state) always lowers the energy, so every minimiser is feasible (checked over all 2²⁰ states). It is conservative; QAOA users may tune it lower and must report feasibility. λ_min ≈ 1.09 small, ≈ 1.35 medium at β = 0. |
 | 12 | **3-body terms exported** (`triple`, `hubo3()`). | max(a, b, c) = a + b + c − Σ pair mins + min(a, b, c) exactly, so QUBO + 3-body terms is exact for p = 3. Input for the HUBO BF-DCQO stretch goal. |
 | 13 | **Score every solver on `true_objective`**, not on QUBO energy; report people with `newly_served`. | The QUBO is a second-order approximation of coverage. |
-| 14 | **Scaling series `n06` … `n24`:** the first N sites of a fixed order (the medium tier's 20, then the other CRAS by ID), **p = 3** for all N (`--scale-p`). Built for the default variant; the `cutoff30_plan` series built before 2026-11-30 is kept, so the QAOA scaling results on it stay reproducible. | Nested instances, so curves across N compare like with like; only N varies. `n10` is the small tier (checked). `n20` is **not** the medium tier (p = 3, not 4). C, D and λ are set per instance, so energies are not comparable across N: compare F and the approximation ratio. |
+| 14 | **Scaling series `n06` … `n24`:** the first N sites of a fixed order (the medium tier's 20, then the other CRAS by ID), **p = 3** for all N (`--scale-p`). Built for the default variant; the `cutoff30_plan` and `cutoff30_insecure` series built earlier on 2026-11-30 are kept, so the QAOA scaling results on `cutoff30_plan` stay reproducible. |
 | 15 | **`all47`:** all 47 CRAS with travel times, p = 4 (`--all-p`). | For decomposition and the classical baseline. 47 qubits cannot be simulated; C(47, 4) = 178,365 sets is exhaustive in seconds, so its optimum is known. |
 
-## Results so far (`results/network/encoding_report.csv`)
+## Results so far (`results/network/encoding_report.csv`, `results/classical/robustness.csv`)
 
-In every case the QUBO optimum (and the QUBO + 3-body optimum) **is** the true optimum.
+People are counted with the default estimate (income-adjusted food-insecure residents) for every row, so the columns compare like with like. Worst ratio = the lowest F_b(S*)/F_b(S*_b) of this optimum under the other variants (`python -m src.classical.robustness`).
 
-| Tier | Variant | True optimum = QUBO optimum | Newly within 30 min | food-insecure | food-insecure **and** income below the basket |
-|---|---|---|---|---|---|
-| small | **cutoff30_insecure** (default) | SA043 + SA054 + SA026 | 572 k | **76 k** | 4.8 k |
-| small | decay20_insecure | SA146 + SA054 + SA026 | 546 k | 72 k | 8.6 k |
-| medium | **cutoff30_insecure** (default) | SA043 + SA054 + SA026 + SA003 | 634 k | **90 k** | 13.8 k |
-| medium | decay20_insecure | SA146 + SA054 + SA026 + SA003 | 608 k | 86 k | 17.6 k |
-| small | cutoff30_plan | SA149 + SA043 + SA026 | 320 k | 62 k | **9.0 k** |
-| small | cutoff30_pop | SA054 + SA008 + SA026 | 595 k | 69 k | 6.2 k |
-| small | decay20_plan | SA146 + SA054 + SA026 | 546 k | 72 k | 8.6 k |
-| medium | cutoff30_plan | SA149 + SA043 + SA026 + SA003 | 381 k | 76 k | **18.0 k** |
-| medium | cutoff30_pop | SA008 + SA027 + SA026 + SA013 | 690 k | 76 k | 9.4 k |
-| medium | decay20_plan | SA146 + SA026 + SA013 + SA003 | 459 k | 74 k | 20.4 k |
+| Tier | Variant | True optimum = QUBO optimum | Residents newly ≤ 30 min | Food-insecure | … and income below the basket | Worst ratio |
+|---|---|---|---|---|---|---|
+| small | **cutoff30_income** (default) | SA149 + SA054 + SA026 | 564 k | **53.9 k** | **16.9 k** | 0.91 |
+| small | decay20_income | SA149 + SA054 + SA026 | 564 k | 53.9 k | 16.9 k | 0.91 |
+| small | cutoff30_insecure | SA043 + SA054 + SA026 | 572 k | 48.6 k | 9.8 k | 0.89 |
+| small | cutoff30_plan | SA149 + SA043 + SA026 | 320 k | 44.6 k | 12.6 k | 0.54 |
+| small | cutoff30_pop | SA054 + SA008 + SA026 | 595 k | 49.3 k | 13.3 k | 0.79 |
+| medium | **cutoff30_income** (default) | SA149 + SA026 + SA013 + SA003 | 477 k | **78.7 k** | **42.4 k** | 0.69 |
+| medium | decay20_income | SA149 + SA026 + SA013 + SA003 | 477 k | 78.7 k | 42.4 k | 0.69 |
+| medium | cutoff30_insecure | SA043 + SA054 + SA026 + SA003 | 634 k | 68.0 k | 24.8 k | 0.85 |
+| medium | cutoff30_plan | SA149 + SA043 + SA026 + SA003 | 381 k | 64.0 k | 27.7 k | 0.55 |
+| medium | cutoff30_pop | SA008 + SA027 + SA026 + SA013 | 690 k | 64.1 k | 25.2 k | 0.70 |
 
-- **The "food-insecure" column cannot tell the weightings apart.** It is residents × their Planning Area's insecurity share, so it ignores income and the food environment. On it, counting everyone (`pop`) even scores slightly higher than the plan weights (69 k vs 62 k in the small tier).
-- **On the stricter count (food-insecure and poor), the plan weights clearly win.** Against `pop`: +45 % in the small tier and about twice as many in the medium tier. Against the new default `insecure`: 9.0 k vs 4.8 k (small), 18.0 k vs 13.8 k (medium). The two people-metrics disagree. **Resolved 2026-11-30:** the headline is food-insecure residents, so the default weights became `insecure` (decision 6); report the stricter count next to it.
-- **The weights decide where:** vulnerability weights pull sites to the West Zone (AP5); counting every resident equally pulls them to the South Zone (SA054) and the North (SA008), which reach more people in total but fewer poor and food-insecure ones.
-- **No encoding gap anywhere:** the QUBO optimum is the true optimum in every case above and in every scaling tier, n06–n24 and all47, for both `cutoff30_insecure` and `cutoff30_plan` (in the same report). The 3-body (HUBO) terms change nothing at p = 3–4; a gap could only appear at larger p. So a ratio below 1 for a solver is the solver's gap, not the encoding's.
+- **The default reaches the most food-insecure residents and the most of the poorest** in both tiers, so the earlier tension between the two people-metrics (head-count vs "food-insecure and poor") is gone.
+- **Robust to the access function:** decaying access (τ = 20 min) picks exactly the same sites. **Less robust to the weights in the medium tier:** under resident weights the default keeps 69 % of that optimum, because counting everyone favours the dense North (SA008, SA027) over the poor West Zone (SA149).
+- **The weights decide where:** income-adjusted weights pull sites to the poor West Zone (SA149) and the South Zone (SA013); an even share per Planning Area pulls them to the dense South Zone (SA054).
+- **No encoding gap anywhere:** the QUBO optimum is the true optimum in every case above and in every scaling tier, n06–n24 and all47, for `cutoff30_income`, `cutoff30_insecure` and `cutoff30_plan`. The 3-body (HUBO) terms change nothing at p = 3–4; a gap could only appear at larger p. So a ratio below 1 for a solver is the solver's gap, not the encoding's.
 - **SA026 is chosen in every case**, a robust pick.
-- Checks: with w = population, site values equal the EDA's `new_pop_30min` (error < 10⁻¹⁰), and all 10 small-tier sites newly serve 912,546 people (as in `network_design.md`).
+- Checks: with w = population, site values equal the EDA's `new_pop_30min` (error < 10⁻¹⁰), and all 10 small-tier sites newly serve 912,546 people (as in `network_design.md`). The default weights equal the classical model's hexagon weights exactly, and its optima match the classical report (53,924 small, 78,709 medium).
 
 ## Reference optima for the scaling tiers (`results/network/reference_optima.csv`)
 
-Exhaustive over all C(N, p) sets for every built tier (columns: optimum, F(S*), second best, median set, worst set, people newly served). For the default variant `cutoff30_insecure`:
+Exhaustive over all C(N, p) sets for every built tier (columns: optimum, F(S*), second best, median set, worst set, people newly served). For the default variant `cutoff30_income`:
 
 | N | p | Optimum S* | F(S*) | 2nd best |
 |---|---|---|---|---|
-| 6–8 | 3 | SA149 + SA043 + SA054 | 51,221 | 48,291 |
-| 9–13 | 3 | SA043 + SA054 + SA026 | 76,322 | 74,941 |
-| 14–24 | 3 | SA054 + SA026 + SA003 | 76,798 | 76,322 |
-| 47 (`all47`) | 4 | SA043 + SA054 + SA026 + SA003 | 90,096 | 88,716 |
+| 6 | 3 | SA149 + SA043 + SA054 | 38,395 | 38,214 |
+| 7–8 | 3 | SA149 + SA054 + SA008 | 39,098 | 38,395 |
+| 9–10 | 3 | SA149 + SA054 + SA026 | 53,924 | 50,415 |
+| 11–13 | 3 | SA149 + SA026 + SA013 | 59,279 | 55,770 |
+| 14–24 | 3 | SA026 + SA013 + SA003 | 65,454 | 60,099 |
+| 47 (`all47`) | 4 | SA149 + SA026 + SA013 + SA003 | 78,709 | 76,488 |
 
-With all 47 CRAS as candidates, the optimum is the medium-tier optimum itself: the medium tier already contains the best 4 sites.
+With all 47 CRAS as candidates, the optimum is the medium-tier optimum itself. The optimum changes four times over the series (N = 7, 9, 11, 14). The `cutoff30_insecure` series is also built (in `reference_optima.csv`).
 
 For `cutoff30_plan` (the default until 2026-11-30, on which the QAOA scaling results in `results/quantum/` were run):
 
@@ -220,7 +225,7 @@ For `cutoff30_plan` (the default until 2026-11-30, on which the QAOA scaling res
 
 ## Open questions
 
-- ~~Headline impact metric~~ **Resolved 2026-11-30:** food-insecure residents newly served is the headline, and the default weights now optimise it (decision 6). Report food-insecure residents below the food basket next to it.
+- ~~Headline impact metric~~ **Resolved 2026-11-30:** food-insecure residents newly served (income-adjusted estimate) is the headline, and the default weights optimise it (decision 6). It also reaches the most food-insecure residents below the food basket.
 - β: which delivery-cost weight to present, once the TSP module gives real route lengths.
-- Whether to replace the per-Planning-Area insecurity with something finer (only 5 values today).
+- ~~Whether to replace the per-Planning-Area insecurity with something finer~~ Done: the default spreads it by income (decision 6). Still only 5 survey values to calibrate on.
 - Combining the weights as a sum instead of a product (plan: sensitivity check), not built yet.

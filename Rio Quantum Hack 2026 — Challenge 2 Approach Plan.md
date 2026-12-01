@@ -66,7 +66,7 @@ w_i = \text{population}_i \times \text{insecurity}_i \times \text{affordability}
 - **Affordability:** min(1, 723.75 / per-capita income), against the R$723.75 food basket.
 - **Food environment:** desert (few fresh outlets within 1 km) and swamp (high ultra-processed share), e.g. 1 − fresh / (fresh + ultra + 1).
 - **Combining:** multiplying requires a hexagon to score high on all three; a weighted sum is more forgiving. Run a sensitivity check either way.
-- **Implemented default (changed 2026-11-30):** wᵢ = population × insecurity only (`cutoff30_insecure`), so the objective equals the headline "food-insecure residents newly within 30 min". The full formula above is kept as the `cutoff30_plan` variant: it reaches fewer food-insecure residents but more of the poorest. See `docs/qubo_design.md`, decision 6.
+- **Implemented default (changed 2026-11-30):** wᵢ = population × the hexagon's estimated food-insecurity share (`cutoff30_income`): a logistic function of income, calibrated so each Planning Area matches the survey. The objective then equals the headline, "food-insecure residents newly within 30 min", and the classical and quantum solvers share one model. The formula above is kept as the `cutoff30_plan` variant: it reaches fewer food-insecure residents, and fewer of the poorest. See `docs/qubo_design.md`, decision 6.
 
 ### Gain matrix G (hexagons × candidates)
 

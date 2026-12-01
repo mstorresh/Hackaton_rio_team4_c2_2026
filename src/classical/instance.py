@@ -20,34 +20,9 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import brentq, least_squares
 
+from src.model.build import estimate_food_insecurity  # shared with the pipeline's default weights
 from src.paths import DATA
-
-
-def sigmoid(z):
-    return 1.0 / (1.0 + np.exp(-z))
-
-
-def estimate_food_insecurity(hexes, fi, basket, beta=None):
-    """Return (p_h, beta): estimated share of residents in moderate/severe food insecurity."""
-    ap = hexes.planning_area
-    pop = hexes.population_2022
-    income = hexes.income_pc_2022.fillna(hexes.groupby("planning_area").income_pc_2022.transform("median"))
-    r = np.log(income / basket)
-    target = (fi.set_index("planning_area")[["moderate", "severe"]].sum(axis=1) / 100)
-
-    def ap_mean(p):
-        return (p * pop).groupby(ap).sum() / pop.groupby(ap).sum()
-
-    if beta is None:  # one intercept and one slope for the whole city, fitted on the 5 APs
-        fit = least_squares(lambda q: ap_mean(sigmoid(q[0] + q[1] * r)) - target, [-1.5, -1.0])
-        beta = fit.x[1]
-    alpha = {}
-    for k, t in target.items():  # calibrate each AP so it matches the survey exactly
-        m = (ap == k).to_numpy()
-        alpha[k] = brentq(lambda a: np.average(sigmoid(a + beta * r[m]), weights=pop[m]) - t, -30, 30)
-    return sigmoid(ap.map(alpha) + beta * r).to_numpy(), beta
 
 
 @dataclass
