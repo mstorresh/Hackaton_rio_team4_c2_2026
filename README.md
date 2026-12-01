@@ -13,9 +13,21 @@ python main.py                   # the whole workflow on the small tier, about a
 
 `main.py` runs the model, the classical solvers, the quantum solvers (Qiskit by default, `--sdk ket` for Ket), the delivery route and a summary table, every answer scored against the exact optimum. [demo.ipynb](demo.ipynb) runs the same stages cell by cell. With Docker: `docker build -t cras-team4 .` then `docker run --rm cras-team4`. Details and every other experiment: [How to run](#how-to-run).
 
+## The report
+
+**Answer (medium tier, open 4 of 20 candidates):** SA026 (Engenho de Dentro), SA013 (Rocinha), SA003 (Ramos) and SA149 (Paciência). These bring **78,709 food-insecure residents** newly within 30 minutes of food by public transport, supplied from CEASA-RJ on one 131.6 km loop. The classical solvers find this optimum exactly, and so does every quantum method, each graded against it.
+
+| Read | What you find there |
+|---|---|
+| [docs/report.md](docs/report.md) | **start here:** the problem and SDG framing, data, model, classical baseline, quantum workflow, results, impact for Rio, limitations |
+| [docs/eda.md](docs/eda.md) | the data and what it says: people, income, food insecurity, food environment, access, candidates, the territory as a network |
+| [docs/algorithms.md](docs/algorithms.md) | the model (weights, true objective, QUBO, route encoding) and every classical and quantum algorithm |
+| [docs/results.md](docs/results.md) | every result with its source file: the plan, classical vs quantum, scaling, all 47 CRAS, route, trade-off, hardware |
+| [docs/limitations.md](docs/limitations.md) | every limitation and assumption |
+
 ## Documentation map
 
-Every document in the repository, in suggested reading order.
+Every document in the repository, in suggested reading order. The report above summarises them; these are the detailed versions.
 
 **1. The problem and the data**
 
