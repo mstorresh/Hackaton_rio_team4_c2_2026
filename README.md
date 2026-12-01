@@ -60,6 +60,7 @@ Outputs: figures in [`figures/`](figures/) (`eda/`, `network/`, `classical/`, `r
 - [x] Delivery route (TSP) from CEASA-RJ: exact Held-Karp (`src/classical/tsp.py`), map in `figures/route/`; QAOA version on 9 and 16 qubits (`src/quantum/tsp_qaoa.py`)
 - [x] QAOA: penalty and XY-mixer, depth sweep, scaling N = 6–22 (Qiskit Aer, cross-checked with Ket; [src/quantum/README.md](src/quantum/README.md))
 - [x] BF-DCQO (no classical optimiser, with a no-CD ablation) for sites and route, and route QAOA with a swap mixer ([src/quantum/README.md](src/quantum/README.md))
+- [x] Vehicle-routing extension: OR-Tools fleet routes from CEASA-RJ to all 62 food sites (`src/classical/vrp.py`, map `figures/route/vrp.png`), BF-DCQO on 16-qubit windows of each route (`src/quantum/vrp_bfdcqo.py`); three-body (HUBO) BF-DCQO; BF-DCQO on n22
 - [x] Coverage vs delivery-route trade-off: exact Pareto front, QUBO β sweep, BF-DCQO and route QAOA on the front (`src/classical/tradeoff.py`, [src/quantum/README.md](src/quantum/README.md#coverage-vs-route-trade-off))
 - [x] all-47 decomposition by Planning Area with BF-DCQO (max 20 qubits), recovers the exact optimum; benchmarked against exhaustive, greedy and SA (`src/quantum/decompose.py`, [src/quantum/README.md](src/quantum/README.md#all-47-cras-decomposition-by-planning-area-decomposepy))
 

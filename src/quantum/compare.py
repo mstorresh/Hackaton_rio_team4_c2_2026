@@ -116,7 +116,7 @@ def qaoa_rows(variant):
             rows.append(dict(tier="n22", n=22, p=r.p, method=f"qaoa_{r.mixer}_d{r.depth}", p_opt=r.p_opt,
                              runs_99=r.shots_99, mean_ratio=r.expected_ratio_feasible, p_valid=r.p_feasible,
                              ms_per_run=np.nan, params=f"angles transferred from {r.angles_from}"))
-    for tier in ["small", "medium"]:                       # BF-DCQO and its no-CD ablation: last round
+    for tier in ["small", "medium", "n22"]:                # BF-DCQO and its no-CD ablation: last round
         for name in ["bfdcqo", "bfdcqo_nocd"]:
             path = RESULTS / "quantum" / tier / variant / f"{name}.json"
             if not path.exists():

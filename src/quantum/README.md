@@ -14,6 +14,7 @@ python -m src.quantum.compare                                  # QAOA vs classic
 python -m src.quantum.bfdcqo                                   # BF-DCQO, plus --no-cd ablation
 python -m src.quantum.tsp_qaoa --mixer perm                    # route QAOA, swap mixer
 python -m src.quantum.decompose                                # all 47 CRAS: BF-DCQO by Planning Area, then a pooled stage
+python -m src.quantum.vrp_bfdcqo                               # 4-stop windows of the OR-Tools truck routes (after src.classical.vrp)
 ```
 
 | File | Content |
@@ -28,6 +29,7 @@ python -m src.quantum.decompose                                # all 47 CRAS: BF
 | `tsp_bfdcqo.py` | BF-DCQO for the route (TSP), same loop and stopping rule as `bfdcqo.py`, plus a no-CD ablation → `results/quantum/<tier>/<variant>/tsp_bfdcqo[_nocd][_<sites>].json` |
 | `pareto.py` | multi-objective QAOA after Kotil et al. 2025: random weights, transferred angles, non-dominated samples, hypervolume against the exact front → `results/quantum/<tier>/<variant>/pareto_qaoa.json`, `figures/quantum/pareto.png` |
 | `decompose.py` | all 47 CRAS (47 qubits) split by Planning Area into sub-QUBOs of 5–17 qubits, then a 20-qubit pooled stage, all with BF-DCQO; exact sub-solves as a control → `results/quantum/all47/<variant>/decompose[_nocd][_s<seed>].json` |
+| `vrp_bfdcqo.py` | BF-DCQO on a 4-stop window (16 qubits) of each truck route of the vehicle-routing plan (`src/classical/vrp.py`), against Held–Karp and OR-Tools → `results/quantum/vrp/<variant>/vrp_bfdcqo.json` |
 | `tradeoff_figure.py` | BF-DCQO picks at each β on the exact coverage vs route front → `figures/quantum/tradeoff.png` |
 
 ## Method
@@ -282,6 +284,26 @@ In `compare_<variant>.csv`, P(opt) of `decomp_bfdcqo` is the share of the 5 seed
 - **Pairwise approximation, first case:** in AP2 the QUBO's lowest-energy set (SA027 + SA013 + SA001 + SA096) is the true second-best set (ratio 0.994 against SA054 + SA027 + SA013 + SA096). BF-DCQO correctly finds the QUBO optimum on every seed. The miss is harmless, since SA054 is not in S*, but it is the first instance where QUBO optimum ≠ true optimum. **Adding the three-body terms (`hubo3`) fixes it:** the true best set then has the lowest energy (−1.881 against −1.870), a reason to run the HUBO version of BF-DCQO.
 - **AP1, seeds 2 and 3, pick SA028 instead of SA018:** the two sets tie exactly in F (5,603) and in energy, so both answers are optimal for the area.
 - **Caveat:** S* is also the medium-tier optimum, all four sites lie in the medium tier, and greedy finds it too. This shows that the workflow scales past the simulation limit with no loss, not that the problem is hard.
+
+## Vehicle-routing windows (`vrp_bfdcqo.py`)
+
+The plan's VRP extension: OR-Tools routes the whole network (62 stops, 5 trucks, [src/classical/README.md](../classical/README.md#vehicle-routing-the-whole-network-vrppy)); a full truck route is far beyond simulation (10–14 stops → 100–196 qubits). So each route's first 4 stops are re-optimised as an open path from CEASA-RJ to the route's 5th stop (fixed ends): the 16-qubit route Hamiltonian of `tsp_bfdcqo.py` with an asymmetric start/end row, same BF-DCQO settings (A = 0.5 × longest path, h_x 0.25, 3 Trotter steps, 1,024 shots per round, stop when the bias repeats, answer = lowest-energy shot).
+
+| Truck | Window (OR-Tools order) | Exact km | OR-Tools km | BF-DCQO km | Round found / stop | Shots | P(opt), last round |
+|---|---|---|---|---|---|---|---|
+| 1 | CEASA → KIT08 → KIT46 → KIT13 → KIT48 → KIT27 | 22.88 | 22.88 | 22.88 | 5 / 8 | 8,192 | 0.91 |
+| 2 | CEASA → KIT45 → KIT01 → KIT44 → KIT33 → KIT32 | 16.17 | 16.17 | 16.17 | 1 / 8 | 8,192 | 0.00 |
+| 3 | CEASA → KIT40 → KIT19 → KIT02 → KIT16 → KIT11 | 26.78 | 26.78 | 26.78 | 1 / 9 | 9,216 | 0.00 |
+| 4 | CEASA → KIT42 → KIT24 → KIT14 → RP01 → KIT17 | 16.58 | 16.58 | 16.58 | 2 / 7 | 7,168 | 0.91 |
+| 5 | CEASA → RP03 → KIT21 → KIT22 → KIT47 → KIT30 | 67.25 | 67.25 | 67.25 | 1 / 10 | 10,240 | 0.91 |
+
+- **BF-DCQO returns the exact best order on all 5 windows**, with 1,008 CX per round and 7–10k shots.
+- **OR-Tools' order was already optimal on every window,** so this checks the quantum solver on real sub-problems of the fleet plan; it does not improve the plan.
+- **The answer rule matters:** on trucks 2 and 3 the bias field locks onto a near-optimal order (P(opt) 0 in the last round), and the lowest-energy shot from round 1 is what returns the optimum. The same happens on n22 (below).
+
+## BF-DCQO on n22 (22 qubits)
+
+`python -m src.quantum.bfdcqo --tier n22`: the largest site-selection instance simulated directly (22 candidates, p = 3, 2,772 CX per round). The optimum SA026 + SA013 + SA003 first appears in round 3 and is the run's answer (lowest energy; 10 rounds, 10,240 shots). But the bias field does not settle on it: P(opt) peaks at 0.029 (round 7) and the loop ends on SA149 + SA026 + SA013 (ratio 0.906) at the 10-round cap. **At 22 qubits the bias loop alone would miss the optimum; keeping the best shot rescues it.** Compare medium (20 qubits, p = 4): P(opt) 0.77 from round 6.
 
 ## Still to do
 

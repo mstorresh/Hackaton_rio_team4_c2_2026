@@ -1,0 +1,33 @@
+{
+ "stops": 62,
+ "existing": 58,
+ "new_cras": [
+  "SA149",
+  "SA026",
+  "SA013",
+  "SA003"
+ ],
+ "km": {
+  "joint": 394.2228335347922,
+  "by_area": 444.8360860136139,
+  "one_truck": 294.27051112341564
+ },
+ "trucks_used": {
+  "joint": 5,
+  "by_area": 7,
+  "one_truck": 1
+ },
+ "joint_saves_vs_by_area_km": 50.61325247882172,
+ "joint_over_one_truck": 1.3396613613433288,
+ "joint_seconds": 30.0,
+ "params": {
+  "trucks": 5,
+  "capacity": 14,
+  "demand": "1 drop per stop",
+  "detour_factor": 1.35,
+  "distance": "detour x straight-line km on x_km, y_km",
+  "solver": "OR-Tools routing, PATH_CHEAPEST_ARC + GUIDED_LOCAL_SEARCH",
+  "time_limit_s": 30,
+  "note": "guided local search under a time limit: results can vary slightly between machines"
+ }
+}

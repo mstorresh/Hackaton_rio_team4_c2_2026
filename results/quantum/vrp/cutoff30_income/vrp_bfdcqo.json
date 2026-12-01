@@ -1,0 +1,270 @@
+{
+ "windows": [
+  {
+   "truck": 1,
+   "route_drops": 10,
+   "window": [
+    "KIT08",
+    "KIT46",
+    "KIT13",
+    "KIT48"
+   ],
+   "start": "CEASA",
+   "end": "KIT27",
+   "qubits": 16,
+   "ortools_order": [
+    "CEASA",
+    "KIT08",
+    "KIT46",
+    "KIT13",
+    "KIT48",
+    "KIT27"
+   ],
+   "ortools_km": 22.879705615677686,
+   "exact_order": [
+    "CEASA",
+    "KIT08",
+    "KIT46",
+    "KIT13",
+    "KIT48",
+    "KIT27"
+   ],
+   "exact_km": 22.879705615677686,
+   "ortools_is_optimal": true,
+   "bfdcqo_order": [
+    "CEASA",
+    "KIT08",
+    "KIT46",
+    "KIT13",
+    "KIT48",
+    "KIT27"
+   ],
+   "bfdcqo_km": 22.879705615677686,
+   "bfdcqo_is_optimal": true,
+   "found_in_round": 5,
+   "stop_round": 8,
+   "shots_used": 8192,
+   "first_round_opt_in_shots": 5,
+   "p_opt_last_round": 0.9088767184297553,
+   "p_valid_last_round": 0.9088781391650366,
+   "cx": 1008,
+   "penalty_A": 27.219656033269427
+  },
+  {
+   "truck": 2,
+   "route_drops": 13,
+   "window": [
+    "KIT45",
+    "KIT01",
+    "KIT44",
+    "KIT33"
+   ],
+   "start": "CEASA",
+   "end": "KIT32",
+   "qubits": 16,
+   "ortools_order": [
+    "CEASA",
+    "KIT45",
+    "KIT01",
+    "KIT44",
+    "KIT33",
+    "KIT32"
+   ],
+   "ortools_km": 16.17224168985263,
+   "exact_order": [
+    "CEASA",
+    "KIT45",
+    "KIT01",
+    "KIT44",
+    "KIT33",
+    "KIT32"
+   ],
+   "exact_km": 16.17224168985263,
+   "ortools_is_optimal": true,
+   "bfdcqo_order": [
+    "CEASA",
+    "KIT45",
+    "KIT01",
+    "KIT44",
+    "KIT33",
+    "KIT32"
+   ],
+   "bfdcqo_km": 16.17224168985263,
+   "bfdcqo_is_optimal": true,
+   "found_in_round": 1,
+   "stop_round": 8,
+   "shots_used": 8192,
+   "first_round_opt_in_shots": 1,
+   "p_opt_last_round": 2.875818493306482e-07,
+   "p_valid_last_round": 0.9109331147945472,
+   "cx": 1008,
+   "penalty_A": 25.228120553885095
+  },
+  {
+   "truck": 3,
+   "route_drops": 12,
+   "window": [
+    "KIT40",
+    "KIT19",
+    "KIT02",
+    "KIT16"
+   ],
+   "start": "CEASA",
+   "end": "KIT11",
+   "qubits": 16,
+   "ortools_order": [
+    "CEASA",
+    "KIT40",
+    "KIT19",
+    "KIT02",
+    "KIT16",
+    "KIT11"
+   ],
+   "ortools_km": 26.783302254399942,
+   "exact_order": [
+    "CEASA",
+    "KIT40",
+    "KIT19",
+    "KIT02",
+    "KIT16",
+    "KIT11"
+   ],
+   "exact_km": 26.783302254399942,
+   "ortools_is_optimal": true,
+   "bfdcqo_order": [
+    "CEASA",
+    "KIT40",
+    "KIT19",
+    "KIT02",
+    "KIT16",
+    "KIT11"
+   ],
+   "bfdcqo_km": 26.783302254399942,
+   "bfdcqo_is_optimal": true,
+   "found_in_round": 1,
+   "stop_round": 9,
+   "shots_used": 9216,
+   "first_round_opt_in_shots": 1,
+   "p_opt_last_round": 3.061457528801006e-07,
+   "p_valid_last_round": 0.908076711437522,
+   "cx": 1008,
+   "penalty_A": 24.729316543827093
+  },
+  {
+   "truck": 4,
+   "route_drops": 13,
+   "window": [
+    "KIT42",
+    "KIT24",
+    "KIT14",
+    "RP01"
+   ],
+   "start": "CEASA",
+   "end": "KIT17",
+   "qubits": 16,
+   "ortools_order": [
+    "CEASA",
+    "KIT42",
+    "KIT24",
+    "KIT14",
+    "RP01",
+    "KIT17"
+   ],
+   "ortools_km": 16.583773172509414,
+   "exact_order": [
+    "CEASA",
+    "KIT42",
+    "KIT24",
+    "KIT14",
+    "RP01",
+    "KIT17"
+   ],
+   "exact_km": 16.583773172509414,
+   "ortools_is_optimal": true,
+   "bfdcqo_order": [
+    "CEASA",
+    "KIT42",
+    "KIT24",
+    "KIT14",
+    "RP01",
+    "KIT17"
+   ],
+   "bfdcqo_km": 16.583773172509414,
+   "bfdcqo_is_optimal": true,
+   "found_in_round": 2,
+   "stop_round": 7,
+   "shots_used": 7168,
+   "first_round_opt_in_shots": 2,
+   "p_opt_last_round": 0.9106901058538115,
+   "p_valid_last_round": 0.9106915593139966,
+   "cx": 1008,
+   "penalty_A": 26.487425232693617
+  },
+  {
+   "truck": 5,
+   "route_drops": 14,
+   "window": [
+    "RP03",
+    "KIT21",
+    "KIT22",
+    "KIT47"
+   ],
+   "start": "CEASA",
+   "end": "KIT30",
+   "qubits": 16,
+   "ortools_order": [
+    "CEASA",
+    "RP03",
+    "KIT21",
+    "KIT22",
+    "KIT47",
+    "KIT30"
+   ],
+   "ortools_km": 67.25441187351883,
+   "exact_order": [
+    "CEASA",
+    "RP03",
+    "KIT21",
+    "KIT22",
+    "KIT47",
+    "KIT30"
+   ],
+   "exact_km": 67.25441187351883,
+   "ortools_is_optimal": true,
+   "bfdcqo_order": [
+    "CEASA",
+    "RP03",
+    "KIT21",
+    "KIT22",
+    "KIT47",
+    "KIT30"
+   ],
+   "bfdcqo_km": 67.25441187351883,
+   "bfdcqo_is_optimal": true,
+   "found_in_round": 1,
+   "stop_round": 10,
+   "shots_used": 10240,
+   "first_round_opt_in_shots": 1,
+   "p_opt_last_round": 0.9087318913261936,
+   "p_valid_last_round": 0.9087333446566564,
+   "cx": 1008,
+   "penalty_A": 72.11715890618335
+  }
+ ],
+ "all_bfdcqo_optimal": true,
+ "all_ortools_optimal": true,
+ "source": "results/classical/vrp_routes.csv (solver = joint)",
+ "window_rule": "first 4 stops after the depot, open path from CEASA-RJ to the next stop",
+ "params": {
+  "window": 4,
+  "penalty_scale": 0.5,
+  "hx": 0.25,
+  "n_trot": 3,
+  "rounds": 25,
+  "alpha_cvar": 0.1,
+  "shots": 1024,
+  "seed": 0,
+  "stop": "when the bias field repeats",
+  "answer": "lowest-energy shot"
+ }
+}

@@ -6,3 +6,4 @@ qiskit
 ket-lang
 qiskit-aer
 scipy
+ortools  # src/classical/vrp.py: vehicle routing
