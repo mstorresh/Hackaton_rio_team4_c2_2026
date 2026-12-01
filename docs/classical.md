@@ -2,6 +2,8 @@
 
 Code in [`src/classical/`](../src/classical/); run with `python -m src.classical.run`. Results in `results/classical/` and [`figures/classical/`](../figures/classical/).
 
+This is the short summary. The full report, with the worked example, all the maths and the brute-force and ILP procedures step by step, is [classical_report.md](classical_report.md). All documents: [README – Documentation map](../README.md#documentation-map).
+
 ## 1. What we optimise (formulation C)
 
 Each candidate CRAS $j$ gets a decision $x_j \in \{0,1\}$ (open or not). Opening a CRAS has a cost $\lambda$, measured in people: **a CRAS is only worth opening if it brings at least $\lambda$ new food-insecure residents**. The number of CRAS is not fixed; it comes out of the optimisation.

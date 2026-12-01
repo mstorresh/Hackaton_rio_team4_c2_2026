@@ -32,12 +32,15 @@ Code: [`src/classical/`](../src/classical/). To reproduce: `python -m src.classi
 8. [Step 5 – Grouping hexagons into communities](#8-step-5--grouping-hexagons-into-communities)
 9. [Step 6 – The objective as a polynomial](#9-step-6--the-objective-as-a-polynomial)
 10. [Worked example](#10-worked-example)
-11. [The two solvers](#11-the-two-solvers)
+11. [How the optimisation was done](#11-how-the-optimisation-was-done): process, brute force, what an ILP is, how we applied it, cross-check
 12. [How many CRAS](#12-how-many-cras)
 13. [Which CRAS](#13-which-cras)
 14. [What to take](#14-what-to-take)
 15. [Limits](#15-limits)
 16. [Link with the quantum part](#16-link-with-the-quantum-part)
+17. [Robustness of the chosen sites](#17-robustness-of-the-chosen-sites-shared-pipeline-five-variants)
+
+Related documents: method summary [classical.md](classical.md) · data [eda_analysis.md](eda_analysis.md) · network [network_design.md](network_design.md) · shared QUBO model [qubo_design.md](qubo_design.md) · all documents: [README](../README.md#documentation-map)
 
 ---
 
@@ -314,40 +317,171 @@ Plan D shows the role of λ. Adding SA008 serves 8,602 more people, but costs 10
 
 The solvers do exactly this calculation for **every** plan.
 
-## 11. The two solvers
+## 11. How the optimisation was done
 
-### Brute force
+We solve the same problem twice, with two methods that work in completely different ways:
+- **brute force** checks every plan;
+- the **integer linear program (ILP)** lets a solver prove which plan is best without checking them all.
 
-1. Number the CRAS $0, \dots, N-1$. Every plan is an integer from $0$ to $2^N - 1$ whose binary digits are $x_0, \dots, x_{N-1}$.
-2. For every plan, compute $V(x) = \sum_c W_c \cdot [\,\text{plan and } S_c \text{ share an open CRAS}\,]$. This is one bitwise AND per community.
-3. Compute $F(x) = V(x) - \lambda \cdot (\text{number of 1s})$ and keep the largest.
+If both give the same answer, we can trust it.
 
-There are $2^{10} = 1{,}024$ plans in the small tier and $2^{20} = 1{,}048{,}576$ in the medium tier. Because every plan is checked, the result is the **global optimum** by construction. $V$ is computed once, and any λ then costs only a subtraction.
+### 11.1 The process, from data to answer
 
-### Integer linear program (ILP)
+| Step | What happens | Code |
+|---|---|---|
+| 1. Build the instance | Read the data; mark already-served hexagons ($s_h$); find each hexagon's reachable CRAS ($A_h$); compute the weights $w_h$; group hexagons into communities. Output: a table with one row per community, its reachable set $S_c$ and its weight $W_c$ (Sec. 8). | `src/classical/instance.py` |
+| 2. Brute force | Evaluate $F$ for all $2^N$ plans and take the best (Sec. 11.2). | `src/classical/brute_force.py` |
+| 3. ILP | Write the problem as an ILP and let the CBC solver find and prove the optimum (Sec. 11.3–11.4). | `src/classical/ilp.py` |
+| 4. Sweep λ and compare | For λ = 0, 500, …, 25,000: run both methods and check they agree. Save the plan, the people served and the city coverage for each λ, plus the exact curve "best plan for each number of CRAS". | `src/classical/run.py` → `results/classical/<tier>_lambda_sweep.csv`, `<tier>_curve.csv` |
+| 5. Report at λ = 10,000 | For the chosen plan: what each CRAS adds, what the best excluded CRAS would add, and where the people live. | `src/classical/report.py` → `results/classical/lambda10k_*.csv`, figures |
 
-The product in $y_h$ is not linear. The ILP replaces it with a variable $y_c \in [0,1]$ per community and a linear constraint:
+Both solvers receive **exactly the same input**: the community table ($S_c$, $W_c$) and λ. They differ only in how they search.
+
+### 11.2 Brute force: how it is applied to $F$
+
+**The idea.** $F$ has only $2^N$ possible inputs: each CRAS is open or closed. With 10 or 20 candidates we can simply evaluate all of them and keep the best.
+
+**Step 1 – Write each plan as one integer (a bitmask).** Number the CRAS in `tiers.json` order. In the small tier:
+
+| Index $j$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CRAS | SA146 | SA149 | SA043 | SA066 | SA015 | SA054 | SA008 | SA027 | SA026 | SA056 |
+
+A plan $x$ becomes the integer $m = \sum_j x_j\, 2^j$: bit $j$ is 1 if CRAS $j$ is open. The integers $0, 1, \dots, 2^N - 1$ list every plan exactly once. For example, plan A = {SA149, SA054, SA026} uses bits 1, 5 and 8:
+
+$$m_A = 2^1 + 2^5 + 2^8 = 2 + 32 + 256 = 290 \qquad (\text{binary } 0100100010)$$
+
+**Step 2 – Write each community's reachable set the same way.** $M_c = \sum_{j \in S_c} 2^j$. For example:
+- {SA054, SA027} has bits 5 and 7, so $M = 32 + 128 = 160$;
+- {SA043, SA066} has bits 2 and 3, so $M = 4 + 8 = 12$.
+
+**Step 3 – Test coverage with one bitwise AND.** Community $c$ is served by plan $m$ if they share at least one open CRAS, i.e. if $(m \;\text{AND}\; M_c) \ne 0$. This is exactly $y_c = 1 - \prod_{j \in S_c}(1 - x_j)$ from Sec. 7, computed in one operation:
+- $290 \;\text{AND}\; 160 = 32 \ne 0$: {SA054, SA027} is served (through SA054, bit 5);
+- $290 \;\text{AND}\; 12 = 0$: {SA043, SA066} is not served.
+
+**Step 4 – People served by every plan, all at once.**
+
+$$V(m) = \sum_c W_c \cdot \big[\,(m \;\text{AND}\; M_c) \ne 0\,\big]$$
+
+This is computed for the whole array of $2^N$ plans in one pass per community: 17 passes in the small tier, 36 in the medium tier. It does not depend on λ, so it is done **once**.
+
+**Step 5 – Number of open CRAS** of every plan: $n(m)$ = number of 1 bits of $m$.
+
+**Step 6 – Best plan for a given λ.**
+
+$$F(m) = V(m) - \lambda\, n(m), \qquad m^* = \arg\max_m F(m)$$
+
+Changing λ only repeats this subtraction and the argmax. If several plans tie, the smallest integer is kept; ties happen only at λ = 0, where adding a CRAS that reaches nobody (SA073) changes nothing.
+
+**Step 7 – The exact curve (Sec. 12).** For each $p$, take the best $V(m)$ among the plans with $n(m) = p$.
+
+In pseudo-code, matching `brute_force.py`:
+
+```python
+masks = [0, 1, 2, ..., 2**N - 1]              # every plan
+V = zeros(2**N)
+for each community c:                          # 17 (small) or 36 (medium) passes
+    M_c = sum(2**j for j in S_c)
+    V += W_c * ((masks & M_c) != 0)            # served or not, for all plans at once
+n = popcount(masks)                            # number of open CRAS of each plan
+F = V - lam * n
+best_plan = argmax(F)                          # global optimum
+```
+
+**Why it is exact.** No plan is skipped, so the best one cannot be missed.
+
+**Cost.** The work is $2^N \times$ (number of communities):
+
+| Tier | Plans | Work | Time |
+|---|---|---|---|
+| small | 1,024 | ≈ 17 k operations | < 1 ms |
+| medium | 1,048,576 | ≈ 38 M operations | 0.37 s once, then ~6 ms per λ |
+| all 47 CRAS | $1.4 \times 10^{14}$ | – | impossible: just storing $V$ would need about 1 petabyte |
+
+That last row is why we also need the ILP.
+
+### 11.3 What an integer linear program (ILP) is
+
+An ILP is an optimisation problem of this form:
+
+$$\max_z \; c^\top z \quad \text{subject to} \quad A z \le b, \qquad \text{some } z_i \text{ integer (here 0 or 1)}$$
+
+- **Linear:** the objective and every constraint are sums of "constant × variable". There are no products of variables, no powers and no max/min.
+- **Integer:** some variables must take whole values. Here they are yes/no decisions.
+
+The advantage of this form is that dedicated solvers can **find the optimum and prove it is optimal** without listing all solutions. They do this with **branch and bound**:
+
+1. **Relax.** Drop the integer requirement, so that $x_j$ may be any number between 0 and 1. The result is an ordinary linear program (LP), solved very fast with the simplex method. Its value is an upper bound: no yes/no plan can be better than the relaxed one.
+2. **Done if integer.** If the relaxed solution happens to be all 0s and 1s, it is optimal and the solver stops.
+3. **Otherwise branch.** Pick a fractional variable, say $x_j = 0.5$, and split the problem in two: one with $x_j = 0$ and one with $x_j = 1$. Each half is relaxed and solved again.
+4. **Bound.** Discard any branch whose relaxed value is below the best yes/no plan already found; it cannot contain the optimum. Solvers also add *cutting planes*: extra valid constraints that tighten the relaxation.
+5. **Stop when the gap is zero**, i.e. when the best plan found equals the best possible bound. That is the proof of optimality (status *Optimal*).
+
+We write the model in Python with **PuLP** and solve it with **CBC** (COIN-OR Branch and Cut), a free, open-source solver that ships with PuLP.
+
+### 11.4 How we applied the ILP to our problem
+
+**Obstacle.** Our objective is not linear: the coverage $y_c = 1 - \prod_{j \in S_c}(1 - x_j)$ multiplies variables together. An ILP solver cannot take it as it is.
+
+**Linearisation.** Replace each product by a new variable $y_c$ (one per community) and one linear constraint:
 
 $$\begin{aligned}
-\max \quad & \sum_c W_c\, y_c - \lambda \sum_j x_j \\
-\text{s.t.} \quad & y_c \le \sum_{j \in S_c} x_j && \text{for every community } c \\
-& 0 \le y_c \le 1, \quad x_j \in \{0,1\}
+\max_{x,\,y} \quad & \sum_c W_c\, y_c \;-\; \lambda \sum_j x_j \\
+\text{subject to} \quad & y_c \;\le\; \sum_{j \in S_c} x_j && \text{for every community } c \\
+& 0 \le y_c \le 1 && \text{for every community } c \\
+& x_j \in \{0, 1\} && \text{for every CRAS } j
 \end{aligned}$$
 
-**Why it is the same problem:**
-- If no CRAS of $S_c$ is open, the right-hand side is 0, which forces $y_c = 0$.
-- If at least one is open, $y_c$ may be 1, and since $W_c > 0$ the maximisation sets it to 1.
+**Why this is the same problem.** Look at one community $c$:
+- **No CRAS of $S_c$ open:** the right-hand side is 0, so $y_c$ must be 0. The community is not served, as it should be.
+- **At least one open:** the right-hand side is 1 or more, so $y_c$ may go up to 1. Because $W_c > 0$ and we maximise, the solver pushes $y_c$ to 1. The community is served and counted **once**, even if two of its CRAS are open, thanks to $y_c \le 1$.
 
-So $y_c$ equals the coverage indicator at the optimum. It is solved with the open-source CBC solver (through PuLP, version < 4), which proves optimality (status *Optimal*). Unlike brute force, the ILP does not need to list all plans, so it also works for all 47 CRAS, where brute force would need $2^{47} \approx 1.4 \times 10^{14}$ plans.
+So at the optimum, $y_c$ is exactly the coverage indicator. It does not need to be declared integer: it always ends at 0 or 1 by itself. Only the $x_j$ are integer variables.
 
-### Verification and running time
+**Model size:**
 
-**Both methods return the same objective and the same CRAS for all 51 values of λ from 0 to 25,000, in both tiers.**
+| | Integer variables $x_j$ | Continuous variables $y_c$ | Coverage constraints |
+|---|---|---|---|
+| small | 10 | 17 | 17 |
+| medium | 20 | 36 | 36 |
 
-| | Small tier | Medium tier |
-|---|---|---|
-| Brute force | < 1 ms | 0.37 s to evaluate all plans once, then ~6 ms per λ |
-| ILP | ~30 ms per λ | ~30 ms per λ |
+**What the model looks like (small tier, λ = 10,000), using the communities of Sec. 8:**
+
+$$\max \; 21{,}189\, y_{\{026\}} + 9{,}875\, y_{\{054\}} + 7{,}366\, y_{\{054,027\}} + \dots + 50\, y_{\{008,056\}} \;-\; 10{,}000\,(x_{146} + x_{149} + \dots + x_{056})$$
+
+There are 17 constraints, one per community. For example:
+
+$$y_{\{026\}} \le x_{026}, \qquad y_{\{054,027\}} \le x_{054} + x_{027}, \qquad y_{\{146,149\}} \le x_{146} + x_{149}, \qquad \dots$$
+
+**In code** (`ilp.py`, simplified):
+
+```python
+prob = pulp.LpProblem("cras_selection", pulp.LpMaximize)
+x = [pulp.LpVariable(f"x_{s}", cat="Binary") for s in sites]                 # open CRAS j?
+y = [pulp.LpVariable(f"y_{c}", lowBound=0, upBound=1) for c in communities]  # community c served?
+prob += pulp.lpSum(W[c] * y[c] for c in communities) - lam * pulp.lpSum(x)   # objective F
+for c in communities:
+    prob += y[c] <= pulp.lpSum(x[j] for j in S[c])                            # coverage constraint
+prob.solve(pulp.PULP_CBC_CMD(msg=False))                                      # CBC: branch and cut
+plan = [round(v.value() or 0) for v in x]                                     # read the 0/1 decisions
+```
+
+A CRAS that reaches nobody new (SA073) appears in no constraint. At λ = 0 its objective coefficient is also 0, so CBC may leave it without a value; it is read as closed (`or 0`).
+
+**What CBC actually did here.** For all 51 values of λ, in both tiers, the **LP relaxation (step 1 of Sec. 11.3) already came out integral**: every $x_j$ was exactly 0 or 1. CBC therefore proved optimality at the first step, without branching, and most of the ~30 ms is the time to start the solver. This is a property of these instances, not a general rule: when several CRAS share communities, a relaxation can prefer "half-open" CRAS, and then branching is needed. The ILP handles that case too, which is why it also works for larger instances such as all 47 CRAS.
+
+### 11.5 Checking one method against the other
+
+Brute force (it checks everything) and the ILP (it proves optimality by bounds) share no code apart from the input table, so agreement between them is a strong check.
+
+- **Both return the same objective and the same CRAS for all 51 values of λ from 0 to 25,000, in both tiers** (102 comparisons, column `same_sites` in `results/classical/<tier>_lambda_sweep.csv`).
+- At λ = 10,000 the result also matches the hand calculation of Sec. 10 ($F^* = 23{,}924$ in the small tier).
+
+| | Small tier | Medium tier | All 47 CRAS |
+|---|---|---|---|
+| Brute force | < 1 ms | 0.37 s once, then ~6 ms per λ | not feasible |
+| ILP | ~30 ms per λ | ~30 ms per λ | feasible |
+| Use it for | the full curve for every p, and the reference answer | the full curve for every p, and the reference answer | ILP only |
 
 ## 12. How many CRAS
 

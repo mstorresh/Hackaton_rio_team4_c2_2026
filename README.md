@@ -4,6 +4,49 @@
 
 Where should new food-access facilities be opened among the city's social-assistance centres (CRAS), and how should food reach them from the CEASA-RJ wholesale market, so that the people most exposed to food insecurity can reach healthy food? The full statement is in [docs/hackathon_challenges.pdf](docs/hackathon_challenges.pdf) (Challenge 2).
 
+## Documentation map
+
+Every document in the repository, in suggested reading order.
+
+**1. The problem and the data**
+
+| Document | What you find there |
+|---|---|
+| [docs/hackathon_challenges.pdf](docs/hackathon_challenges.pdf) | the official statement (Challenge 2, Sec. 2): data files, tiers, what is left to the teams |
+| [data/read-data.md](data/read-data.md) | how to get the challenge data; it is not versioned |
+| [docs/eda_analysis.md](docs/eda_analysis.md) | exploratory analysis with every figure explained: population, income, food insecurity, food outlets, facilities, travel times, candidates |
+| [docs/network_design.md](docs/network_design.md) | the territory as a network (depot, CRAS, kitchens, hexagons; access and delivery links), maps, and coverage as CRAS are added one by one |
+
+**2. The model**
+
+| Document | What you find there |
+|---|---|
+| [Approach Plan](<Rio Quantum Hack 2026 — Challenge 2 Approach Plan.md>) | **source of truth for modelling choices:** demand weights, gain matrix, QUBO, route, quantum workflow, baselines, impact framing, team split |
+| [docs/qubo_design.md](docs/qubo_design.md) | the shared model in detail: objective, true objective for scoring, cost function, solver interface (`results/network/`), decisions, reference optima |
+
+**3. Classical solution**
+
+| Document | What you find there |
+|---|---|
+| [docs/classical_report.md](docs/classical_report.md) | **full classical report:** the idea, notation, weights with a worked example, all the maths, brute force and ILP step by step, how many and which CRAS (λ = 10,000), robustness |
+| [docs/classical.md](docs/classical.md) | short summary of the classical method and results |
+| [src/classical/README.md](src/classical/README.md) | the classical code (instance, brute force, ILP, TSP route, robustness, maps) and how to run it |
+
+**4. Quantum solution**
+
+| Document | What you find there |
+|---|---|
+| [src/quantum/README.md](src/quantum/README.md) | QAOA (penalty and XY mixer), route QAOA, BF-DCQO: method, results, comparison with the classical methods, how to run |
+| [docs/papers/README.md](docs/papers/README.md) | literature: DCQO / BF-DCQO, QAOA and constraints, QUBO and location science, classical baselines |
+
+**5. Working on the repository**
+
+| Document | What you find there |
+|---|---|
+| [CLAUDE.md](CLAUDE.md) | team rules for parallel work: who owns which folder, code conventions, how to score results, git |
+
+Outputs: figures in [`figures/`](figures/) (`eda/`, `network/`, `classical/`, `route/`, `quantum/`) and tables in [`results/`](results/) (`network/`, `classical/`, `quantum/`).
+
 ## Status
 
 - [x] Exploratory data analysis ([docs/eda_analysis.md](docs/eda_analysis.md), `src/exploration/eda.py`)
@@ -12,7 +55,7 @@ Where should new food-access facilities be opened among the city's social-assist
 - [x] Approach plan ([Rio Quantum Hack 2026 — Challenge 2 Approach Plan.md](<Rio Quantum Hack 2026 — Challenge 2 Approach Plan.md>))
 - [x] QUBO formulation: weights, gain matrix, QUBO/HUBO builder, scaling instances, Ket/Qiskit operators ([docs/qubo_design.md](docs/qubo_design.md), `src/model/`)
 - [x] Classical formulation: coverage of food-insecure residents minus a cost λ per CRAS ([docs/classical.md](docs/classical.md))
-- [x] Classical solvers: brute force and ILP, exact ([docs/classical.md](docs/classical.md), `src/classical/`)
+- [x] Classical solvers: brute force and ILP, exact ([docs/classical_report.md](docs/classical_report.md), [docs/classical.md](docs/classical.md), `src/classical/`)
 - [x] Delivery route (TSP) from CEASA-RJ: exact Held-Karp (`src/classical/tsp.py`), map in `figures/route/`; QAOA version on 9 and 16 qubits (`src/quantum/tsp_qaoa.py`)
 - [x] QAOA: penalty and XY-mixer, depth sweep, scaling N = 6–22 (Qiskit Aer, cross-checked with Ket; [src/quantum/README.md](src/quantum/README.md))
 - [ ] BF-DCQO, all-47 decomposition, and benchmarking against the classical baselines
@@ -49,7 +92,8 @@ docs/                    challenge statement, analyses and literature notes
   eda_analysis.md        EDA results, every figure explained
   network_design.md      territory as a network: nodes, links, communities
   qubo_design.md         QUBO decisions and the interface solvers use
-  classical.md           formulation, food-insecurity estimate, classical results
+  classical.md           formulation, food-insecurity estimate, classical results (summary)
+  classical_report.md    full classical report: maths, worked example, brute force and ILP, results
   papers/README.md       literature on QUBO, QAOA, DCQO and location models
 src/                     all the code
   paths.py               project paths (data/, figures/, results/)
@@ -57,10 +101,10 @@ src/                     all the code
     eda.py               exploratory data analysis
     network.py           draws the territorial network (nodes and links)
   model/                 instances and QUBO: build.py (writes results/network/), instance.py (load, score, QUBO, Ising, Ket/Qiskit operators), check.py
-  classical/             exact classical solvers (brute force, ILP)
-  quantum/               quantum solvers (QAOA, XY-QAOA, DCQO / BF-DCQO)
-figures/                 generated plots (eda/, network/, classical/)
-results/                 generated tables: network/ (built instances, one folder per tier — small, medium, n06–n24, all47 — and variant; reference_optima.csv), classical/
+  classical/             exact classical solvers (brute force, ILP), TSP route, robustness, maps
+  quantum/               quantum solvers (QAOA, XY-QAOA, route QAOA, BF-DCQO)
+figures/                 generated plots (eda/, network/, classical/, route/, quantum/)
+results/                 generated tables: network/ (built instances, one folder per tier — small, medium, n06–n24, all47 — and variant; reference_optima.csv), classical/, quantum/
 ```
 
 ## How to run
