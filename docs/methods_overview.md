@@ -79,13 +79,14 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 |---|---|---|---|---|---|---|
 | Exhaustive search | classical, exact | `src/classical/brute_force.py` | 1 | 100 % | 0.4 s | gives S* = SA149 + SA026 + SA013 + SA003, 78,709 food-insecure residents |
 | Integer program (PuLP) | classical, exact | `src/classical/ilp.py` | 1 | 100 % | seconds | same optimum; scales to all 47 CRAS |
-| Greedy | classical heuristic | `src/quantum/compare.py` | 1 | 100 % | 1.4 ms | exact on every tier, including all 47 CRAS |
+| Greedy | classical heuristic | `src/quantum/compare.py` | 1 | 100 % | 1.4 ms | exact on every tier, including all 47 CRAS at p = 4; about 1 % short at p = 7–8 under two sensitivity weightings |
 | Simulated annealing, 20 / 5 / 1 sweeps | classical heuristic | `src/quantum/compare.py` | 0.48 / 0.14 / 0.020 | 100 % | 10 / 3 / 1 ms per run | |
 | Random valid set | baseline | | 0.0002 | 100 % | | 22,310 draws for a 99 % chance |
 | **BF-DCQO** | quantum, no optimiser | `src/quantum/qiskit/bfdcqo.py` | **0.77** | 79 % | 2,280 CX; ~6 rounds × 1,024 shots | answer = optimum, found in round 2 |
 | BF-DCQO without the CD step | ablation (product states) | `src/quantum/qiskit/bfdcqo.py --no-cd` | 0.043 | 26 % | 10 rounds × 1,024 shots | answer also = optimum (round 4): the CD step adds speed and concentration |
 | Penalty QAOA, depth 4 | quantum, variational | `src/quantum/qiskit/qaoa.py --mixer x` | 0.027 | 11 % | 1,520 CX; ~480 circuit runs to tune 8 angles | |
 | XY-mixer QAOA, depth 4 | quantum, variational | `src/quantum/qiskit/qaoa.py --mixer xy` | 0.020 | 100 % | 296 CX + Dicke state | angles from the small tier, refined |
+| Three-body (HUBO) BF-DCQO | quantum, no optimiser | `src/quantum/qiskit/bfdcqo.py --three-body` | 0.77 | 79 % | 2,424 CX | same answer; matters only where the pairwise QUBO ranks wrongly (all-47 AP2) |
 
 ### Delivery route: CEASA-RJ → the 4 open CRAS → CEASA-RJ
 
@@ -94,9 +95,37 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 | Held-Karp, brute force | classical, exact | `src/classical/tsp.py` | 1 | 100 % | ~0.1 ms | 131.6 km (S*); 65.4 km for the knee set |
 | Random visit order | baseline | | 0.083 | 100 % | | 12 distinct tours |
 | **Swap-mixer QAOA, depth 4** | quantum, variational | `src/quantum/qiskit/tsp_qaoa.py --mixer perm` | **0.93** | 100 % | 1,512 CX; ~1,700 circuit runs to tune | every sample is a tour |
-| **BF-DCQO** | quantum, no optimiser | `src/quantum/qiskit/tsp_bfdcqo.py` | **0.90** | 90 % | 1,008 CX; 10 rounds × 1,024 shots | answer = optimal tour, found in round 1 |
-| BF-DCQO without the CD step | ablation | `src/quantum/qiskit/tsp_bfdcqo.py --no-cd` | 0.000 | 79 % | 19 rounds | **wrong answer**: 137.2 km |
+| **BF-DCQO** (route-tuned h_x 0.5, A 1.0) | quantum, no optimiser | `src/quantum/qiskit/tsp_bfdcqo.py` | **0.69** | 69 % | 1,008 CX; 7 rounds × 1,024 shots | answer = optimal tour, found in round 1; also all 5 truck windows |
+| BF-DCQO without the CD step | ablation | `src/quantum/qiskit/tsp_bfdcqo.py --no-cd` | 0.000 | 42 % | 9 rounds | right on S*, **wrong on the knee set** (69.5 km against 65.4) |
 | Penalty QAOA, depth 4 | quantum, variational | `src/quantum/qiskit/tsp_qaoa.py` | 0.024 | 27 % | 672 CX | small route: penalty scale 0.5 doubles P(opt) |
+
+### All 47 CRAS (47 qubits, beyond simulation)
+
+| Strategy | Type | Code | Result | Cost | Notes |
+|---|---|---|---|---|---|
+| Exhaustive / integer program | classical, exact | `src/quantum/qiskit/decompose.py` | the optimum at every p | 12 s (enumeration, p = 4); 0.1 s (ILP, p = 7–8) | the reference |
+| Greedy | classical heuristic | `src/quantum/qiskit/decompose.py` | optimal at p = 4; **0.990–0.994** at p = 7–8 (two sensitivity weightings) | ms | misses where gains interact across areas |
+| Simulated annealing, 20 sweeps | classical heuristic | `src/quantum/qiskit/decompose.py` | P(opt) 0.32 at p = 4; **0–0.02** at p = 7–8 | 100 runs | |
+| **Decomposition + BF-DCQO** | quantum, no optimiser | `src/quantum/qiskit/decompose.py` | **optimal** at p = 4 (5 of 5 seeds) and at p = 7–8 (3 of 3 instances, `--keep auto`) | ≤ 20 qubits; 22–34k shots per run | split by Planning Area, then a pooled 20-qubit stage |
+| Same split, exact sub-solves | control | `src/quantum/qiskit/decompose.py` | optimal in every case above | | shows the split itself loses nothing; with 4 kept per area it loses one p = 8 optimum |
+| Decomposition + three-body BF-DCQO | quantum, no optimiser | `decompose.py --three-body` | optimal; every stage exact | 0–30 % more CX | fixes the one area (AP2) where the pairwise QUBO ranks wrongly |
+
+### Delivery to the whole network (62 stops, fleet)
+
+| Strategy | Type | Code | Result | Notes |
+|---|---|---|---|---|
+| **Joint routing, OR-Tools** | classical heuristic | `src/classical/vrp.py` | **5 trucks, 376 km** | guided local search, fixed solution count (reproducible) |
+| One run per Planning Area | classical policy | `src/classical/vrp.py` | 7 trucks, 471 km | joint routing saves 95 km (20 %) |
+| One truck, no capacity | reference | `src/classical/vrp.py` | 294 km | ≈ lower bound |
+| **BF-DCQO on a 4-stop window of each truck** | quantum, no optimiser | `src/quantum/qiskit/vrp_bfdcqo.py` | **5 of 5 exact** | 16 qubits, 5–6k shots each; OR-Tools was already optimal there |
+
+### Tuning and hardware
+
+| Study | Code | Result |
+|---|---|---|
+| Re-optimised penalty-QAOA angles, N = 12, 16, 20 | `src/quantum/qiskit/qaoa.py --refine` | P(opt) at N = 20: 6 × 10⁻⁷ with transferred angles → 0.020 (22× a random valid set) |
+| Route BF-DCQO tuning, h_x × A × 3 seeds, 7 instances | `src/quantum/qiskit/route_tuning.py` | h_x 0.5, A 1.0: 21 of 21 optimal, fewest shots (old settings: 19 of 21) |
+| Compiled for IBM heavy-hex | `src/quantum/qiskit/hardware.py` | XY-QAOA depth 1 (medium): 123 CX; BF-DCQO round (medium): 5,715 CX, 2.5× routing overhead |
 
 ### Coverage vs delivery-route trade-off
 
@@ -113,10 +142,12 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 |---|---|
 | Quantum annealing (D-Wave) | no hardware access; simulating it classically would repeat the simulated-annealing baseline; BF-DCQO is the gate-model counterpart |
 | XY QAOA re-optimised to depth 6 (medium) | stopped: ~5 h of simulation for an expected P(opt) of 0.03–0.04 |
-| All 47 CRAS on a quantum simulator | 47 qubits cannot be simulated; decomposition by Planning Area is still open |
+| All 47 qubits in one circuit (tensor-network simulator) | not tried; the decomposition by Planning Area covers all 47 CRAS within 20 qubits |
+| Noise-model runs | done separately by a teammate |
 
 ### Summary
 
-- **Classical methods solve every instance exactly in milliseconds to seconds**, including all 47 CRAS. They are the reference every other result is graded against.
-- **Best quantum methods:** BF-DCQO for site selection (P(opt) 0.77, no optimiser), swap-mixer QAOA and BF-DCQO for the route (0.93 and 0.90), multi-objective QAOA for the trade-off (non-supported front points that no weighted sum reaches).
+- **Classical methods solve every instance exactly in milliseconds to seconds**, including all 47 CRAS (an ILP, 0.1 s at p = 8). They are the reference every other result is graded against. The simple heuristics do fail: greedy and SA miss the optimum on all 47 CRAS at p = 7–8.
+- **Best quantum methods:** BF-DCQO for site selection (P(opt) 0.77, no optimiser), swap-mixer QAOA and BF-DCQO for the route (0.93 with tuned angles; 0.69 with no optimiser and every answer optimal), multi-objective QAOA for the trade-off (non-supported front points that no weighted sum reaches), and the decomposition with BF-DCQO for all 47 CRAS (the exact optimum at p = 4 and at p = 7–8, where greedy and SA miss it).
+- **On hardware the ranking flips:** XY-QAOA is the most hardware-ready (tens to hundreds of CX), BF-DCQO the least (thousands of CX per round on heavy-hex).
 - **None of this is a quantum advantage.** It is a complete quantum workflow on the real instance, verified against exact classical answers; the instances are small enough to enumerate.

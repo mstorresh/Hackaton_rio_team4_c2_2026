@@ -20,7 +20,8 @@ interchange, simulated annealing, ILP on this model) belong to the classical wor
     random       a uniformly random valid set
 
 Quantum rows: QAOA at depth QAOA_DEPTH (from summary_<variant>.csv and the scaling run), and the
-last round of BF-DCQO and of its no-CD ablation (src.quantum.qiskit.bfdcqo), small and medium.
+last round of BF-DCQO and of its no-CD ablation (src.quantum.qiskit.bfdcqo), small, medium and n22;
+on all47, the two-stage decomposition (src.quantum.qiskit.decompose) with BF-DCQO and with exact sub-solves.
 
 Writes results/quantum/compare_<variant>.csv.
 """
@@ -115,7 +116,7 @@ def qaoa_rows(variant):
             rows.append(dict(tier="n22", n=22, p=r.p, method=f"qaoa_{r.mixer}_d{r.depth}", p_opt=r.p_opt,
                              runs_99=r.shots_99, mean_ratio=r.expected_ratio_feasible, p_valid=r.p_feasible,
                              ms_per_run=np.nan, params=f"angles transferred from {r.angles_from}"))
-    for tier in ["small", "medium"]:                       # BF-DCQO and its no-CD ablation: last round
+    for tier in ["small", "medium", "n22"]:                # BF-DCQO and its no-CD ablation: last round
         for name in ["bfdcqo", "bfdcqo_nocd"]:
             path = RESULTS / "quantum" / tier / variant / f"{name}.json"
             if not path.exists():
@@ -126,7 +127,25 @@ def qaoa_rows(variant):
                              runs_99=r["shots_99"], mean_ratio=r["expected_ratio_feasible"], p_valid=r["p_feasible"],
                              ms_per_run=np.nan,
                              params=f"h_x {run['hx']}, n_trot {run['n_trot']}, {run['rounds']} rounds x "
-                                    f"{run['shots']} shots, optimum first seen in round {run['first_round_opt_in_shots']}"))
+                                    f"{run['shots']} shots, optimum first seen in round {run['first_round_opt_in_shots']}; "
+                                    f"run's answer (lowest-energy shot) = optimum: {run['answer']['is_target']}, "
+                                    f"found in round {run['answer']['found_in_round']}; p_opt is the last round only"))
+    folder = RESULTS / "quantum" / "all47" / variant          # all47: two-stage decomposition (src.quantum.qiskit.decompose)
+    for label, key, pattern in [("decomp_bfdcqo", "bfdcqo", "decompose.json decompose_s*.json"),
+                                ("decomp_bfdcqo_nocd", "bfdcqo", "decompose_nocd.json"),
+                                ("decomp_exact", "exact_control", "decompose.json")]:
+        runs = [json.loads(f.read_text()) for pat in pattern.split() for f in sorted(folder.glob(pat))]
+        if not runs:
+            continue
+        r = [run[key] for run in runs]
+        hit = float(np.mean([x["is_optimum"] for x in r]))
+        shots = [x["shots_total"] for x in r]
+        cost = f"{min(shots)}-{max(shots)} shots per run" if max(shots) else "no shots (enumeration)"
+        rows.append(dict(tier="all47", n=runs[0]["n"], p=runs[0]["p"], method=label, p_opt=hit,
+                         runs_99=shots_to_99(hit), mean_ratio=float(np.mean([x["ratio"] for x in r])), p_valid=1.0,
+                         ms_per_run=np.nan,
+                         params=f"by Planning Area, pool of {r[0]['pool_size']}, at most {r[0]['max_qubits']} qubits; "
+                                f"{len(r)} run(s) (seeds), one run = the whole pipeline, {cost}"))
     return rows
 
 

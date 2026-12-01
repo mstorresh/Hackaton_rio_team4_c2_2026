@@ -24,6 +24,7 @@ Every document in the repository, in suggested reading order.
 | [Approach Plan](<Rio Quantum Hack 2026 — Challenge 2 Approach Plan.md>) | **source of truth for modelling choices:** demand weights, gain matrix, QUBO, route, quantum workflow, baselines, impact framing, team split |
 | [docs/qubo_design.md](docs/qubo_design.md) | the shared model in detail: objective, true objective for scoring, cost function, solver interface (`results/network/`), decisions, reference optima |
 | [docs/methods_overview.md](docs/methods_overview.md) | **diagram from the CSV columns to the model**, and **a table comparing every strategy we tried** (classical and quantum; sites, route, trade-off) |
+| [docs/limitations.md](docs/limitations.md) | **every limitation and assumption in one place:** data (challenge Sec. 2.5), modelling choices (weights, food deserts and swamps, distances, fleet), and the limits of the quantum evidence |
 
 **3. Classical solution**
 
@@ -45,6 +46,7 @@ Every document in the repository, in suggested reading order.
 | Document | What you find there |
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | team rules for parallel work: who owns which folder, code conventions, how to score results, git |
+| [scripts/reproduce.sh](scripts/reproduce.sh), [tests/](tests/) | one-command reproduction (`quick`, `results`, `full`) and the test suite |
 
 Outputs: figures in [`figures/`](figures/) (`eda/`, `network/`, `classical/`, `route/`, `quantum/`) and tables in [`results/`](results/) (`network/`, `classical/`, `quantum/`).
 
@@ -61,8 +63,9 @@ Outputs: figures in [`figures/`](figures/) (`eda/`, `network/`, `classical/`, `r
 - [x] QAOA: penalty and XY-mixer, depth sweep, scaling N = 6–22 (Qiskit Aer; [src/quantum/README.md](src/quantum/README.md))
 - [x] Every quantum method in Qiskit (`src/quantum/qiskit/`) and in Ket (`src/quantum/ket/`), same distributions to 1e-14 (`src.quantum.check`; [src/quantum/README.md](src/quantum/README.md#qiskit-and-ket))
 - [x] BF-DCQO (no classical optimiser, with a no-CD ablation) for sites and route, and route QAOA with a swap mixer ([src/quantum/README.md](src/quantum/README.md))
+- [x] Vehicle-routing extension: OR-Tools fleet routes from CEASA-RJ to all 62 food sites (`src/classical/vrp.py`, map `figures/route/vrp.png`), BF-DCQO on 16-qubit windows of each route (`src/quantum/qiskit/vrp_bfdcqo.py`); three-body (HUBO) BF-DCQO; BF-DCQO on n22
 - [x] Coverage vs delivery-route trade-off: exact Pareto front, QUBO β sweep, BF-DCQO and route QAOA on the front (`src/classical/tradeoff.py`, [src/quantum/README.md](src/quantum/README.md#coverage-vs-route-trade-off))
-- [ ] all-47 decomposition, and benchmarking against the classical baselines
+- [x] all-47 decomposition by Planning Area with BF-DCQO (max 20 qubits), recovers the exact optimum; benchmarked against exhaustive, greedy and SA; at p = 7–8, where greedy and SA miss the optimum, the decomposition still finds it (`src/quantum/qiskit/decompose.py`, [src/quantum/README.md](src/quantum/README.md#all-47-cras-decomposition-by-planning-area-decomposepy))
 
 ## Scoring solutions: the true objective
 
@@ -127,6 +130,15 @@ python -m src.classical.run                # results/classical/, figures/classic
 python -m src.quantum.check                # consistency checks, Qiskit vs Ket for every method
 python -m src.quantum.qiskit.qaoa --tier small    # QAOA with Qiskit; see src/quantum/README.md for all runs
 python -m src.quantum.ket.qaoa --tier small       # the same with Ket (Python >= 3.10)
+```
+
+**Reproduce and check everything** with one command (seeds are fixed, so the committed results should come back unchanged; check with `git status`):
+
+```bash
+python -m pytest                    # 23 tests of the model, encodings, solvers and committed results (~10 s, no data needed)
+bash scripts/reproduce.sh            # quick: tests + quantum consistency checks
+bash scripts/reproduce.sh results    # + rebuild the model and every table and figure that takes minutes (needs data/)
+bash scripts/reproduce.sh full       # + the main QAOA and BF-DCQO experiments (hours)
 ```
 
 ## Key EDA findings

@@ -6,3 +6,5 @@ qiskit
 ket-lang  # needs Python >= 3.10 (src/quantum/ket/)
 qiskit-aer
 scipy
+ortools  # src/classical/vrp.py: vehicle routing
+pytest   # tests/
