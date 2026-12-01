@@ -1,6 +1,6 @@
 # Quantum solvers
 
-QAOA and BF-DCQO for the site-selection QUBO, and QAOA for the delivery route. Site selection uses one qubit per candidate site (10 in the small tier, 20 in the medium tier); the route uses n² qubits for n stops. Every method exists twice, with the same model, angles and metrics: in Qiskit ([`qiskit/`](qiskit/), simulated exactly with Qiskit Aer, statevector, double precision) and in Ket ([`ket/`](ket/), Ket's dense statevector simulator, double precision); see [Qiskit and Ket](#qiskit-and-ket). Every solution is scored with the true objective F(S), never with the QUBO energy ([README, "Scoring solutions"](../../README.md#scoring-solutions-the-true-objective)).
+QAOA and BF-DCQO for the site-selection QUBO, and QAOA for the delivery route. Site selection uses one qubit per candidate site (10 in the small tier, 20 in the medium tier); the route uses n² qubits for n stops. Every method exists twice, with the same model, angles and metrics: in Qiskit ([`qiskit/`](qiskit/), simulated exactly with Qiskit Aer, statevector, double precision) and in Ket ([`ket/`](ket/), Ket's dense statevector simulator, double precision); see [Qiskit and Ket](#qiskit-and-ket). Every solution is scored with the true objective F(S), never with the QUBO energy ([docs/algorithms.md](../../docs/algorithms.md#1-the-model)).
 
 ```bash
 python -m src.quantum.analysis.check                                   # E table, F(S*), XY weight, Qiskit == Ket for every method

@@ -2,7 +2,7 @@
 
 Code in [`src/classical/`](../src/classical/); run with `python -m src.classical.run`. Results in `results/classical/` and [`figures/classical/`](../figures/classical/).
 
-This is the short summary. The full report, with the worked example, all the maths and the brute-force and ILP procedures step by step, is [classical_report.md](classical_report.md). All documents: [README – Documentation map](../README.md#documentation-map).
+This is the short summary. The full report, with the worked example, all the maths and the brute-force and ILP procedures step by step, is [classical_report.md](classical_report.md). All documents: [README](../README.md#read).
 
 ## 1. What we optimise (formulation C)
 

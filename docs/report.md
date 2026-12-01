@@ -4,7 +4,7 @@
 
 This is the main report. It tells the whole story in one place and links to the four detailed documents:
 [data and EDA](eda.md) · [algorithms](algorithms.md) · [results](results.md) · [limitations](limitations.md).
-How to run everything: [README](../README.md#how-to-run).
+How to run everything: [README](../README.md#run).
 
 ## Summary
 

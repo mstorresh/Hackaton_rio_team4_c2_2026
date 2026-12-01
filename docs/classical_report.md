@@ -40,7 +40,7 @@ Code: [`src/classical/`](../src/classical/). To reproduce: `python -m src.classi
 16. [Link with the quantum part](#16-link-with-the-quantum-part)
 17. [Robustness of the chosen sites](#17-robustness-of-the-chosen-sites-shared-pipeline-five-variants)
 
-Related documents: method summary [classical.md](classical.md) · data [eda_analysis.md](eda_analysis.md) · network [network_design.md](network_design.md) · shared QUBO model [qubo_design.md](qubo_design.md) · all documents: [README](../README.md#documentation-map)
+Related documents: method summary [classical.md](classical.md) · data [eda_analysis.md](eda_analysis.md) · network [network_design.md](network_design.md) · shared QUBO model [qubo_design.md](qubo_design.md) · all documents: [README](../README.md#read)
 
 ---
 
