@@ -103,7 +103,7 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 
 | Strategy | Type | Code | Result | Cost | Notes |
 |---|---|---|---|---|---|
-| Exhaustive / integer program | classical, exact | `src/quantum/qiskit/decompose.py` | the optimum at every p | 12 s (enumeration, p = 4); 0.1 s (ILP, p = 7–8) | the reference |
+| Exhaustive / integer program | classical, exact | `src/quantum/qiskit/decompose.py` | the optimum at every p | 12 s (enumeration, p = 4); 0.14–0.24 s (ILP, p = 7–8) | the reference |
 | Greedy | classical heuristic | `src/quantum/qiskit/decompose.py` | optimal at p = 4; **0.990–0.994** at p = 7–8 (two sensitivity weightings) | ms | misses where gains interact across areas |
 | Simulated annealing, 20 sweeps | classical heuristic | `src/quantum/qiskit/decompose.py` | P(opt) 0.32 at p = 4; **0–0.02** at p = 7–8 | 100 runs | |
 | **Decomposition + BF-DCQO** | quantum, no optimiser | `src/quantum/qiskit/decompose.py` | **optimal** at p = 4 (5 of 5 seeds) and at p = 7–8 (3 of 3 instances, `--keep auto`) | ≤ 20 qubits; 22–34k shots per run | split by Planning Area, then a pooled 20-qubit stage |
@@ -147,7 +147,7 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 
 ### Summary
 
-- **Classical methods solve every instance exactly in milliseconds to seconds**, including all 47 CRAS (an ILP, 0.1 s at p = 8). They are the reference every other result is graded against. The simple heuristics do fail: greedy and SA miss the optimum on all 47 CRAS at p = 7–8.
+- **Classical methods solve every instance exactly in milliseconds to seconds**, including all 47 CRAS (an ILP, 0.2 s at p = 8). They are the reference every other result is graded against. The simple heuristics do fail: greedy and SA miss the optimum on all 47 CRAS at p = 7–8.
 - **Best quantum methods:** BF-DCQO for site selection (P(opt) 0.77, no optimiser), swap-mixer QAOA and BF-DCQO for the route (0.93 with tuned angles; 0.69 with no optimiser and every answer optimal), multi-objective QAOA for the trade-off (non-supported front points that no weighted sum reaches), and the decomposition with BF-DCQO for all 47 CRAS (the exact optimum at p = 4 and at p = 7–8, where greedy and SA miss it).
 - **On hardware the ranking flips:** XY-QAOA is the most hardware-ready (tens to hundreds of CX), BF-DCQO the least (thousands of CX per round on heavy-hex).
 - **None of this is a quantum advantage.** It is a complete quantum workflow on the real instance, verified against exact classical answers; the instances are small enough to enumerate.

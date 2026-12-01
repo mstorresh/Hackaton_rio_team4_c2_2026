@@ -219,7 +219,7 @@ def greedy_fails():
               loc="upper left", bbox_to_anchor=(0, -0.2), ncol=2, frameon=False, fontsize=9)
     style_axes(ax, grid="x")
     fig.text(0.01, 0.01, "Decomposition (kept by area size): optimal in 5 of 5 seeds on each instance, at most 20 qubits.\n"
-             "SA with 1,000 sweeps finds the optimum in 44-70 % of runs; the ILP solves each in ~0.1 s.",
+             "SA with 1,000 sweeps finds the optimum in 44-70 % of runs; the ILP solves each in 0.1-0.2 s.",
              fontsize=8, color=INK2)
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     return fig
