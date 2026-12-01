@@ -26,8 +26,9 @@ Usage (from the repository root):
     python -m src.quantum.bfdcqo                         # small and medium, 10 rounds
     python -m src.quantum.bfdcqo --tier small --n-trot 5 --rounds 15
     python -m src.quantum.bfdcqo --no-cd                 # ablation: same loop without the CD evolution
+    python -m src.quantum.bfdcqo --tier medium --beta 0.1   # a point on the coverage vs route trade-off
 
-Writes results/quantum/<tier>/<variant>/bfdcqo[_nocd].json: one entry per round with the bias field,
+Writes results/quantum/<tier>/<variant>/bfdcqo[_nocd][_beta<b>].json: one entry per round with the bias field,
 metrics, gate counts, and every parameter used (lam, h_x, n_trot, alpha_cvar, shots, seeds).
 """
 import argparse
@@ -42,6 +43,7 @@ from qiskit.circuit.library import PauliEvolutionGate
 from qiskit.quantum_info import SparsePauliOp
 from qiskit_aer import AerSimulator
 
+from src.classical.tradeoff import route_km
 from src.model.instance import DEFAULT_VARIANT, load
 from src.paths import RESULTS
 from src.quantum.qaoa import BASIS, QAOA
@@ -85,8 +87,11 @@ def bias_state(qc, b, hx):
 
 
 class BFDCQO:
-    def __init__(self, inst, lam_pen, hx, n_trot, cd=True):
-        self.q = QAOA(inst, "x", 1, lam=lam_pen)            # E table, F table, metrics, lam = 1.05 lambda_min
+    def __init__(self, inst, lam_pen, hx, n_trot, cd=True, beta=0.0):
+        self.q = QAOA(inst, "x", 1, lam=lam_pen, beta_dist=beta)   # E table, F table, metrics, lam = 1.05 lambda_min
+        if beta:                                                    # target = the QUBO optimum at this beta,
+            E = np.where(self.q.feasible, self.q.E, np.inf)         # not the coverage-only S*
+            self.q.opt = int(np.argmin(E))
         self.inst, self.n, self.hx, self.n_trot, self.cd = inst, inst.n, hx, n_trot, cd
         self.scale = max(abs(c) for U, c in self.q.terms.items() if U)
         self.Hf = ising_op(self.q.terms, self.n, self.scale)
@@ -132,7 +137,7 @@ class BFDCQO:
 
 
 def solve(args, inst):
-    m = BFDCQO(inst, args.lam, args.hx, args.n_trot, cd=not args.no_cd)
+    m = BFDCQO(inst, args.lam, args.hx, args.n_trot, cd=not args.no_cd, beta=args.beta)
     b = np.zeros(inst.n)
     rows, first_seen = [], None
     for r in range(args.rounds):
@@ -151,7 +156,11 @@ def solve(args, inst):
         b = m.new_bias(P, args.shots, seed, args.alpha)
     q = m.q
     return dict(tier=inst.tier, variant=inst.variant, n=inst.n, p=inst.p, sites=inst.sites,
-                F_opt=float(q.F_sorted[0]), opt_set=[inst.sites[j] for j in range(inst.n) if q.opt >> j & 1],
+                F_opt=float(q.F_sorted[0]), beta_distance=args.beta,
+                opt_set=[inst.sites[j] for j in range(inst.n) if q.opt >> j & 1],
+                opt_set_note="the coverage optimum S*" if not args.beta else
+                "the exact QUBO optimum at this beta (coverage vs delivery cost, src.classical.tradeoff)",
+                opt_set_F=float(q.F[q.opt]), opt_set_route_km=float(route_km(inst, np.array([[j for j in range(inst.n) if q.opt >> j & 1]]))[0]),
                 method="BF-DCQO, impulse regime, first-order nested commutator" if not args.no_cd
                 else "ablation: bias-field loop with the CD evolution switched off (product states only)",
                 cd=not args.no_cd, first_round_opt_in_shots=first_seen,
@@ -168,6 +177,8 @@ def main():
     ap.add_argument("--tier", nargs="+", default=["small", "medium"])
     ap.add_argument("--variant", default=DEFAULT_VARIANT)
     ap.add_argument("--lam", type=float, default=None, help="penalty; default 1.05 lambda_min")
+    ap.add_argument("--beta", type=float, default=0.0,
+                    help="delivery-cost weight in the QUBO; P(opt) then refers to the QUBO optimum at this beta")
     ap.add_argument("--hx", type=float, default=0.25,
                     help="transverse field of H_i (swept 1, 0.5, 0.25 on the small tier; 0.25 best)")
     ap.add_argument("--n-trot", type=int, default=3, help="Trotter steps")
@@ -183,7 +194,7 @@ def main():
         out = solve(args, inst)
         folder = RESULTS / "quantum" / tier / args.variant
         folder.mkdir(parents=True, exist_ok=True)
-        name = f"bfdcqo{'_nocd' if args.no_cd else ''}{args.tag}.json"
+        name = f"bfdcqo{'_nocd' if args.no_cd else ''}{f'_beta{args.beta:g}' if args.beta else ''}{args.tag}.json"
         (folder / name).write_text(json.dumps(out, indent=1))
         print(f"-> {folder / name}")
 

@@ -164,6 +164,27 @@ For comparison at depth 4 (Gibbs, optimised angles): medium penalty QAOA P(opt) 
   - The circuits are deeper than QAOA's: 2,280 CX on 20 qubits, against 296 for XY QAOA at depth 4.
   - Greedy still finds the optimum classically in milliseconds. This is a stronger quantum workflow, not an advantage.
 
+## Coverage vs route trade-off
+
+The classical front (`src/classical/tradeoff.py`) shows that swapping SA149 for SA027 halves the delivery route for −4.8 % residents. The quantum methods were run at points on that front, with the delivery-cost weight β in the QUBO. P(opt) there means the exact QUBO optimum at that β, not S*.
+
+```bash
+python -m src.quantum.bfdcqo --tier medium --beta 0.1      # also 0.225, 1.4; small: --beta 0.15
+python -m src.quantum.tsp_qaoa --mixer perm --tier medium --depth 2 --sites SA027 SA026 SA013 SA003
+```
+
+| Tier, β | Target set (exact QUBO optimum) | Residents, route | BF-DCQO: first sampled | P(target), round 10 |
+|---|---|---|---|---|
+| small, 0.15 | SA054 + SA008 + SA026 | 49,271, 68.4 km | round 1 | 0.90 |
+| medium, 0.1 | SA027 + SA026 + SA013 + SA003 | 74,908, 65.4 km | round 3 | 0.77 |
+| medium, 0.225 | SA008 + SA026 + SA013 + SA003 | 74,056, 64.9 km | round 2 | 0.78 |
+| medium, 1.4 | SA026 + SA003 + SA010 + SA073 | 43,154, 30.9 km | round 4 | 0.0002: converges to the 6th-best set (65,750, 58.8 km, off the front) |
+
+**The route for the knee set** (SA027 + SA026 + SA013 + SA003), with the swap mixer: P(optimal tour) 0.48 at depth 1 and 0.82 at depth 2. The exact tour is 65.4 km, against 131.6 km for S*.
+
+- **The full plan, sites and route, can be produced by quantum methods** at the trade-off point: BF-DCQO picks the knee set, and swap-mixer QAOA finds its route. Both are checked against the exact classical answers.
+- **BF-DCQO holds up for small β only.** Its h_x = 0.25 was tuned at β = 0. At β = 1.4 the bias loop locks onto a near-optimal set, even though it sampled the target in round 4.
+
 ## Still to do
 
 - BF-DCQO: HUBO version with the `--three-body` terms, and the route (TSP) Hamiltonian.

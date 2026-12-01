@@ -34,7 +34,7 @@ Usage (from the repository root):
     python -m src.quantum.tsp_qaoa --mixer perm --tier small --depth 6
     python -m src.quantum.tsp_qaoa --tier medium --depth 6 --penalty-scale 0.5
 
-Writes results/quantum/<tier>/<variant>/tsp_qaoa[_perm][_A<s>].json: one entry per depth with angles,
+Writes results/quantum/<tier>/<variant>/tsp_qaoa[_perm][_A<s>][_<sites>].json (sites only with --sites): one entry per depth with angles,
 P(optimal tour), share of valid samples, expected and best-shot tour length against the
 Held-Karp optimum, shots to 99 %, gate counts, and every parameter used (A, eta, depth,
 shots, seeds, versions).
@@ -302,6 +302,8 @@ def main():
         name = ("tsp_qaoa_perm" if args.mixer == "perm" else
                 "tsp_qaoa" + ("" if args.penalty is None and args.penalty_scale == 1 else
                               f"_A{args.penalty:g}km" if args.penalty is not None else f"_A{args.penalty_scale:g}"))
+        if args.sites:                                    # never overwrite the S* route with another set
+            name += "_" + "-".join(args.sites)
         (folder / f"{name}.json").write_text(json.dumps(out, indent=1))
         print(f"-> {folder / name}.json")
 
