@@ -19,8 +19,12 @@ interchange, simulated annealing, ILP on this model) belong to the classical wor
                  p open), k sweeps, linear temperature schedule from max|Q| to 0; RUNS runs, seed 0
     random       a uniformly random valid set
 
+Quantum rows: QAOA at depth QAOA_DEPTH (from summary_<variant>.csv and the scaling run), and the
+last round of BF-DCQO and of its no-CD ablation (src.quantum.bfdcqo), small and medium.
+
 Writes results/quantum/compare_<variant>.csv.
 """
+import json
 import time
 from math import comb
 
@@ -111,6 +115,18 @@ def qaoa_rows(variant):
             rows.append(dict(tier="n22", n=22, p=r.p, method=f"qaoa_{r.mixer}_d{r.depth}", p_opt=r.p_opt,
                              runs_99=r.shots_99, mean_ratio=r.expected_ratio_feasible, p_valid=r.p_feasible,
                              ms_per_run=np.nan, params=f"angles transferred from {r.angles_from}"))
+    for tier in ["small", "medium"]:                       # BF-DCQO and its no-CD ablation: last round
+        for name in ["bfdcqo", "bfdcqo_nocd"]:
+            path = RESULTS / "quantum" / tier / variant / f"{name}.json"
+            if not path.exists():
+                continue
+            run = json.loads(path.read_text())
+            r = run["round_results"][-1]
+            rows.append(dict(tier=tier, n=run["n"], p=run["p"], method=f"{name}_r{r['round']}", p_opt=r["p_opt"],
+                             runs_99=r["shots_99"], mean_ratio=r["expected_ratio_feasible"], p_valid=r["p_feasible"],
+                             ms_per_run=np.nan,
+                             params=f"h_x {run['hx']}, n_trot {run['n_trot']}, {run['rounds']} rounds x "
+                                    f"{run['shots']} shots, optimum first seen in round {run['first_round_opt_in_shots']}"))
     return rows
 
 

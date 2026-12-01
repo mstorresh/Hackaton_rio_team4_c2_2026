@@ -1,6 +1,6 @@
 # Quantum solvers
 
-QAOA for the site-selection QUBO: one qubit per candidate site (10 in the small tier, 20 in the medium tier), simulated exactly with Qiskit Aer (statevector, double precision) and cross-checked against Ket. Every solution is scored with the true objective F(S), never with the QUBO energy ([README, "Scoring solutions"](../../README.md#scoring-solutions-the-true-objective)).
+QAOA and BF-DCQO for the site-selection QUBO, and QAOA for the delivery route. Site selection uses one qubit per candidate site (10 in the small tier, 20 in the medium tier); the route uses n² qubits for n stops. Everything is simulated exactly with Qiskit Aer (statevector, double precision) and cross-checked against Ket. Every solution is scored with the true objective F(S), never with the QUBO energy ([README, "Scoring solutions"](../../README.md#scoring-solutions-the-true-objective)).
 
 ```bash
 python -m src.quantum.check                                    # E table, F(S*), XY weight, Aer == Ket
@@ -11,6 +11,8 @@ python -m src.quantum.qaoa --tier medium --mixer xy --depth 4 --maxiter 120 --re
 python -m src.quantum.scaling                                  # n06-n22, transferred angles
 python -m src.quantum.figures                                  # figures/quantum/, summary CSV
 python -m src.quantum.compare                                  # QAOA vs classical references
+python -m src.quantum.bfdcqo                                   # BF-DCQO, plus --no-cd ablation
+python -m src.quantum.tsp_qaoa --mixer perm                    # route QAOA, swap mixer
 ```
 
 | File | Content |
@@ -20,7 +22,8 @@ python -m src.quantum.compare                                  # QAOA vs classic
 | `scaling.py` | transfers the small-tier angles to n06–n22 → `results/quantum/scaling_<variant>.csv` |
 | `figures.py` | `figures/quantum/depth_sweep.png`, `scaling.png`, `results/quantum/summary_<variant>.csv` |
 | `compare.py` | QAOA vs quick classical references on the same metrics → `results/quantum/compare_<variant>.csv` |
-| `tsp_qaoa.py` | QAOA for the delivery route (TSP) through the open CRAS, against the exact Held-Karp tour → `results/quantum/<tier>/<variant>/tsp_qaoa.json` |
+| `tsp_qaoa.py` | QAOA for the delivery route (TSP) through the open CRAS, penalty (`--mixer x`) or swap mixer (`--mixer perm`), against the exact Held-Karp tour → `results/quantum/<tier>/<variant>/tsp_qaoa[_perm][_A<s>].json` |
+| `bfdcqo.py` | BF-DCQO for site selection, no classical optimiser, plus a no-CD ablation → `results/quantum/<tier>/<variant>/bfdcqo[_nocd].json` |
 
 ## Method
 
@@ -98,27 +101,72 @@ Same instances, same true objective, same metrics. The classical rows are quick 
 
 ## Delivery route: QAOA for the TSP (`tsp_qaoa.py`)
 
-The route from CEASA-RJ through the open CRAS of S* (the same stops and the same `inst.d` road-estimate km as `src/classical/tsp.py`), as a QUBO with position encoding: x[i, t] = 1 if stop i is visited t-th, n stops → n² qubits, the depot fixed at both ends. Penalty A (each stop once, each position once) = the longest valid tour, in km; the script checks that the ground state is the optimal tour. Penalty QAOA with the same circuit, Gibbs objective (η = 5) and angle search as `qaoa.py`. Seed 0, 1,024 shots.
+The route from CEASA-RJ through the open CRAS of S* (the same stops and the same `inst.d` road-estimate km as `src/classical/tsp.py`), with position encoding: x[i, t] = 1 if stop i is visited t-th, n stops → n² qubits, the depot fixed at both ends. Both versions use the Gibbs objective (η = 5) and angle search of `qaoa.py`, seed 0, 1,024 shots, and are scored against the exact Held-Karp tour.
+
+- **Penalty QAOA (`--mixer x`):** \|+⟩ start, X mixer, penalty A (each stop once, each position once) = s × the longest valid tour, in km. The script checks that the ground state is the optimal tour, which rejects s ≤ 0.3. s = 1 is the default; s = 0.5 is the best value from the sweep.
+- **Swap-mixer QAOA (`--mixer perm`, Hadfield et al. 2019):** starts in the equal superposition of the n! tours (loaded exactly, like the Dicke state), has no penalty, and mixes with swaps of two stops at adjacent positions: one 4-qubit term per swap, 8 commuting Pauli strings. Every sample is a valid tour (asserted). Checked against a dense-matrix simulation.
 
 ```bash
-python -m src.quantum.tsp_qaoa --tier small --depth 8     # 3 stops, 9 qubits, ~40 s
-python -m src.quantum.tsp_qaoa --tier medium --depth 4    # 4 stops, 16 qubits, ~6 min
+python -m src.quantum.tsp_qaoa --tier small --depth 8                       # 3 stops, 9 qubits, ~40 s
+python -m src.quantum.tsp_qaoa --tier small --depth 8 --penalty-scale 0.5   # tighter penalty
+python -m src.quantum.tsp_qaoa --tier medium --depth 4                      # 4 stops, 16 qubits, ~6 min
+python -m src.quantum.tsp_qaoa --mixer perm --tier small --depth 6          # swap mixer, ~2.5 min
+python -m src.quantum.tsp_qaoa --mixer perm --tier medium --depth 4          # ~45 min
 ```
 
-| Tier | Qubits | Depth | P(optimal tour) | Valid samples | P(opt \| valid) | Random valid tour | Shots to 99 % | Best shot |
-|---|---|---|---|---|---|---|---|---|
-| small (3 stops) | 9 | 8 | 0.046 | 5.1 % (random bits 1.2 %) | 0.90 | 0.33 | 99 | 135.6 km = optimum |
-| medium (4 stops) | 16 | 4 | 0.024 | 27 % (random bits 0.04 %) | 0.087 | 0.083 | 192 | 131.6 km = optimum |
+| Tier | Method | Depth | P(optimal tour) | Valid samples | Shots to 99 % | CX |
+|---|---|---|---|---|---|---|
+| small (3 stops, 9 qubits) | **swap mixer** | 1 | 0.92 | 100 % | 2 | 128 |
+| | **swap mixer** | 6 | 0.9999 | 100 % | 1 | 768 |
+| | penalty, s = 0.5 | 8 | 0.094 | 10 % | 47 | 480 |
+| | penalty, s = 1 | 8 | 0.046 | 5.1 % | 99 | 480 |
+| | random valid tour (classical) | | 0.33 | 100 % | 11 | |
+| | random bit string | | 0.004 | 1.2 % | 1,177 | |
+| medium (4 stops, 16 qubits) | **swap mixer** | 1 | 0.54 | 100 % | 6 | 378 |
+| | **swap mixer** | 4 | 0.93 | 100 % | 2 | 1,512 |
+| | penalty, s = 1 | 4 | 0.024 | 27 % | 192 | 672 |
+| | random valid tour (classical) | | 0.083 | 100 % | 53 | |
+| | random bit string | | 0.00003 | 0.04 % | 150,000 | |
 
 - On both tiers the best shot is the exact Held-Karp tour (small: CEASA → SA026 → SA054 → SA149 → CEASA, medium: CEASA → SA003 → SA026 → SA013 → SA149 → CEASA).
-- **Small tier:** among valid samples QAOA strongly prefers the optimal tour (90 %, against 1 in 3 at random). Only 5 % of samples are valid, though.
-- **Medium tier:** depth 4 mostly learns the constraints (valid share 0.04 % → 27 %) and has no preference among valid tours yet (8.7 % against 8.3 % at random).
-- **Context:** 3–4 stops have 3–12 distinct tours, solved exactly in microseconds. Sampling random permutations needs fewer shots (11 and 53 to 99 %) than QAOA on bit strings, because QAOA spends most of its samples on invalid assignments. This is the case for a constraint-preserving mixer, as with XY for site selection. The run shows the routing half of the plan as a verified quantum workflow, not an advantage.
+- **The swap mixer is what makes route QAOA useful.** Penalty QAOA spends 90–95 % of its samples on invalid assignments and needs more shots than drawing random tours (a classical shortcut). With the swap mixer every sample is a tour. One depth-1 layer gives P(opt) 0.92 on the small route and 0.54 on the medium route, and depth 4 gives 0.93 on the medium route. That beats random tours on both: 2 shots to 99 % against 11 and 53.
+- **Penalty version:** halving A (s = 0.5) doubles P(opt) on the small route. On the medium route penalty QAOA at depth 4 mostly learns the constraints (valid share 0.04 % → 27 %) and has no preference among valid tours (8.7 % against 8.3 % at random).
+- **Cost:** the swap mixer needs the tour superposition as its start state. It is loaded exactly in simulation; on hardware it needs a permutation-state preparation, not counted in the CX column.
+- **Context:** 3–4 stops have 3–12 distinct tours, solved exactly in microseconds. This is the routing half of the plan as a verified quantum workflow, not an advantage.
+
+## BF-DCQO (`bfdcqo.py`)
+
+Bias-field digitized counterdiabatic optimisation (Cadavid et al. 2025) for site selection, on the same penalty Ising Hamiltonian as penalty QAOA (λ = 1.05 λ_min), normalised to max |coefficient| = 1. No classical optimiser and no variational angles.
+
+- **Evolution:** impulse regime, only the first-order counterdiabatic term A(λ) = α(λ) O with O = i[H_i, H_f] = −2h_x(Σ h_j Y_j + Σ J_jk (Y_j Z_k + Z_j Y_k)). α(λ) is the variational value that minimises ‖∂_λH + i[A, H]‖, computed in Pauli algebra (checked against dense matrices). λ(t) = sin²(πt/2T), 3 Trotter steps.
+- **Bias-field loop:** start in the ground state of H_i = −Σ(h_x X_j + b_j Z_j), a product state Ry(θ_j)\|0⟩ with θ_j = atan2(h_x, b_j). After each round, set b_j = ⟨z_j⟩ over the best 10 % of the 1,024 shots by energy. 10 rounds, seed 0 (+ round).
+- **h_x = 0.25** was chosen on the small tier (swept 1, 0.5, 0.25: final P(opt) 0.31, 0.68, 0.90). 3 or 5 Trotter steps gave the same result. The medium tier is out of sample.
+- **Ablation (`--no-cd`):** the same bias-field loop with the counterdiabatic evolution switched off, so only product states are sampled. It isolates what the quantum evolution adds.
+
+```bash
+python -m src.quantum.bfdcqo            # small and medium, ~10 s and ~3.5 min
+python -m src.quantum.bfdcqo --no-cd    # ablation
+```
+
+| Tier | Method | Optimum first sampled | P(opt), round 3 | P(opt), round 10 | Valid, round 10 | E[F/F* \| valid], round 10 | CX per circuit |
+|---|---|---|---|---|---|---|---|
+| small (N = 10) | **BF-DCQO** | round 1 | 0.57 | 0.90 | 91 % | 0.999 | 540 |
+| | no CD | round 2 | 0.020 | 0.0002 (stuck on the 2nd best set) | 87 % | 0.92 | 0 |
+| medium (N = 20) | **BF-DCQO** | round 2 | 0.028 | 0.77 (from round 6) | 79 % | 0.997 | 2,280 |
+| | no CD | round 4 | 0.0002 | 0.043 | 26 % | 0.92 | 0 |
+
+For comparison at depth 4 (Gibbs, optimised angles): medium penalty QAOA P(opt) 0.027 (1,520 CX), XY QAOA 0.020 (296 CX). Random bit strings: 2⁻²⁰.
+
+- **BF-DCQO is the strongest quantum method here.** On the medium tier it samples the optimum in round 2 and holds 77 % of its probability on it from round 6, without any angle optimisation.
+- **The counterdiabatic evolution does the work, not the feedback loop alone.** Without it the loop finds the optimum later and stalls at P(opt) 0.043 (medium), or converges to the second-best set (small).
+- **Caveats:**
+  - Once the bias locks onto one bit string, P(opt) mostly reflects how far h_x lets the product state tilt toward it. The fair figures are "optimum first sampled" and the total shots, 1,024 per round.
+  - The circuits are deeper than QAOA's: 2,280 CX on 20 qubits, against 296 for XY QAOA at depth 4.
+  - Greedy still finds the optimum classically in milliseconds. This is a stronger quantum workflow, not an advantage.
 
 ## Still to do
 
-- BF-DCQO (bias-field digitised counterdiabatic optimisation) on the same Hamiltonian, compared on the same metrics; HUBO version with `--three-body` terms.
+- BF-DCQO: HUBO version with the `--three-body` terms, and the route (TSP) Hamiltonian.
 - A warm start from the greedy solution, and noise-model runs.
 - Decomposition of `all47` (47 qubits cannot be simulated): sub-QUBOs by Planning Area, then merge and repair.
 - Re-optimised (rather than transferred) angles along the scaling series, at least for penalty QAOA.
-- TSP with a permutation-preserving mixer (Hadfield et al. 2019), so every sample is a valid tour.

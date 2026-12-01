@@ -58,7 +58,8 @@ Outputs: figures in [`figures/`](figures/) (`eda/`, `network/`, `classical/`, `r
 - [x] Classical solvers: brute force and ILP, exact ([docs/classical_report.md](docs/classical_report.md), [docs/classical.md](docs/classical.md), `src/classical/`)
 - [x] Delivery route (TSP) from CEASA-RJ: exact Held-Karp (`src/classical/tsp.py`), map in `figures/route/`; QAOA version on 9 and 16 qubits (`src/quantum/tsp_qaoa.py`)
 - [x] QAOA: penalty and XY-mixer, depth sweep, scaling N = 6–22 (Qiskit Aer, cross-checked with Ket; [src/quantum/README.md](src/quantum/README.md))
-- [ ] BF-DCQO, all-47 decomposition, and benchmarking against the classical baselines
+- [x] BF-DCQO (no classical optimiser, with a no-CD ablation) and route QAOA with a swap mixer ([src/quantum/README.md](src/quantum/README.md))
+- [ ] all-47 decomposition, and benchmarking against the classical baselines
 
 ## Scoring solutions: the true objective
 
