@@ -1,0 +1,32 @@
+{
+ "python": "3.11.18",
+ "platform": "Windows-10-10.0.26200-SP0",
+ "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+ "cpu_count": 16,
+ "qiskit": "2.6.2",
+ "qiskit_aer": "0.18.4",
+ "ket": [
+  "Ket v0.10.5",
+  "libket v0.7.2 [rustc 1.99.1 (58cf8f9c3 2026-10-13) x86_64-pc-windows-gnu]",
+  "kbw v0.5.2  [rustc 1.99.1 (58cf8f9c3 2026-10-13) x86_64-pc-windows-gnu]"
+ ],
+ "numpy": "2.4.6",
+ "scipy": "1.17.1",
+ "depth": 3,
+ "angles": [
+  0.31,
+  0.52,
+  0.17,
+  0.17,
+  0.29,
+  0.41
+ ],
+ "repeats": 3,
+ "min_n": 6,
+ "max_n": 22,
+ "simulators": {
+  "qiskit": "AerSimulator(method='statevector', precision='double'), default threads",
+  "ket": "Process(simulator='dense', precision='double') + ket.dump"
+ },
+ "date": "2026-12-01 14:57"
+}

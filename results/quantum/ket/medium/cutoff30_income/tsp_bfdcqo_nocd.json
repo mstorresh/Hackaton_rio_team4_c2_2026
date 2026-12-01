@@ -1,0 +1,2166 @@
+{
+ "tier": "medium",
+ "variant": "cutoff30_income",
+ "stops": [
+  "SA149",
+  "SA026",
+  "SA013",
+  "SA003"
+ ],
+ "n_stops": 4,
+ "qubits": 16,
+ "distance": "inst.d (detour factor x straight-line km)",
+ "optimal_route": [
+  "CEASA",
+  "SA003",
+  "SA026",
+  "SA013",
+  "SA149",
+  "CEASA"
+ ],
+ "optimal_km": 131.5782441340109,
+ "exact_solver": "Held-Karp (src.classical.tsp)",
+ "optimal_bitstrings": 2,
+ "method": "ablation: bias-field loop with the CD evolution switched off (product states only)",
+ "cd": false,
+ "first_round_opt_in_shots": 4,
+ "answer": {
+  "route": [
+   "CEASA",
+   "SA149",
+   "SA013",
+   "SA026",
+   "SA003",
+   "CEASA"
+  ],
+  "km": 131.5782441340109,
+  "energy": 131.57824413401067,
+  "valid": true,
+  "found_in_round": 4,
+  "stop_round": 9,
+  "shots_used": 9216,
+  "is_optimal": true
+ },
+ "answer_rule": "stop when the bias field repeats (the next round would be identical) or after --rounds; answer = lowest-energy shot seen up to then (uses only the energy, never the exact tour)",
+ "penalty_A": 158.16300639676183,
+ "penalty_rule": "1.0 x longest valid tour (km)",
+ "longest_tour_km": 158.16300639676183,
+ "hamiltonian_scale": 393.27405604875764,
+ "hx": 0.5,
+ "n_trot": 3,
+ "schedule": "lam = sin^2(pi t / 2T), midpoint per Trotter step",
+ "rounds": 25,
+ "alpha_cvar": 0.1,
+ "shots": 1024,
+ "seed": 0,
+ "simulator": "ket dense statevector, double precision",
+ "ket": [
+  "Ket v0.10.5",
+  "libket v0.7.2 [rustc 1.99.1 (58cf8f9c3 2026-10-13) x86_64-pc-windows-gnu]",
+  "kbw v0.5.2  [rustc 1.99.1 (58cf8f9c3 2026-10-13) x86_64-pc-windows-gnu]"
+ ],
+ "round_results": [
+  {
+   "round": 1,
+   "bias": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cd_angles": [
+    -0.16689914200424497,
+    -0.21196039886523688,
+    -0.036991285141877474
+   ],
+   "seconds": 1.98,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": null,
+   "best_so_far": null,
+   "energy": 2918.898226185791,
+   "p_opt": 3.0517578125000014e-05,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 150899.914057653,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.00036621093750000016,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.87062526538637,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_valid": 0,
+   "shots_opt": 0,
+   "most_likely_route": [
+    "CEASA",
+    "SA003",
+    "SA013",
+    "SA026",
+    "SA149",
+    "CEASA"
+   ],
+   "most_likely_km": 137.2079033549322
+  },
+  {
+   "round": 2,
+   "bias": [
+    0.49019607843137253,
+    0.47058823529411764,
+    0.35294117647058826,
+    0.49019607843137253,
+    0.29411764705882354,
+    0.5098039215686274,
+    0.5098039215686274,
+    0.4117647058823529,
+    0.3333333333333333,
+    0.29411764705882354,
+    0.35294117647058826,
+    0.47058823529411764,
+    0.29411764705882354,
+    0.45098039215686275,
+    0.27450980392156865,
+    0.4117647058823529
+   ],
+   "cd_angles": [
+    -0.1062286365947619,
+    -0.13890242944748418,
+    -0.0355650368430496
+   ],
+   "seconds": 1.87,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": null,
+   "best_so_far": null,
+   "energy": 927.8181960146868,
+   "p_opt": 0.00015240737764170178,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 30213.88673810198,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.0025099556917715722,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 145.10505418047737,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 1,
+   "shots_valid": 0,
+   "shots_opt": 0,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA003",
+    "SA149",
+    "CEASA"
+   ],
+   "most_likely_km": 142.974036899021
+  },
+  {
+   "round": 3,
+   "bias": [
+    0.7254901960784313,
+    0.5882352941176471,
+    0.47058823529411764,
+    0.8235294117647058,
+    0.45098039215686275,
+    0.803921568627451,
+    0.6862745098039216,
+    0.47058823529411764,
+    0.6470588235294118,
+    0.3333333333333333,
+    0.6274509803921569,
+    0.7450980392156863,
+    0.5686274509803921,
+    0.5882352941176471,
+    0.6666666666666666,
+    0.37254901960784315
+   ],
+   "cd_angles": [
+    -0.077636038146137,
+    -0.11529604473371595,
+    -0.03489364447786821
+   ],
+   "seconds": 1.9,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA149",
+    "SA013",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA026",
+    "SA149",
+    "SA013",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 900.29421525345,
+   "p_opt": 9.90478104200826e-05,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 46492.114229286875,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.0013591801672286174,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.58581606201452,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 2,
+   "shots_valid": 2,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA149",
+    "SA013",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.22479161539718,
+   "best_shot_ratio": 1.096114274549111,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 4,
+   "bias": [
+    0.803921568627451,
+    0.6862745098039216,
+    0.49019607843137253,
+    0.9019607843137255,
+    0.5686274509803921,
+    0.8823529411764706,
+    0.7843137254901961,
+    0.43137254901960786,
+    0.7450980392156863,
+    0.0784313725490196,
+    0.6666666666666666,
+    0.9215686274509803,
+    0.7058823529411765,
+    0.6862745098039216,
+    0.7450980392156863,
+    0.27450980392156865
+   ],
+   "cd_angles": [
+    -0.06990277253661809,
+    -0.10956739862897046,
+    -0.03472315774802758
+   ],
+   "seconds": 1.9,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 878.819350251515,
+   "p_opt": 0.0001890029099909714,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 24363.3020106136,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.0016961829824918427,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 142.86754106225644,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 3,
+   "shots_valid": 4,
+   "shots_opt": 1,
+   "best_shot_route": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 131.5782441340109,
+   "best_shot_ratio": 1.0,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 5,
+   "bias": [
+    0.6470588235294118,
+    0.7843137254901961,
+    0.37254901960784315,
+    0.9411764705882353,
+    0.49019607843137253,
+    0.7647058823529411,
+    0.7843137254901961,
+    0.5882352941176471,
+    0.8627450980392157,
+    -0.45098039215686275,
+    0.8431372549019608,
+    0.9215686274509803,
+    0.8431372549019608,
+    0.803921568627451,
+    0.8823529411764706,
+    -0.29411764705882354
+   ],
+   "cd_angles": [
+    -0.06624900087563176,
+    -0.11035390427776999,
+    -0.0348338373369441
+   ],
+   "seconds": 1.88,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 736.7366506777571,
+   "p_opt": 0.0016077253153224716,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 2862.097912525565,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.009214365144138488,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 142.11768324104798,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 4,
+   "shots_valid": 11,
+   "shots_opt": 1,
+   "best_shot_route": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 131.5782441340109,
+   "best_shot_ratio": 1.0,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 6,
+   "bias": [
+    0.6470588235294118,
+    0.8823529411764706,
+    0.7058823529411765,
+    0.9803921568627451,
+    -0.0784313725490196,
+    0.9803921568627451,
+    0.4117647058823529,
+    0.9803921568627451,
+    0.9411764705882353,
+    -0.9019607843137255,
+    0.9411764705882353,
+    1.0,
+    0.9019607843137255,
+    1.0,
+    0.9411764705882353,
+    -0.8627450980392157
+   ],
+   "cd_angles": [
+    -0.05600778545892235,
+    -0.10626092889354605,
+    -0.03484732907568973
+   ],
+   "seconds": 1.87,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA149",
+    "SA013",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 602.2504858779056,
+   "p_opt": 0.0035355802972128186,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1300.217791531133,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.02253590186011786,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 142.3697604387089,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 5,
+   "shots_valid": 20,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA149",
+    "SA013",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.22479161539718,
+   "best_shot_ratio": 1.096114274549111,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 7,
+   "bias": [
+    1.0,
+    0.9803921568627451,
+    0.6274509803921569,
+    1.0,
+    -0.4117647058823529,
+    1.0,
+    0.4117647058823529,
+    1.0,
+    1.0,
+    -0.9803921568627451,
+    0.9803921568627451,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.05131088298038335,
+    -0.10297099427659699,
+    -0.03479423623525327
+   ],
+   "seconds": 1.9,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 549.8733308584219,
+   "p_opt": 0.0008093921974212695,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 5687.361769404681,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.03673690730460521,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.10083611890485,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 6,
+   "shots_valid": 39,
+   "shots_opt": 1,
+   "best_shot_route": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 131.5782441340109,
+   "best_shot_ratio": 1.0,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 8,
+   "bias": [
+    0.9803921568627451,
+    1.0,
+    0.2549019607843137,
+    1.0,
+    -0.6470588235294118,
+    1.0,
+    0.6470588235294118,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.051112413531427744,
+    -0.1042968322197772,
+    -0.03488112469910568
+   ],
+   "seconds": 1.9,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 516.1024116451836,
+   "p_opt": 0.0002254583578349269,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 20423.51001596545,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.10829746226568515,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.3581325213405,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 7,
+   "shots_valid": 105,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 9,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.94,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 8,
+   "shots_valid": 474,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 10,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.88,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 9,
+   "shots_valid": 445,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 11,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.89,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 10,
+   "shots_valid": 441,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 12,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.98,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 11,
+   "shots_valid": 440,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 13,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.97,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 12,
+   "shots_valid": 403,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 14,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.91,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 13,
+   "shots_valid": 440,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 15,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.93,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 14,
+   "shots_valid": 420,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 16,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.9,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 15,
+   "shots_valid": 437,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 17,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.99,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 16,
+   "shots_valid": 399,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 18,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.93,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 17,
+   "shots_valid": 431,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 19,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.91,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 18,
+   "shots_valid": 400,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 20,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.91,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 19,
+   "shots_valid": 414,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 21,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.91,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 20,
+   "shots_valid": 434,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 22,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.92,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 21,
+   "shots_valid": 436,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 23,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.94,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 22,
+   "shots_valid": 429,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 24,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.94,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 23,
+   "shots_valid": 437,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  },
+  {
+   "round": 25,
+   "bias": [
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    -1.0
+   ],
+   "cd_angles": [
+    -0.047064932950634714,
+    -0.10669336547177344,
+    -0.03517091152281951
+   ],
+   "seconds": 1.94,
+   "gates": {
+    "cx": 0,
+    "cnot_depth": 0,
+    "total": 16,
+    "ops": {
+     "ry": 16
+    },
+    "cd_terms": 184,
+    "initial_state": "Ry product state (no entangling gates)"
+   },
+   "lowest_energy_shot": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_so_far": [
+    "CEASA",
+    "SA149",
+    "SA013",
+    "SA026",
+    "SA003",
+    "CEASA"
+   ],
+   "energy": 427.9851871457763,
+   "p_opt": 4.0501171871232545e-06,
+   "p_opt_random": 3.0517578125e-05,
+   "p_opt_random_valid": 0.08333333333333333,
+   "shots_99": 1137043.8551466512,
+   "shots_99_random_valid": 52.92606950165777,
+   "p_valid": 0.41994460152246516,
+   "p_valid_random": 0.0003662109375,
+   "expected_km_valid": 144.38535904232685,
+   "mean_km_random_valid": 144.87062526538637,
+   "shots": 1024,
+   "shot_seed": 24,
+   "shots_valid": 422,
+   "shots_opt": 0,
+   "best_shot_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "best_shot_km": 144.38534176256564,
+   "best_shot_ratio": 1.0973344621889836,
+   "most_likely_route": [
+    "CEASA",
+    "SA026",
+    "SA013",
+    "SA149",
+    "SA003",
+    "CEASA"
+   ],
+   "most_likely_km": 144.38534176256564
+  }
+ ]
+}

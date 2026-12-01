@@ -35,6 +35,7 @@ python -m src.quantum.ket.qaoa --tier small --mixer xy --depth 5      # any of t
 | `qiskit/vrp_bfdcqo.py` | BF-DCQO on a 4-stop window (16 qubits) of each truck route of the vehicle-routing plan (`src/classical/vrp.py`), against Held–Karp and OR-Tools → `results/quantum/vrp/<variant>/vrp_bfdcqo.json` |
 | `qiskit/route_tuning.py` | sweep of h_x × penalty × seeds for the route BF-DCQO on the 7 route instances → `results/quantum/route_tuning_<variant>.csv` |
 | `qiskit/hardware.py` | compiles the main circuits for all-to-all and IBM heavy-hex targets: CX, depth, routing overhead → `results/quantum/hardware_resources.csv` |
+| `qiskit_vs_ket.py` | Qiskit vs Ket: time per simulation and CNOT counts of every method (small, medium, n06–n22), distribution check on the medium tier, every run of both versions side by side → `results/quantum/qiskit_vs_ket/`, `figures/quantum/qiskit_vs_ket_time.png`; report in [docs/qiskit_vs_ket.md](../../docs/qiskit_vs_ket.md) |
 | `tradeoff_figure.py` | BF-DCQO picks at each β on the exact coverage vs route front → `figures/quantum/tradeoff.png` (Qiskit results) |
 
 ## Qiskit and Ket
@@ -54,18 +55,19 @@ The two folders hold the same six scripts; `qiskit/` also has the decomposition,
 | Gate counts | transpiled to {cx, rz, sx, x}: `cx`, `depth` | `ket.qulib.gate_count`: `cx` (CNOT), `cnot_depth`, plus the initial state's own CNOTs |
 | Results | `results/quantum/<tier>/<variant>/` | `results/quantum/ket/<tier>/<variant>/`, `figures/quantum/ket/` |
 
-**Same results.** `python -m src.quantum.check` runs both versions with the same angles (or bias field) and compares the full output distributions: site QAOA with both mixers, BF-DCQO, route QAOA with both mixers, and route BF-DCQO. The largest difference is 1.1 × 10⁻¹⁴, i.e. rounding error.
+**Same results.** `python -m src.quantum.check` runs both versions with the same angles (or bias field) and compares the full output distributions: site QAOA with both mixers, BF-DCQO (also with the 3-body terms, on the medium tier), route QAOA with both mixers, and route BF-DCQO. The largest difference is 1.1 × 10⁻¹⁴, i.e. rounding error.
 
 **What differs:**
 - **Gate counts.** Ket decomposes gates its own way, so its counts are not the transpiler's. The X-mixer QAOA and BF-DCQO have the same CNOT count in both, e.g. 540 CNOT per BF-DCQO round in the small tier and 2,280 in medium. The XY mixer costs 4 CNOT per ring edge in Ket (RXX and RYY separately), against 2 CX for Qiskit's fused XX+YY gate. The swap mixer applies its 8 commuting Pauli strings one by one: 608 against 256 CNOT on the small route. Ket also counts the initial states that the Qiskit version loads exactly: the Dicke state costs 126 CNOT (small) and 382 (medium).
-- **Speed.** `ket.dump` returns the state as a Python dictionary, which takes about 4 s for a full 20-qubit state (penalty QAOA, medium tier). The XY mixer stays in the C(N, p) feasible states and is fast. A BF-DCQO round on the medium tier takes about 14 s in Ket and 2 s in Aer. Optimising angles on the medium tier is therefore slower with Ket.
+- **Speed.** `ket.dump` returns the state as a Python dictionary, which takes about 4 s for a full 20-qubit state (penalty QAOA, medium tier). The XY mixer stays in the C(N, p) feasible states and is fast. A BF-DCQO round on the medium tier takes about 11 s in Ket and 1.2 s in Aer on the same machine. Optimising angles on the medium tier is therefore slower with Ket. Timing for every method: [docs/qiskit_vs_ket.md](../../docs/qiskit_vs_ket.md).
 
-**Ket runs, small tier** (`results/quantum/ket/small/cutoff30_income/`, `figures/quantum/ket/pareto.png`, same settings as the Qiskit runs; medium tier and scaling not run yet):
+**Ket runs** (`results/quantum/ket/<tier>/cutoff30_income/`, `figures/quantum/ket/pareto.png`, same settings as the Qiskit runs). Small tier: every run. Medium tier: the runs without a classical optimiser. The medium variational runs and the scaling study were not run with Ket. The full comparison, with gate counts and timing, is in [docs/qiskit_vs_ket.md](../../docs/qiskit_vs_ket.md) (`python -m src.quantum.qiskit_vs_ket`).
 
 | Run | Ket compared with Qiskit |
 |---|---|
-| BF-DCQO with and without CD, sites and route | identical: same P(opt) in every round (to 1e-15), same answer, same stopping round |
-| Multi-objective QAOA (`pareto.py`, transferred angles) | identical: same non-dominated sets, all 7 front points, HV share 1.000 |
+| BF-DCQO with and without CD, sites (also with the 3-body terms) and route (tuned h_x = 0.5, A = 1.0), small and medium | identical: same P(opt) in every round (to 1e-14), same answer, same stopping round |
+| Site QAOA with transferred angles (medium, X and XY, depths 1–5) | identical (to 1e-15) |
+| Multi-objective QAOA (`pareto.py`, transferred angles) | small: identical, with the same non-dominated sets, all 7 front points and HV share 1.000. Medium: the Ket script takes its angles from the Ket small-tier run, whose depth-3 angles differ, so it reaches HV 0.9997 (12/14 front points) against 0.9965 (11/14). With the Qiskit angles it is identical |
 | Variational QAOA: sites (X, XY; depths 1–5), route (X, depth 8; swap, depth 6) | the same at depth 1. At greater depth COBYLA's path drifts with 1e-16 rounding differences, so the angles found differ a little: P(opt) within 0.01 of a Qiskit run in the same environment |
 
 **The variational runs depend on the environment.** Re-running the Qiskit QAOA here (Python 3.11, qiskit 2.6.2, scipy 1.17.1) gives P(opt) at depth 5 of 0.305 (X mixer) and 0.430 (XY), against 0.162 and 0.471 in the committed Qiskit results: COBYLA lands on other angles. Ket gives 0.304 and 0.430. The sensitive part is the optimiser, not the simulator, so the scipy version should be recorded with each variational result.

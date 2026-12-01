@@ -1,0 +1,422 @@
+{
+ "tier": "medium",
+ "variant": "cutoff30_income",
+ "n": 20,
+ "p": 4,
+ "sites": [
+  "SA146",
+  "SA149",
+  "SA043",
+  "SA066",
+  "SA015",
+  "SA054",
+  "SA008",
+  "SA027",
+  "SA026",
+  "SA056",
+  "SA013",
+  "SA045",
+  "SA053",
+  "SA003",
+  "SA007",
+  "SA010",
+  "SA123",
+  "SA050",
+  "SA073",
+  "SA002"
+ ],
+ "F_opt": 78708.907015833,
+ "opt_set": [
+  "SA149",
+  "SA026",
+  "SA013",
+  "SA003"
+ ],
+ "mixer": "xy",
+ "objective": "gibbs",
+ "alpha": null,
+ "eta": 5.0,
+ "lam": null,
+ "beta_distance": 0.0,
+ "three_body": false,
+ "optimizer": "COBYLA",
+ "maxiter": 300,
+ "angles_from": "results/quantum/small/cutoff30_income/qaoa_xy_gibbs.json",
+ "refine": false,
+ "grid": 16,
+ "shots": 1024,
+ "seed": 0,
+ "simulator": "ket dense statevector, double precision",
+ "ket": [
+  "Ket v0.10.5",
+  "libket v0.7.2 [rustc 1.99.1 (58cf8f9c3 2026-10-13) x86_64-pc-windows-gnu]",
+  "kbw v0.5.2  [rustc 1.99.1 (58cf8f9c3 2026-10-13) x86_64-pc-windows-gnu]"
+ ],
+ "depths": [
+  {
+   "depth": 1,
+   "gammas": [
+    1.8274136092093156
+   ],
+   "betas": [
+    2.5608068998100646
+   ],
+   "gammas_scaled": [
+    0.9730920096949075
+   ],
+   "sigma": 0.5324968604759075,
+   "loss": 26.649716655422868,
+   "note": "transferred from results/quantum/small/cutoff30_income/qaoa_xy_gibbs.json",
+   "evaluations": 2,
+   "seconds": 1.5,
+   "gates": {
+    "cx": 114,
+    "cnot_depth": 20,
+    "total": 350,
+    "ops": {
+     "rz": 76,
+     "cnot": 114,
+     "h": 80,
+     "rx": 80
+    },
+    "initial_state": "Dicke |D^20_4> by ket.qulib.prepare.dicke (Bartschi-Eidenbenz, arXiv:1904.07358)",
+    "initial_state_cx": 382,
+    "initial_state_ops": {
+     "x": 4,
+     "cnot": 382,
+     "p": 121,
+     "rz": 57,
+     "ry": 38,
+     "h": 510,
+     "rx": 204
+    }
+   },
+   "energy": -1.9356666514961338,
+   "p_opt": 0.0038866197462821763,
+   "p_opt_random": 0.0002063983488132095,
+   "shots_99": 1182.5739086854237,
+   "shots_99_random": 22309.74688680284,
+   "p_feasible": 1.0000000000000138,
+   "p_feasible_random": 1.0,
+   "expected_ratio_feasible": 0.5762354997149192,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 1024,
+   "shots_opt": 7,
+   "best_set": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.5725483812642341,
+   "most_likely_set": [
+    "SA054",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "most_likely_ratio": 0.9455162951840197
+  },
+  {
+   "depth": 2,
+   "gammas": [
+    1.0543685652943886,
+    2.2284681249230367
+   ],
+   "betas": [
+    2.3650985548353485,
+    2.6610139109924065
+   ],
+   "gammas_scaled": [
+    0.5614479508037488,
+    1.1866522801921495
+   ],
+   "sigma": 0.5324968604759075,
+   "loss": 26.507761857875387,
+   "note": "transferred from results/quantum/small/cutoff30_income/qaoa_xy_gibbs.json",
+   "evaluations": 2,
+   "seconds": 1.6,
+   "gates": {
+    "cx": 228,
+    "cnot_depth": 38,
+    "total": 700,
+    "ops": {
+     "rz": 152,
+     "cnot": 228,
+     "h": 160,
+     "rx": 160
+    },
+    "initial_state": "Dicke |D^20_4> by ket.qulib.prepare.dicke (Bartschi-Eidenbenz, arXiv:1904.07358)",
+    "initial_state_cx": 382,
+    "initial_state_ops": {
+     "x": 4,
+     "cnot": 382,
+     "p": 121,
+     "rz": 57,
+     "ry": 38,
+     "h": 510,
+     "rx": 204
+    }
+   },
+   "energy": -2.000463221393848,
+   "p_opt": 0.004320406921446269,
+   "p_opt_random": 0.0002063983488132095,
+   "shots_99": 1063.6069671534976,
+   "shots_99_random": 22309.74688680284,
+   "p_feasible": 1.0000000000000187,
+   "p_feasible_random": 1.0,
+   "expected_ratio_feasible": 0.5955459487920498,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 1024,
+   "shots_opt": 6,
+   "best_set": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.5937429840531379,
+   "most_likely_set": [
+    "SA149",
+    "SA054",
+    "SA026",
+    "SA003"
+   ],
+   "most_likely_ratio": 0.9319609953382288
+  },
+  {
+   "depth": 3,
+   "gammas": [
+    0.7206055907280724,
+    1.5409830927307053,
+    2.541432800874666
+   ],
+   "betas": [
+    2.4444999271069263,
+    2.4745362710974175,
+    2.749111093114095
+   ],
+   "gammas_scaled": [
+    0.3837202147040853,
+    0.8205686589255549,
+    1.353304987576252
+   ],
+   "sigma": 0.5324968604759075,
+   "loss": 25.937709272175088,
+   "note": "transferred from results/quantum/small/cutoff30_income/qaoa_xy_gibbs.json",
+   "evaluations": 2,
+   "seconds": 2.0,
+   "gates": {
+    "cx": 342,
+    "cnot_depth": 58,
+    "total": 1050,
+    "ops": {
+     "rz": 228,
+     "cnot": 342,
+     "h": 240,
+     "rx": 240
+    },
+    "initial_state": "Dicke |D^20_4> by ket.qulib.prepare.dicke (Bartschi-Eidenbenz, arXiv:1904.07358)",
+    "initial_state_cx": 382,
+    "initial_state_ops": {
+     "x": 4,
+     "cnot": 382,
+     "p": 121,
+     "rz": 57,
+     "ry": 38,
+     "h": 510,
+     "rx": 204
+    }
+   },
+   "energy": -2.182000255875148,
+   "p_opt": 0.008289264113565764,
+   "p_opt_random": 0.0002063983488132095,
+   "shots_99": 553.2526057975911,
+   "shots_99_random": 22309.74688680284,
+   "p_feasible": 1.0000000000000324,
+   "p_feasible_random": 1.0,
+   "expected_ratio_feasible": 0.6495261451190801,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 1024,
+   "shots_opt": 10,
+   "best_set": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.6428582251854968,
+   "most_likely_set": [
+    "SA149",
+    "SA054",
+    "SA026",
+    "SA003"
+   ],
+   "most_likely_ratio": 0.9319609953382288
+  },
+  {
+   "depth": 4,
+   "gammas": [
+    0.6956090862351378,
+    1.2742511281002038,
+    2.5625750314657125,
+    3.271224702657988
+   ],
+   "betas": [
+    2.4864494563416475,
+    2.4591732658586416,
+    2.6466161706565154,
+    2.918830953068515
+   ],
+   "gammas_scaled": [
+    0.3704096545387257,
+    0.6785347251712419,
+    1.3645631589894418,
+    1.7419168840766126
+   ],
+   "sigma": 0.5324968604759075,
+   "loss": 25.679114349083743,
+   "note": "transferred from results/quantum/small/cutoff30_income/qaoa_xy_gibbs.json",
+   "evaluations": 2,
+   "seconds": 2.59,
+   "gates": {
+    "cx": 456,
+    "cnot_depth": 76,
+    "total": 1400,
+    "ops": {
+     "rz": 304,
+     "cnot": 456,
+     "h": 320,
+     "rx": 320
+    },
+    "initial_state": "Dicke |D^20_4> by ket.qulib.prepare.dicke (Bartschi-Eidenbenz, arXiv:1904.07358)",
+    "initial_state_cx": 382,
+    "initial_state_ops": {
+     "x": 4,
+     "cnot": 382,
+     "p": 121,
+     "rz": 57,
+     "ry": 38,
+     "h": 510,
+     "rx": 204
+    }
+   },
+   "energy": -2.24570692624655,
+   "p_opt": 0.011397130792398884,
+   "p_opt_random": 0.0002063983488132095,
+   "shots_99": 401.7570098038036,
+   "shots_99_random": 22309.74688680284,
+   "p_feasible": 1.0000000000000369,
+   "p_feasible_random": 1.0,
+   "expected_ratio_feasible": 0.6685126717479698,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 1024,
+   "shots_opt": 14,
+   "best_set": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.6630833963872461,
+   "most_likely_set": [
+    "SA149",
+    "SA054",
+    "SA026",
+    "SA003"
+   ],
+   "most_likely_ratio": 0.9319609953382288
+  },
+  {
+   "depth": 5,
+   "gammas": [
+    0.6907301834215154,
+    1.5641479730499974,
+    2.025058471674727,
+    2.8907062423227528,
+    2.9595481925353084
+   ],
+   "betas": [
+    2.1784848116644326,
+    2.019335373198117,
+    2.3569917537879292,
+    2.6779251733105163,
+    2.862069477527021
+   ],
+   "gammas_scaled": [
+    0.3678116541079047,
+    0.832903884968878,
+    1.0783372784469314,
+    1.5392919985949738,
+    1.5759501209521984
+   ],
+   "sigma": 0.5324968604759075,
+   "loss": 25.477638680116254,
+   "note": "transferred from results/quantum/small/cutoff30_income/qaoa_xy_gibbs.json",
+   "evaluations": 2,
+   "seconds": 3.27,
+   "gates": {
+    "cx": 570,
+    "cnot_depth": 96,
+    "total": 1750,
+    "ops": {
+     "rz": 380,
+     "cnot": 570,
+     "h": 400,
+     "rx": 400
+    },
+    "initial_state": "Dicke |D^20_4> by ket.qulib.prepare.dicke (Bartschi-Eidenbenz, arXiv:1904.07358)",
+    "initial_state_cx": 382,
+    "initial_state_ops": {
+     "x": 4,
+     "cnot": 382,
+     "p": 121,
+     "rz": 57,
+     "ry": 38,
+     "h": 510,
+     "rx": 204
+    }
+   },
+   "energy": -2.2842952922767417,
+   "p_opt": 0.012673966586747036,
+   "p_opt_random": 0.0002063983488132095,
+   "shots_99": 361.0491814472585,
+   "shots_99_random": 22309.74688680284,
+   "p_feasible": 1.000000000000047,
+   "p_feasible_random": 1.0,
+   "expected_ratio_feasible": 0.6799738224271887,
+   "shots": 1024,
+   "shot_seed": 0,
+   "shots_feasible": 1024,
+   "shots_opt": 18,
+   "best_set": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "mean_ratio_feasible_shots": 0.6727183789045741,
+   "most_likely_set": [
+    "SA149",
+    "SA054",
+    "SA026",
+    "SA003"
+   ],
+   "most_likely_ratio": 0.9319609953382288
+  }
+ ]
+}
