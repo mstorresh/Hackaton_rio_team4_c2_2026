@@ -5,7 +5,7 @@ the existing food facilities, and the populated H3 hexagons (communities).
 Links: hexagon -> CRAS when the trip by walk + public transport takes at most T
 minutes (access), and depot -> CRAS (delivery).
 
-Usage (from the repository root):  python -m src.exploration.network [T_minutes]
+Usage (from the repository root):  python -m src.eda.network [T_minutes]
 Writes figures/network/<tier>_network.png for the small and medium tiers, and the
 step-by-step maps opening the first k = 2..10 small-tier CRAS (figures/network/steps/,
 figures/network/steps_2_to_10.png).
@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
 
-from src.paths import DATA, FIGURES
+from src.core.paths import DATA, FIGURES
 
 T = int(sys.argv[1]) if len(sys.argv) > 1 else 30
 OUT = FIGURES / "network"

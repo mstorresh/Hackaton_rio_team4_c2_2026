@@ -329,7 +329,7 @@ If both give the same answer, we can trust it.
 
 | Step | What happens | Code |
 |---|---|---|
-| 1. Build the instance | Read the data; mark already-served hexagons ($s_h$); find each hexagon's reachable CRAS ($A_h$); compute the weights $w_h$; group hexagons into communities. Output: a table with one row per community, its reachable set $S_c$ and its weight $W_c$ (Sec. 8). | `src/classical/instance.py` |
+| 1. Build the instance | Read the data; mark already-served hexagons ($s_h$); find each hexagon's reachable CRAS ($A_h$); compute the weights $w_h$; group hexagons into communities. Output: a table with one row per community, its reachable set $S_c$ and its weight $W_c$ (Sec. 8). | `src/classical/coverage.py` (`CoverageInstance.build`) |
 | 2. Brute force | Evaluate $F$ for all $2^N$ plans and take the best (Sec. 11.2). | `src/classical/brute_force.py` |
 | 3. ILP | Write the problem as an ILP and let the CBC solver find and prove the optimum (Sec. 11.3–11.4). | `src/classical/ilp.py` |
 | 4. Sweep λ and compare | For λ = 0, 500, …, 25,000: run both methods and check they agree. Save the plan, the people served and the city coverage for each λ, plus the exact curve "best plan for each number of CRAS". | `src/classical/run.py` → `results/classical/<tier>_lambda_sweep.csv`, `<tier>_curve.csv` |

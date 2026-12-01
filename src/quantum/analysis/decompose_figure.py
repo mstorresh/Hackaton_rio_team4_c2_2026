@@ -1,8 +1,8 @@
 """Map of the all-47 decomposition: the 47 candidate CRAS, the 4 each Planning Area keeps, and the final plan.
 
 Usage (from the repository root, after python -m src.quantum.qiskit.decompose):
-    python -m src.quantum.decompose_figure
-    python -m src.quantum.decompose_figure --run decompose_3body
+    python -m src.quantum.analysis.decompose_figure
+    python -m src.quantum.analysis.decompose_figure --run decompose_3body
 
 Reads results/quantum/all47/<variant>/<run>.json (BF-DCQO stages). Writes figures/quantum/decompose.png.
 """
@@ -12,9 +12,9 @@ import json
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
-from src.classical.route_map import INK, INK_2, SITE_COLOURS, depot, fac, planning_areas
-from src.model.instance import DEFAULT_VARIANT
-from src.paths import FIGURES, RESULTS
+from src.core.instance import DEFAULT_VARIANT
+from src.core.maps import INK, INK_2, SITE_COLOURS, depot, fac, planning_areas
+from src.core.paths import FIGURES, RESULTS
 
 
 def main():

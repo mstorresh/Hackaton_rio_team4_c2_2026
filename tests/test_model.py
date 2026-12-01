@@ -1,4 +1,4 @@
-"""Tests of the shared model (src/model/): scoring, QUBO and Ising forms, penalty, reference optima.
+"""Tests of the shared model (src/core/): scoring, QUBO and Ising forms, penalty, reference optima.
 
 Run from the repository root:  python -m pytest
 They read only committed files (results/network/), so they run without the organiser data in data/.
@@ -9,9 +9,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.model.instance import (energy, hubo3, ising, lambda_min, load, newly_served, pauli_terms, qubo,
+from src.core.instance import (energy, hubo3, ising, lambda_min, load, newly_served, pauli_terms, qubo,
                                 true_objective)
-from src.paths import RESULTS
+from src.core.paths import RESULTS
 
 REF = pd.read_csv(RESULTS / "network" / "reference_optima.csv").set_index(["tier", "variant"])
 

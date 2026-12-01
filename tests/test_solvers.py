@@ -10,9 +10,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.classical.tsp import held_karp, tour_length
-from src.model.instance import load, true_objective
-from src.paths import RESULTS
+from src.core.instance import load, true_objective
+from src.core.paths import RESULTS
+from src.core.routes import held_karp, tour_length
 
 
 # ------------------------------------------------------------------ route
@@ -121,7 +121,7 @@ def test_xy_mixer_stays_in_the_feasible_subspace():
 
 
 def test_energy_table_matches_the_qiskit_operator():
-    from src.model.instance import pauli_terms, to_qiskit
+    from src.core.instance import pauli_terms, to_qiskit
     from src.quantum.qiskit.qaoa import energy_table
     inst = load("small")
     terms = pauli_terms(inst)

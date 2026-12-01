@@ -25,8 +25,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src.model.instance import DEFAULT_VARIANT
-from src.paths import FIGURES, RESULTS
+from src.core.instance import DEFAULT_VARIANT
+from src.core.paths import FIGURES, RESULTS
 from src.quantum.qiskit.ibm_qaoa import save_multi_backend_plot
 from src.quantum.qiskit.qaoa import shots_to_99
 

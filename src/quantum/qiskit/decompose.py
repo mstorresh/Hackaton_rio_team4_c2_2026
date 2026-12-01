@@ -18,14 +18,14 @@ whose removal costs least, or add the one that gains most) and scored with true_
 full all47 instance, against its exact optimum: enumeration when there are at most 200,000 sets
 (C(47,4) = 178,365), otherwise an integer program (max coverage with exactly p sites, CBC via PuLP).
 Baselines on the full instance: greedy, and simulated annealing on the same penalty-free QUBO with
-swap moves (src.quantum.compare.sa_swap; 100 runs of 20 sweeps, seed 0).
+swap moves (src.classical.site_selection.SimulatedAnnealing; 100 runs of 20 sweeps, seed 0).
 
 Control: the same two stages with every sub-problem solved exactly (enumeration). If the control
 misses the global optimum, the loss comes from the decomposition; if only BF-DCQO misses it, from
 the solver. Also reported: greedy and the exact optimum on all 47.
 
 Sub-instances are slices of the loaded all47 instance (columns of G, new30, v, overlap, triple, d);
-the model is never rebuilt. Their QUBO normalisation follows src.model.build (coverage_scale =
+the model is never rebuilt. Their QUBO normalisation follows src.core.build (coverage_scale =
 max v, distance_scale = max d of the slice), and lambda = 1.05 lambda_min of the slice.
 
 Usage (from the repository root):
@@ -50,8 +50,8 @@ from math import comb
 import numpy as np
 import pulp
 
-from src.model.instance import DEFAULT_VARIANT, load, newly_served, true_objective
-from src.paths import RESULTS
+from src.core.instance import DEFAULT_VARIANT, load, newly_served, true_objective
+from src.core.paths import RESULTS
 from src.quantum.qiskit.bfdcqo import solve as bfdcqo_solve
 
 
@@ -221,11 +221,11 @@ def main():
     t_exact = time.time() - t0
     print(f"all47 p={inst.p} exact optimum {[inst.sites[j] for j in opt]}: F = {F_opt:,.1f} ({t_exact:.1f}s)")
     g = greedy(inst, inst.p)
-    from src.model.instance import qubo
-    from src.quantum.compare import sa_swap
+    from src.core.instance import qubo
+    from src.classical.site_selection import SimulatedAnnealing
     rng = np.random.default_rng(0)
     Q, _ = qubo(inst, penalty=False)
-    sa = [sa_swap(Q, inst.n, inst.p, 20, rng) for _ in range(100)]
+    sa = [SimulatedAnnealing.anneal(Q, inst.n, inst.p, 20, rng) for _ in range(100)]
     sa_F = np.array([true_objective(inst, S) for S in sa])
     sa_hit = float(np.mean([sorted(S) == sorted(opt) for S in sa]))
     print(f"greedy ratio {true_objective(inst, g) / F_opt:.4f}; SA (20 sweeps) P(opt) {sa_hit:.2f}, "
@@ -245,7 +245,7 @@ def main():
                            is_optimum=sorted(g) == sorted(opt)),
                simulated_annealing=dict(runs=100, sweeps=20, seed=0, p_opt=sa_hit,
                                         mean_ratio=float(sa_F.mean() / F_opt), best_ratio=float(sa_F.max() / F_opt),
-                                        method="src.quantum.compare.sa_swap on the penalty-free QUBO, swap moves"),
+                                        method="src.classical.site_selection.SimulatedAnnealing on the penalty-free QUBO, swap moves"),
                bfdcqo=quantum, exact_control=control,
                params=dict(hx=args.hx, n_trot=args.n_trot, rounds=args.rounds, alpha_cvar=args.alpha,
                            shots=args.shots, seed=args.seed, cd=not args.no_cd, three_body=args.three_body,

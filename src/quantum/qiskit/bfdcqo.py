@@ -1,7 +1,7 @@
 """BF-DCQO for CRAS site selection: bias-field digitized counterdiabatic optimisation, no classical optimiser.
 
 Cadavid, Hegade et al. 2025 (docs/papers/README.md). Same Ising Hamiltonian as penalty QAOA
-(src.model.instance.pauli_terms with lam = 1.05 lambda_min), normalised so max |coefficient| = 1:
+(src.core.instance.pauli_terms with lam = 1.05 lambda_min), normalised so max |coefficient| = 1:
     H_f = sum_j h_j Z_j + sum_{j<k} J_jk Z_j Z_k
     H_i = -sum_j (h_x X_j + b_j Z_j)                       b = bias field, 0 in the first round
     H(lam) = (1 - lam) H_i + lam H_f,    lam(t) = sin^2(pi t / 2T)
@@ -48,9 +48,9 @@ from qiskit.circuit.library import PauliEvolutionGate
 from qiskit.quantum_info import SparsePauliOp
 from qiskit_aer import AerSimulator
 
-from src.classical.tradeoff import route_km
-from src.model.instance import DEFAULT_VARIANT, lambda_min, load
-from src.paths import RESULTS
+from src.core.instance import DEFAULT_VARIANT, lambda_min, load
+from src.core.paths import RESULTS
+from src.core.routes import route_km
 from src.quantum.qiskit.qaoa import BASIS, QAOA
 
 

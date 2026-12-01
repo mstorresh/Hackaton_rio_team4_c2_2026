@@ -5,7 +5,7 @@ circuit and the simulator change. Ket numbers basis states with the first qubit 
 significant bit, so logical qubit j is placed on q[n - 1 - j]: Ket's basis index is then the same
 integer as in the tables below (bit j = site j open), and the results match the Qiskit version.
 
-Two variants, both on the QUBO from src.model.instance (one qubit per candidate site):
+Two variants, both on the QUBO from src.core.instance (one qubit per candidate site):
     x   penalty QAOA: |+>^N start, X mixer, the cardinality sum x = p is the penalty lam (sum x - p)^2
     xy  constraint-preserving QAOA: Dicke state |D^N_p> start (ket.qulib.prepare.dicke, a real
         circuit), XY ring mixer, no penalty; every sample has exactly p sites open
@@ -27,7 +27,7 @@ scaled angles of an earlier result are reused without optimising (parameter tran
 Every evaluation is one exact statevector run; energy, CVaR, P(optimum), feasible share and
 approximation ratio all come from the same probabilities. The reported shots are drawn from
 the final distribution with a fixed seed. Solutions are scored with the true objective
-F(S) = sum_i w_i max_{j in S} G_ij (src.model.instance.true_objective), never with the energy.
+F(S) = sum_i w_i max_{j in S} G_ij (src.core.instance.true_objective), never with the energy.
 
 Gate counts come from ket.qulib.gate_count (Ket's decomposition into CNOT and one-qubit gates, and
 the CNOT depth), so they are not the Qiskit transpiler's numbers.
@@ -47,8 +47,8 @@ from ket import CNOT, RX, RXX, RYY, RZ, RZZ, H, Process, dump
 from ket.qulib import gate_count, prepare
 from scipy.optimize import minimize
 
-from src.model.instance import DEFAULT_VARIANT, lambda_min, load, pauli_terms
-from src.paths import RESULTS
+from src.core.instance import DEFAULT_VARIANT, lambda_min, load, pauli_terms
+from src.core.paths import RESULTS
 
 SIMULATOR = "ket dense statevector, double precision"
 KET_VERSION = ket.ket_version()

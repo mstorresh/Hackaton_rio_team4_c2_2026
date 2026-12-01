@@ -20,8 +20,8 @@ from argparse import Namespace
 
 import pandas as pd
 
-from src.model.instance import DEFAULT_VARIANT, load
-from src.paths import RESULTS
+from src.core.instance import DEFAULT_VARIANT, load
+from src.core.paths import RESULTS
 from math import comb
 
 from src.quantum.ket.qaoa import shots_to_99, solve

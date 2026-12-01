@@ -50,8 +50,8 @@ from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 from qiskit_aer import AerSimulator
 from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2, fake_provider
 
-from src.model.instance import DEFAULT_VARIANT, load, newly_served, pauli_terms
-from src.paths import FIGURES, RESULTS, ROOT
+from src.core.instance import DEFAULT_VARIANT, load, newly_served, pauli_terms
+from src.core.paths import FIGURES, RESULTS, ROOT
 from src.quantum.qiskit.qaoa import energy_table, objective_table, qaoa_body, shots_to_99
 
 TWO_QUBIT_GATES = ("cz", "ecr", "cx")

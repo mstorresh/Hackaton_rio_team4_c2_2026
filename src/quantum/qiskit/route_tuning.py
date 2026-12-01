@@ -25,9 +25,8 @@ from types import SimpleNamespace
 
 import pandas as pd
 
-from src.classical.tsp import optimum_sites
-from src.model.instance import DEFAULT_VARIANT, load
-from src.paths import RESULTS
+from src.core.instance import DEFAULT_VARIANT, load, optimum_sites
+from src.core.paths import RESULTS
 from src.quantum.qiskit.tsp_bfdcqo import solve as tsp_bfdcqo_solve
 from src.quantum.qiskit.vrp_bfdcqo import truck_windows
 

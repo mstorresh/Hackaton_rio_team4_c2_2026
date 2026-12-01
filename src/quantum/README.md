@@ -3,40 +3,40 @@
 QAOA and BF-DCQO for the site-selection QUBO, and QAOA for the delivery route. Site selection uses one qubit per candidate site (10 in the small tier, 20 in the medium tier); the route uses n² qubits for n stops. Every method exists twice, with the same model, angles and metrics: in Qiskit ([`qiskit/`](qiskit/), simulated exactly with Qiskit Aer, statevector, double precision) and in Ket ([`ket/`](ket/), Ket's dense statevector simulator, double precision); see [Qiskit and Ket](#qiskit-and-ket). Every solution is scored with the true objective F(S), never with the QUBO energy ([README, "Scoring solutions"](../../README.md#scoring-solutions-the-true-objective)).
 
 ```bash
-python -m src.quantum.check                                           # E table, F(S*), XY weight, Qiskit == Ket for every method
-python -m src.quantum.qiskit.qaoa --tier small --mixer x  --depth 5   # penalty QAOA
-python -m src.quantum.qiskit.qaoa --tier small --mixer xy --depth 5   # XY-mixer QAOA
+python -m src.quantum.analysis.check                                   # E table, F(S*), XY weight, Qiskit == Ket for every method
+python -m src.quantum.qiskit.qaoa --tier small --mixer x  --depth 5    # penalty QAOA
+python -m src.quantum.qiskit.qaoa --tier small --mixer xy --depth 5    # XY-mixer QAOA
 python -m src.quantum.qiskit.qaoa --tier medium --mixer xy --depth 4 --maxiter 120 --refine \
-    --angles results/quantum/small/cutoff30_income/qaoa_xy_gibbs.json   # (same for --mixer x)
-python -m src.quantum.qiskit.scaling                                  # n06-n22, transferred angles
-python -m src.quantum.figures                                         # figures/quantum/, summary CSV
-python -m src.quantum.compare                                         # QAOA vs classical references
-python -m src.quantum.qiskit.bfdcqo                                   # BF-DCQO, plus --no-cd ablation
-python -m src.quantum.qiskit.tsp_qaoa --mixer perm                    # route QAOA, swap mixer
-python -m src.quantum.qiskit.decompose                               # all 47 CRAS: BF-DCQO by Planning Area, then a pooled stage (Qiskit only)
-python -m src.quantum.qiskit.vrp_bfdcqo                              # 4-stop windows of the OR-Tools truck routes (after src.classical.vrp)
-python -m src.quantum.qiskit.hardware                                # compiled CX and depth, all-to-all and heavy-hex
-python -m src.quantum.ket.qaoa --tier small --mixer xy --depth 5      # any of the six shared scripts with Ket: qiskit -> ket
+    --angles results/quantum/small/cutoff30_income/qaoa_xy_gibbs.json  # (same for --mixer x)
+python -m src.quantum.qiskit.scaling                                   # n06-n22, transferred angles
+python -m src.quantum.analysis.figures                                 # figures/quantum/, summary CSV
+python -m src.quantum.analysis.compare                                 # QAOA vs classical references
+python -m src.quantum.qiskit.bfdcqo                                    # BF-DCQO, plus --no-cd ablation
+python -m src.quantum.qiskit.tsp_qaoa --mixer perm                     # route QAOA, swap mixer
+python -m src.quantum.qiskit.decompose                                 # all 47 CRAS: BF-DCQO by Planning Area, then a pooled stage (Qiskit only)
+python -m src.quantum.qiskit.vrp_bfdcqo                                # 4-stop windows of the OR-Tools truck routes (after src.classical.vrp)
+python -m src.quantum.qiskit.hardware                                  # compiled CX and depth, all-to-all and heavy-hex
+python -m src.quantum.ket.qaoa --tier small --mixer xy --depth 5       # any of the six shared scripts with Ket: qiskit -> ket
 ```
 
 | File | Content |
 |---|---|
 | `qiskit/qaoa.py`, `ket/qaoa.py` | QAOA: circuit, objectives, angle search, metrics; writes `results/quantum/[ket/]<tier>/<variant>/qaoa_<mixer>_<objective>.json` |
-| `check.py` | consistency checks (energy table = Qiskit operator, F(S*) = reference, XY keeps Σx = p) and Qiskit vs Ket: the two versions of every method give the same distribution to 1e-14 or better |
+| `analysis/check.py` | consistency checks (energy table = Qiskit operator, F(S*) = reference, XY keeps Σx = p) and Qiskit vs Ket: the two versions of every method give the same distribution to 1e-14 or better |
 | `qiskit/scaling.py`, `ket/scaling.py` | transfers the small-tier angles to n06–n22 → `results/quantum/[ket/]scaling_<variant>.csv` |
-| `figures.py` | `figures/quantum/depth_sweep.png`, `scaling.png`, `results/quantum/summary_<variant>.csv` (Qiskit results) |
-| `compare.py` | QAOA vs quick classical references on the same metrics → `results/quantum/compare_<variant>.csv` (Qiskit results) |
+| `analysis/figures.py` | `figures/quantum/depth_sweep.png`, `scaling.png`, `results/quantum/summary_<variant>.csv` (Qiskit results) |
+| `analysis/compare.py` | QAOA vs quick classical references on the same metrics → `results/quantum/compare_<variant>.csv` (Qiskit results) |
 | `qiskit/tsp_qaoa.py`, `ket/tsp_qaoa.py` | QAOA for the delivery route (TSP) through the open CRAS, penalty (`--mixer x`) or swap mixer (`--mixer perm`), against the exact Held-Karp tour → `results/quantum/[ket/]<tier>/<variant>/tsp_qaoa[_perm][_A<s>].json` |
 | `qiskit/bfdcqo.py`, `ket/bfdcqo.py` | BF-DCQO for site selection, no classical optimiser, plus a no-CD ablation → `results/quantum/[ket/]<tier>/<variant>/bfdcqo[_nocd].json` |
 | `qiskit/tsp_bfdcqo.py`, `ket/tsp_bfdcqo.py` | BF-DCQO for the route (TSP), same loop and stopping rule as `bfdcqo.py`, plus a no-CD ablation → `results/quantum/[ket/]<tier>/<variant>/tsp_bfdcqo[_nocd][_<sites>].json` |
 | `qiskit/pareto.py`, `ket/pareto.py` | multi-objective QAOA after Kotil et al. 2025: random weights, transferred angles, non-dominated samples, hypervolume against the exact front → `results/quantum/[ket/]<tier>/<variant>/pareto_qaoa.json`, `figures/quantum/[ket/]pareto.png` |
 | `qiskit/decompose.py` | all 47 CRAS (47 qubits) split by Planning Area into sub-QUBOs of 5–17 qubits, then a 20-qubit pooled stage, all with BF-DCQO; exact sub-solves as a control; `--p`, `--keep auto`, ILP reference and SA baseline → `results/quantum/all47/<variant>/decompose[_p<p>][_k<keep>][_nocd][_3body][_s<seed>].json` |
-| `decompose_figure.py` | map of the decomposition: the 47 candidates, the sites each Planning Area keeps, the final plan → `figures/quantum/decompose.png` |
+| `analysis/decompose_figure.py` | map of the decomposition: the 47 candidates, the sites each Planning Area keeps, the final plan → `figures/quantum/decompose.png` |
 | `qiskit/vrp_bfdcqo.py` | BF-DCQO on a 4-stop window (16 qubits) of each truck route of the vehicle-routing plan (`src/classical/vrp.py`), against Held–Karp and OR-Tools → `results/quantum/vrp/<variant>/vrp_bfdcqo.json` |
 | `qiskit/route_tuning.py` | sweep of h_x × penalty × seeds for the route BF-DCQO on the 7 route instances → `results/quantum/route_tuning_<variant>.csv` |
 | `qiskit/hardware.py` | compiles the main circuits for all-to-all and IBM heavy-hex targets: CX, depth, routing overhead → `results/quantum/hardware_resources.csv` |
-| `qiskit_vs_ket.py` | Qiskit vs Ket: time per simulation and CNOT counts of every method (small, medium, n06–n22), distribution check on the medium tier, every run of both versions side by side → `results/quantum/qiskit_vs_ket/`, `figures/quantum/qiskit_vs_ket_time.png`; report in [docs/qiskit_vs_ket.md](../../docs/qiskit_vs_ket.md) |
-| `tradeoff_figure.py` | BF-DCQO picks at each β on the exact coverage vs route front → `figures/quantum/tradeoff.png` (Qiskit results) |
+| `analysis/qiskit_vs_ket.py` | Qiskit vs Ket: time per simulation and CNOT counts of every method (small, medium, n06–n22), distribution check on the medium tier, every run of both versions side by side → `results/quantum/qiskit_vs_ket/`, `figures/quantum/qiskit_vs_ket_time.png`; report in [docs/qiskit_vs_ket.md](../../docs/qiskit_vs_ket.md) |
+| `analysis/tradeoff_figure.py` | BF-DCQO picks at each β on the exact coverage vs route front → `figures/quantum/tradeoff.png` (Qiskit results) |
 
 ## Qiskit and Ket
 
@@ -55,13 +55,13 @@ The two folders hold the same six scripts; `qiskit/` also has the decomposition,
 | Gate counts | transpiled to {cx, rz, sx, x}: `cx`, `depth` | `ket.qulib.gate_count`: `cx` (CNOT), `cnot_depth`, plus the initial state's own CNOTs |
 | Results | `results/quantum/<tier>/<variant>/` | `results/quantum/ket/<tier>/<variant>/`, `figures/quantum/ket/` |
 
-**Same results.** `python -m src.quantum.check` runs both versions with the same angles (or bias field) and compares the full output distributions: site QAOA with both mixers, BF-DCQO (also with the 3-body terms, on the medium tier), route QAOA with both mixers, and route BF-DCQO. The largest difference is 1.1 × 10⁻¹⁴, i.e. rounding error.
+**Same results.** `python -m src.quantum.analysis.check` runs both versions with the same angles (or bias field) and compares the full output distributions: site QAOA with both mixers, BF-DCQO (also with the 3-body terms, on the medium tier), route QAOA with both mixers, and route BF-DCQO. The largest difference is 1.1 × 10⁻¹⁴, i.e. rounding error.
 
 **What differs:**
 - **Gate counts.** Ket decomposes gates its own way, so its counts are not the transpiler's. The X-mixer QAOA and BF-DCQO have the same CNOT count in both, e.g. 540 CNOT per BF-DCQO round in the small tier and 2,280 in medium. The XY mixer costs 4 CNOT per ring edge in Ket (RXX and RYY separately), against 2 CX for Qiskit's fused XX+YY gate. The swap mixer applies its 8 commuting Pauli strings one by one: 608 against 256 CNOT on the small route. Ket also counts the initial states that the Qiskit version loads exactly: the Dicke state costs 126 CNOT (small) and 382 (medium).
 - **Speed.** `ket.dump` returns the state as a Python dictionary, which takes about 4 s for a full 20-qubit state (penalty QAOA, medium tier). The XY mixer stays in the C(N, p) feasible states and is fast. A BF-DCQO round on the medium tier takes about 11 s in Ket and 1.2 s in Aer on the same machine. Optimising angles on the medium tier is therefore slower with Ket. Timing for every method: [docs/qiskit_vs_ket.md](../../docs/qiskit_vs_ket.md).
 
-**Ket runs** (`results/quantum/ket/<tier>/cutoff30_income/`, `figures/quantum/ket/pareto.png`, same settings as the Qiskit runs). Small tier: every run. Medium tier: the runs without a classical optimiser. The medium variational runs and the scaling study were not run with Ket. The full comparison, with gate counts and timing, is in [docs/qiskit_vs_ket.md](../../docs/qiskit_vs_ket.md) (`python -m src.quantum.qiskit_vs_ket`).
+**Ket runs** (`results/quantum/ket/<tier>/cutoff30_income/`, `figures/quantum/ket/pareto.png`, same settings as the Qiskit runs). Small tier: every run. Medium tier: the runs without a classical optimiser. The medium variational runs and the scaling study were not run with Ket. The full comparison, with gate counts and timing, is in [docs/qiskit_vs_ket.md](../../docs/qiskit_vs_ket.md) (`python -m src.quantum.analysis.qiskit_vs_ket`).
 
 | Run | Ket compared with Qiskit |
 |---|---|
@@ -163,11 +163,11 @@ The route from CEASA-RJ through the open CRAS of S* (the same stops and the same
 - **Swap-mixer QAOA (`--mixer perm`, Hadfield et al. 2019):** starts in the equal superposition of the n! tours (loaded exactly, like the Dicke state), has no penalty, and mixes with swaps of two stops at adjacent positions: one 4-qubit term per swap, 8 commuting Pauli strings. Every sample is a valid tour (asserted). Checked against a dense-matrix simulation.
 
 ```bash
-python -m src.quantum.qiskit.tsp_qaoa --tier small --depth 8                       # 3 stops, 9 qubits, ~40 s
-python -m src.quantum.qiskit.tsp_qaoa --tier small --depth 8 --penalty-scale 0.5   # tighter penalty
-python -m src.quantum.qiskit.tsp_qaoa --tier medium --depth 4                      # 4 stops, 16 qubits, ~6 min
-python -m src.quantum.qiskit.tsp_qaoa --mixer perm --tier small --depth 6          # swap mixer, ~2.5 min
-python -m src.quantum.qiskit.tsp_qaoa --mixer perm --tier medium --depth 4          # ~45 min
+python -m src.quantum.qiskit.tsp_qaoa --tier small --depth 8                      # 3 stops, 9 qubits, ~40 s
+python -m src.quantum.qiskit.tsp_qaoa --tier small --depth 8 --penalty-scale 0.5  # tighter penalty
+python -m src.quantum.qiskit.tsp_qaoa --tier medium --depth 4                     # 4 stops, 16 qubits, ~6 min
+python -m src.quantum.qiskit.tsp_qaoa --mixer perm --tier small --depth 6         # swap mixer, ~2.5 min
+python -m src.quantum.qiskit.tsp_qaoa --mixer perm --tier medium --depth 4        # ~45 min
 ```
 
 | Tier | Method | Depth | P(optimal tour) | Valid samples | Shots to 99 % | CX |
@@ -195,9 +195,9 @@ python -m src.quantum.qiskit.tsp_qaoa --mixer perm --tier medium --depth 4      
 The same BF-DCQO as for site selection (next section), on the penalty route Hamiltonian: A = 1.0 × the longest valid tour, h_x = 0.5 (tuned for routes, see [below](#tuning-bf-dcqo-for-routes-route_tuningpy); until 2026-12-01 the site-selection values 0.25 and 0.5), 3 Trotter steps, 1,024 shots per round, at most 25 rounds, seed 0. The answer is the lowest-energy shot before the bias field repeats; the exact Held-Karp tour only grades it.
 
 ```bash
-python -m src.quantum.qiskit.tsp_bfdcqo                 # small and medium S* routes, ~5 s each
-python -m src.quantum.qiskit.tsp_bfdcqo --no-cd         # ablation
-python -m src.quantum.qiskit.tsp_bfdcqo --tier medium --sites SA027 SA026 SA013 SA003   # the knee set of the trade-off
+python -m src.quantum.qiskit.tsp_bfdcqo                                                # small and medium S* routes, ~5 s each
+python -m src.quantum.qiskit.tsp_bfdcqo --no-cd                                        # ablation
+python -m src.quantum.qiskit.tsp_bfdcqo --tier medium --sites SA027 SA026 SA013 SA003  # the knee set of the trade-off
 ```
 
 | Route | Method | Answer (exact) | Found in round | Stops at round (shots) | P(optimal tour) at stop | Valid at stop | CX per circuit |
@@ -242,8 +242,8 @@ Bias-field digitized counterdiabatic optimisation (Cadavid et al. 2025) for site
 - **Ablation (`--no-cd`):** the same bias-field loop with the counterdiabatic evolution switched off, so only product states are sampled. It isolates what the quantum evolution adds.
 
 ```bash
-python -m src.quantum.qiskit.bfdcqo            # small and medium, ~10 s and ~3.5 min
-python -m src.quantum.qiskit.bfdcqo --no-cd    # ablation
+python -m src.quantum.qiskit.bfdcqo          # small and medium, ~10 s and ~3.5 min
+python -m src.quantum.qiskit.bfdcqo --no-cd  # ablation
 ```
 
 | Tier | Method | Answer = optimum? | Found in round | Stops at round (shots) | P(opt) at stop | P(opt), round 10 | Valid, round 10 | CX per circuit |
@@ -287,7 +287,7 @@ python -m src.quantum.qiskit.bfdcqo --tier medium --beta 0.1      # also 0.225, 
 python -m src.quantum.qiskit.tsp_qaoa --mixer perm --tier medium --depth 2 --sites SA027 SA026 SA013 SA003
 ```
 
-Figure: `figures/quantum/tradeoff.png` (`python -m src.quantum.tradeoff_figure`) marks each BF-DCQO answer on the exact front.
+Figure: `figures/quantum/tradeoff.png` (`python -m src.quantum.analysis.tradeoff_figure`) marks each BF-DCQO answer on the exact front.
 
 | Tier, β | Target set (exact QUBO optimum) | Residents, route | BF-DCQO answer = target? | Found in round | Stops at round (shots) | P(target) at stop |
 |---|---|---|---|---|---|---|
@@ -423,12 +423,12 @@ Evaluates the saved Penalty QAOA circuits (`qaoa_x_gibbs.json`) transpiled to an
 **Credentials via `.env` (never commit `.env`):** copy [`.env.example`](../../.env.example) to `.env` (already in `.gitignore`) and set `QISKIT_IBM_TOKEN`, `QISKIT_IBM_CHANNEL`, `QISKIT_IBM_INSTANCE` (and optionally `QISKIT_IBM_URL`). `ibm_qaoa.py` auto-loads `<repo>/.env` or `<repo>/../.env` (or `--env-file`) without logging or writing any secret.
 
 ```bash
-python -m src.quantum.qiskit.ibm_qaoa --tier small --backend FakeFez --shots 4096 --plot      # local IBM noisy Aer (0 QPU min)
-python -m src.quantum.qiskit.ibm_qaoa --list-backends                                         # list live IBM QPUs via .env
-python -m src.quantum.qiskit.ibm_qaoa --tier small --mode live-sim --depths 1 2 --plot        # local Aer with live QPU noise model
-python -m src.quantum.qiskit.ibm_qaoa --tier small --real-hardware --depths 1 2 --dry-run     # ISA transpilation check (0 QPU min)
+python -m src.quantum.qiskit.ibm_qaoa --tier small --backend FakeFez --shots 4096 --plot                # local IBM noisy Aer (0 QPU min)
+python -m src.quantum.qiskit.ibm_qaoa --list-backends                                                   # list live IBM QPUs via .env
+python -m src.quantum.qiskit.ibm_qaoa --tier small --mode live-sim --depths 1 2 --plot                  # local Aer with live QPU noise model
+python -m src.quantum.qiskit.ibm_qaoa --tier small --real-hardware --depths 1 2 --dry-run               # ISA transpilation check (0 QPU min)
 python -m src.quantum.qiskit.ibm_qaoa --tier small --real-hardware --depths 1 2 --dd --twirling --plot  # real IBM QPU
-python -m src.quantum.qiskit.ibm_compare                                                      # compare results/ibm/ vs previous runs
+python -m src.quantum.qiskit.ibm_compare                                                                # compare results/ibm/ vs previous runs
 ```
 
 - **Small tier real-hardware & noisy simulation results** (`results/ibm/small/cutoff30_income/`, `results/ibm/comparison_cutoff30_income.md`, `figures/quantum/ibm/qaoa_x_small_ibm_backends.png`, 4,096 shots, depths 1–5):

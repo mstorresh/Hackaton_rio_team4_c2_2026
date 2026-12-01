@@ -1,9 +1,9 @@
 # Territorial network – a first look
 
-A first picture of the territory as a network, to share with the team before choosing the model. Built by [`src/exploration/network.py`](../src/exploration/network.py):
+A first picture of the territory as a network, to share with the team before choosing the model. Built by [`src/eda/network.py`](../src/eda/network.py):
 
 ```bash
-python -m src.exploration.network 30   # T = maximum travel time in minutes
+python -m src.eda.network 30   # T = maximum travel time in minutes
 ```
 
 ## Nodes and links
