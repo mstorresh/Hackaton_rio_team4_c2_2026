@@ -24,6 +24,7 @@ python -m src.quantum.tsp_qaoa --mixer perm                    # route QAOA, swa
 | `compare.py` | QAOA vs quick classical references on the same metrics → `results/quantum/compare_<variant>.csv` |
 | `tsp_qaoa.py` | QAOA for the delivery route (TSP) through the open CRAS, penalty (`--mixer x`) or swap mixer (`--mixer perm`), against the exact Held-Karp tour → `results/quantum/<tier>/<variant>/tsp_qaoa[_perm][_A<s>].json` |
 | `bfdcqo.py` | BF-DCQO for site selection, no classical optimiser, plus a no-CD ablation → `results/quantum/<tier>/<variant>/bfdcqo[_nocd].json` |
+| `tradeoff_figure.py` | BF-DCQO picks at each β on the exact coverage vs route front → `figures/quantum/tradeoff.png` |
 
 ## Method
 
@@ -172,6 +173,8 @@ The classical front (`src/classical/tradeoff.py`) shows that swapping SA149 for 
 python -m src.quantum.bfdcqo --tier medium --beta 0.1      # also 0.225, 1.4; small: --beta 0.15
 python -m src.quantum.tsp_qaoa --mixer perm --tier medium --depth 2 --sites SA027 SA026 SA013 SA003
 ```
+
+Figure: `figures/quantum/tradeoff.png` (`python -m src.quantum.tradeoff_figure`) marks each BF-DCQO pick on the exact front.
 
 | Tier, β | Target set (exact QUBO optimum) | Residents, route | BF-DCQO: first sampled | P(target), round 10 |
 |---|---|---|---|---|
