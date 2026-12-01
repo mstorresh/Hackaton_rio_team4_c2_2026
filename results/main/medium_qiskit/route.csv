@@ -1,0 +1,3 @@
+method,family,stops,km,ratio,seconds,note,optimal
+Held-Karp (exact),classical,CEASA -> SA003 -> SA026 -> SA013 -> SA149 -> CEASA,131.578,1,0.0001589,"dynamic programming, cross-checked by brute force",True
+BF-DCQO on the route QUBO,quantum,CEASA -> SA149 -> SA013 -> SA026 -> SA003 -> CEASA,131.578,1,4.20254,"16 qubits; lowest-energy shot, first seen in round 1, stopped in round 7 (7168 shots)",True

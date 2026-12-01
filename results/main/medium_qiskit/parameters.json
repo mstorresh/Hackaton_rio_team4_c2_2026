@@ -1,0 +1,36 @@
+{
+ "tier": "medium",
+ "variant": "cutoff30_income",
+ "sdk": "qiskit",
+ "qaoa_depth": 3,
+ "shots": 1024,
+ "seed": 0,
+ "verbose": false,
+ "python": "3.11.18",
+ "qaoa": {
+  "mixer": "xy",
+  "objective": "gibbs",
+  "eta": 5.0,
+  "optimizer": "COBYLA",
+  "maxiter": 300,
+  "angles_from": "results/quantum/small/cutoff30_income/qaoa_xy_gibbs.json"
+ },
+ "bfdcqo": {
+  "hx": 0.25,
+  "n_trot": 3,
+  "rounds": 10,
+  "alpha_cvar": 0.1,
+  "stop": "bias field repeats"
+ },
+ "route_bfdcqo": {
+  "hx": 0.5,
+  "penalty_scale": 1.0,
+  "n_trot": 3,
+  "rounds": 25,
+  "alpha_cvar": 0.1
+ },
+ "simulated_annealing": {
+  "sweeps": 20,
+  "seed": 0
+ }
+}

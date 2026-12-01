@@ -1,0 +1,6 @@
+method,family,sites,F,ratio,seconds,note,optimal
+exhaustive search (exact),classical,SA149 + SA026 + SA013 + SA003,78708.9,1,0.5424,,True
+greedy,classical,SA149 + SA026 + SA013 + SA003,78708.9,1,0.0015252,,True
+simulated annealing (20 sweeps),classical,SA149 + SA026 + SA013 + SA003,78708.9,1,0.021674,,True
+"XY-QAOA, depth 3",quantum,SA149 + SA026 + SA013 + SA003,78708.9,1,11.2983,best of 1024 shots; P(optimum) = 0.008 (random valid set: 0.000); angles transferred from the small tier,True
+BF-DCQO,quantum,SA149 + SA026 + SA013 + SA003,78708.9,1,17.3581,"lowest-energy shot, first seen in round 2, stopped in round 6 (6144 shots)",True
