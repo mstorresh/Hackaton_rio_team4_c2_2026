@@ -5,6 +5,7 @@ pulp<4  # PuLP 4 changed the LpVariable API used by src/classical/ilp.py
 qiskit
 ket-lang  # needs Python >= 3.10 (src/quantum/ket/)
 qiskit-aer
+qiskit-ibm-runtime
 scipy
 ortools  # src/classical/vrp.py: vehicle routing
 pytest   # tests/

@@ -416,9 +416,29 @@ All results above are exact simulations with all-to-all connectivity. `python -m
 - **Penalty QAOA sits in between,** and its cost grows fastest with depth (every layer repeats all pairwise ZZ terms).
 - **What this means for the claims:** the simulated results show what each method does with perfect gates. On current devices, only shallow XY-QAOA on the small and medium tiers is plausible as is.
 
+## IBM Quantum noisy simulation and real hardware (`qiskit/ibm_qaoa.py`)
+
+Evaluates the saved Penalty QAOA circuits (`qaoa_x_gibbs.json`) transpiled to an IBM Quantum backend's ISA (`generate_preset_pass_manager`, `optimization_level=3`) via `SamplerV2`, scored on the true objective F(S).
+
+**Credentials via `.env` (never commit `.env`):** copy [`.env.example`](../../.env.example) to `.env` (already in `.gitignore`) and set `QISKIT_IBM_TOKEN`, `QISKIT_IBM_CHANNEL`, `QISKIT_IBM_INSTANCE` (and optionally `QISKIT_IBM_URL`). `ibm_qaoa.py` auto-loads `<repo>/.env` or `<repo>/../.env` (or `--env-file`) without logging or writing any secret.
+
+```bash
+python -m src.quantum.qiskit.ibm_qaoa --tier small --backend FakeFez --shots 4096 --plot      # local IBM noisy Aer (0 QPU min)
+python -m src.quantum.qiskit.ibm_qaoa --list-backends                                         # list live IBM QPUs via .env
+python -m src.quantum.qiskit.ibm_qaoa --tier small --mode live-sim --depths 1 2 --plot        # local Aer with live QPU noise model
+python -m src.quantum.qiskit.ibm_qaoa --tier small --real-hardware --depths 1 2 --dry-run     # ISA transpilation check (0 QPU min)
+python -m src.quantum.qiskit.ibm_qaoa --tier small --real-hardware --depths 1 2 --dd --twirling --plot  # real IBM QPU
+python -m src.quantum.qiskit.ibm_compare                                                      # compare results/ibm/ vs previous runs
+```
+
+- **Small tier real-hardware & noisy simulation results** (`results/ibm/small/cutoff30_income/`, `results/ibm/comparison_cutoff30_income.md`, `figures/quantum/ibm/qaoa_x_small_ibm_backends.png`, 4,096 shots, depths 1–5):
+  - **Real IBM QPU (`ibm_fez`, Heron r2, XY4 DD + Pauli twirling, job `dc7ir55hdvas73bu7lq0`):** peaks at depth 1 (`174 CZ`, `d2q = 93`) with `P(opt) = 0.0425 ± 0.0032` (5.1× random valid sets, ~106 shots to 99 % vs 550, `feas = 28.1 %`, `E[F/F*|feas] = 0.793`), tracking below `ibm_fez live-sim` due to coherent/crosstalk errors beyond the local Markovian noise model.
+  - **Noisy Aer simulations:** under live `ibm_fez` calibration (`live-sim`), Penalty QAOA peaks at depth 2 (`316 CZ`, `d2q = 138`) with `P(opt) = 0.0735 ± 0.0041` (8.8× random valid sets, ~60 shots to 99 %, ahead of `sa_1` at `0.0600`). Static fake backends peak at depth 1: `FakeFez` `0.0588`, `FakeTorino` `0.0435`, `FakeBrisbane` (`166 ECR`) `0.0334`.
+  - Deeper layers decay as heavy-hex SWAP overhead grows (`174 → 951 CZ`), while S* (`SA149 + SA054 + SA026`) remains the single most probable feasible bitstring across every backend (including real `ibm_fez`) and every depth 1–5.
+
 ## Still to do
 
-- Noise-model runs.
+- Noise-model and real-QPU runs for XY-QAOA, BF-DCQO, and the medium tier (20 qubits).
 - Decomposition with QAOA (XY mixer) per Planning Area, beside BF-DCQO.
 - Re-optimised angles for the XY mixer along the scaling series, and for penalty QAOA beyond N = 12, 16, 20.
 

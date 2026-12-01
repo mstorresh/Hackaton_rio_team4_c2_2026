@@ -1,0 +1,17 @@
+tier,n,p,source,method,p_opt,runs_99,mean_ratio,p_valid,notes
+small,10,3,previous_classical,greedy,1.0,1.0,1.0000000000000002,1.0,deterministic
+small,10,3,previous_classical,exhaustive,1.0,1.0,1.0,1.0,120 sets
+small,10,3,previous_qiskit_ideal,bfdcqo_r10,0.9021103177373806,1.981643871994434,0.9984821564261572,0.9086359475083577,"h_x 0.25, n_trot 3, 10 rounds x 1024 shots, optimum first seen in round 1; run's answer (lowest-energy shot) = optimum: True, found in round 1; p_opt is the last round only"
+small,10,3,previous_classical,sa_20,0.68,4.041628599327294,0.9721805337559397,1.0,"20 sweeps, 300 runs, seed 0"
+small,10,3,previous_qiskit_ideal,qaoa_xy_d4,0.38646367330736897,9.426860185036466,0.8439017886030266,1.0000000000000007,"gibbs, eta 5.0, COBYLA from 2 starts, best from INTERP (300 evals)"
+small,10,3,previous_ket_ideal,ket_qaoa_x_d4,0.299003466192005,12.96309611944377,0.9185452722108782,0.47095630973482533,Ket dense statevector (re-optimised COBYLA)
+small,10,3,previous_classical,sa_5,0.2866666666666667,13.63256993656322,0.8951072367212236,1.0,"5 sweeps, 300 runs, seed 0"
+small,10,3,previous_qiskit_ideal,qaoa_x_d4,0.15625162352768363,27.105027302222194,0.8605584752803394,0.5801977877785311,"gibbs, eta 5.0, COBYLA from 2 starts, best from padded (300 evals)"
+small,10,3,previous_qiskit_ideal,qaoa_x_d1,0.0986917234634937,44.319718047789046,0.8720531919512708,0.3162282991973191,"ideal statevector, 90 CX"
+small,10,3,ibm_live-sim,ibm_fez_live-sim_d2,0.073486328125,60.33515987706708,0.8139395452963827,0.372314453125,"AerSimulator.from_backend(live ibm_fez), 316 CZ, d2q=138, 4096 shots"
+small,10,3,previous_classical,sa_1,0.06,74.42650729148946,0.7483706623261088,1.0,"1 sweeps, 300 runs, seed 0"
+small,10,3,ibm_fake,ibm_fake_fez_d1,0.058837890625,75.94292949068894,0.8233581699663205,0.300048828125,"AerSimulator.from_backend(FakeFez), 174 CZ, d2q=93, 4096 shots"
+small,10,3,ibm_fake,ibm_fake_torino_d1,0.04345703125,103.65102275398843,0.7985605227865765,0.296630859375,"AerSimulator.from_backend(FakeTorino), 169 CZ, d2q=93, 4096 shots"
+small,10,3,ibm_qpu,ibm_fez_qpu_d1,0.04248046875,106.08752138737076,0.7934172836309246,0.281005859375,"real IBM QPU (ibm_fez), 174 CZ, d2q=93, 4096 shots"
+small,10,3,ibm_fake,ibm_fake_brisbane_d1,0.033447265625,135.36886397084356,0.7612812921285019,0.28076171875,"AerSimulator.from_backend(FakeBrisbane), 166 ECR, d2q=97, 4096 shots"
+small,10,3,previous_classical,random,0.008333333333333333,550.314625794834,0.5802035352633135,1.0,uniform valid set
