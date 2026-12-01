@@ -79,7 +79,7 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 |---|---|---|---|---|---|---|
 | Exhaustive search | classical, exact | `src/classical/brute_force.py` | 1 | 100 % | 0.4 s | gives S* = SA149 + SA026 + SA013 + SA003, 78,709 food-insecure residents |
 | Integer program (PuLP) | classical, exact | `src/classical/ilp.py` | 1 | 100 % | seconds | same optimum; scales to all 47 CRAS |
-| Greedy | classical heuristic | `src/quantum/compare.py` | 1 | 100 % | 1.4 ms | exact on every tier, including all 47 CRAS |
+| Greedy | classical heuristic | `src/quantum/compare.py` | 1 | 100 % | 1.4 ms | exact on every tier, including all 47 CRAS at p = 4; about 1 % short at p = 7–8 under two sensitivity weightings |
 | Simulated annealing, 20 / 5 / 1 sweeps | classical heuristic | `src/quantum/compare.py` | 0.48 / 0.14 / 0.020 | 100 % | 10 / 3 / 1 ms per run | |
 | Random valid set | baseline | | 0.0002 | 100 % | | 22,310 draws for a 99 % chance |
 | **BF-DCQO** | quantum, no optimiser | `src/quantum/bfdcqo.py` | **0.77** | 79 % | 2,280 CX; ~6 rounds × 1,024 shots | answer = optimum, found in round 2 |
@@ -94,8 +94,8 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 | Held-Karp, brute force | classical, exact | `src/classical/tsp.py` | 1 | 100 % | ~0.1 ms | 131.6 km (S*); 65.4 km for the knee set |
 | Random visit order | baseline | | 0.083 | 100 % | | 12 distinct tours |
 | **Swap-mixer QAOA, depth 4** | quantum, variational | `src/quantum/tsp_qaoa.py --mixer perm` | **0.93** | 100 % | 1,512 CX; ~1,700 circuit runs to tune | every sample is a tour |
-| **BF-DCQO** | quantum, no optimiser | `src/quantum/tsp_bfdcqo.py` | **0.90** | 90 % | 1,008 CX; 10 rounds × 1,024 shots | answer = optimal tour, found in round 1 |
-| BF-DCQO without the CD step | ablation | `src/quantum/tsp_bfdcqo.py --no-cd` | 0.000 | 79 % | 19 rounds | **wrong answer**: 137.2 km |
+| **BF-DCQO** (route-tuned h_x 0.5, A 1.0) | quantum, no optimiser | `src/quantum/tsp_bfdcqo.py` | **0.69** | 69 % | 1,008 CX; 7 rounds × 1,024 shots | answer = optimal tour, found in round 1; also all 5 truck windows |
+| BF-DCQO without the CD step | ablation | `src/quantum/tsp_bfdcqo.py --no-cd` | 0.000 | 42 % | 9 rounds | right on S*, **wrong on the knee set** (69.5 km against 65.4) |
 | Penalty QAOA, depth 4 | quantum, variational | `src/quantum/tsp_qaoa.py` | 0.024 | 27 % | 672 CX | small route: penalty scale 0.5 doubles P(opt) |
 
 ### Coverage vs delivery-route trade-off
@@ -118,5 +118,5 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 ### Summary
 
 - **Classical methods solve every instance exactly in milliseconds to seconds**, including all 47 CRAS. They are the reference every other result is graded against.
-- **Best quantum methods:** BF-DCQO for site selection (P(opt) 0.77, no optimiser), swap-mixer QAOA and BF-DCQO for the route (0.93 and 0.90), multi-objective QAOA for the trade-off (non-supported front points that no weighted sum reaches).
+- **Best quantum methods:** BF-DCQO for site selection (P(opt) 0.77, no optimiser), swap-mixer QAOA and BF-DCQO for the route (0.93 with tuned angles; 0.69 with no optimiser and every answer optimal), multi-objective QAOA for the trade-off (non-supported front points that no weighted sum reaches).
 - **None of this is a quantum advantage.** It is a complete quantum workflow on the real instance, verified against exact classical answers; the instances are small enough to enumerate.

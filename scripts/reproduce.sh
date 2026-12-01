@@ -60,6 +60,12 @@ run src.quantum.bfdcqo --tier n22
 run src.quantum.decompose --no-cd
 run src.quantum.decompose --three-body
 for s in 1 2 3 4; do run src.quantum.decompose --seed $s --tag _s$s; done
+for k in 4 auto; do                                # where greedy fails: p = 7-8 on two sensitivity weightings
+  run src.quantum.decompose --variant cutoff30_insecure --p 7 --keep $k
+  run src.quantum.decompose --variant cutoff30_insecure --p 8 --keep $k
+  run src.quantum.decompose --variant cutoff30_plan --p 8 --keep $k
+done
+run src.quantum.route_tuning                       # h_x x penalty x seeds for the route BF-DCQO (~30 min)
 run src.quantum.tsp_qaoa
 run src.quantum.tsp_qaoa --mixer perm
 run src.quantum.tsp_bfdcqo

@@ -3,8 +3,8 @@
 Same method as src.quantum.bfdcqo (impulse-regime first-order counterdiabatic term, bias-field loop,
 energy-only stopping rule and answer), on the route Hamiltonian of src.quantum.tsp_qaoa: position
 encoding x[i, t], n stops -> n^2 qubits, depot fixed, penalty A (each stop once, each position once)
-= --penalty-scale x the longest valid tour (default 0.5, the best value of the penalty-QAOA sweep;
-the ground-state check rejects too small an A). Stops and distances as src.classical.tsp: the tier's
+= --penalty-scale x the longest valid tour (default 1.0; the ground-state check rejects too small
+an A). Stops and distances as src.classical.tsp: the tier's
 coverage optimum S* (or --sites) and inst.d.
 
 Loop: start in the product state Ry(atan2(h_x, b_j))|0> (|+> in round 1), apply the counterdiabatic
@@ -12,7 +12,9 @@ evolution, draw --shots shots, set b_j = <z_j> over the best 10 % by energy, rep
 bias field repeats (or at --rounds) and answers with the lowest-energy shot seen up to then; both use
 only the energy of the sampled bit strings. The exact Held-Karp tour only grades the run (P(optimal
 tour), answer.is_optimal). --no-cd: the same loop without the counterdiabatic evolution (ablation).
-h_x = 0.25 comes from the site-selection tuning; it was not tuned for the route.
+Defaults h_x = 0.5 and A = 1.0 x the longest tour come from src.quantum.route_tuning (every run
+optimal on the 7 route instances x 3 seeds, fewest shots); until 2026-12-01 they were the
+site-selection values h_x = 0.25, A = 0.5, which missed 2 of 21 runs.
 
 Usage (from the repository root):
     python -m src.quantum.tsp_bfdcqo                       # small (9 qubits) and medium (16 qubits)
@@ -110,8 +112,10 @@ def main():
     ap.add_argument("--tier", nargs="+", default=["small", "medium"])
     ap.add_argument("--variant", default=DEFAULT_VARIANT)
     ap.add_argument("--sites", nargs="+", help="facility ids to visit (default: the tier's exact optimum)")
-    ap.add_argument("--penalty-scale", type=float, default=0.5, help="A = scale x the longest valid tour")
-    ap.add_argument("--hx", type=float, default=0.25, help="transverse field of H_i (from the site-selection tuning)")
+    ap.add_argument("--penalty-scale", type=float, default=1.0,
+                    help="A = scale x the longest valid tour (tuned by src.quantum.route_tuning)")
+    ap.add_argument("--hx", type=float, default=0.5,
+                    help="transverse field of H_i (tuned for routes by src.quantum.route_tuning)")
     ap.add_argument("--n-trot", type=int, default=3, help="Trotter steps")
     ap.add_argument("--rounds", type=int, default=25, help="bias-field iterations (cap; the stopping rule usually ends sooner)")
     ap.add_argument("--alpha", type=float, default=0.1, help="CVaR fraction for the bias field")

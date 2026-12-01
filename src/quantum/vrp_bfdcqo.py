@@ -8,7 +8,7 @@ src.quantum.tsp_bfdcqo with an asymmetric "depot" row: d[0, i] = km from the sta
 d[i, 0] = km from stop i to the end. Its exact optimum (Held-Karp) grades both OR-Tools' order
 of those 4 stops and BF-DCQO's answer.
 
-BF-DCQO as tsp_bfdcqo.py: penalty A = 0.5 x the longest valid path, h_x 0.25, 3 Trotter steps,
+BF-DCQO as tsp_bfdcqo.py: penalty A = 1.0 x the longest valid path, h_x 0.5 (route-tuned), 3 Trotter steps,
 alpha 0.1, 1,024 shots per round, at most 25 rounds, stop when the bias field repeats, answer =
 lowest-energy shot (the exact order is never used to choose).
 
@@ -68,8 +68,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--variant", default=DEFAULT_VARIANT)
     ap.add_argument("--window", type=int, default=4, help="stops per window (qubits = window^2)")
-    ap.add_argument("--penalty-scale", type=float, default=0.5)
-    ap.add_argument("--hx", type=float, default=0.25)
+    ap.add_argument("--penalty-scale", type=float, default=1.0)
+    ap.add_argument("--hx", type=float, default=0.5)
     ap.add_argument("--n-trot", type=int, default=3)
     ap.add_argument("--rounds", type=int, default=25)
     ap.add_argument("--alpha", type=float, default=0.1)

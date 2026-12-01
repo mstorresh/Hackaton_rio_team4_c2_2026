@@ -30,6 +30,7 @@ python -m src.quantum.vrp_bfdcqo                               # 4-stop windows 
 | `pareto.py` | multi-objective QAOA after Kotil et al. 2025: random weights, transferred angles, non-dominated samples, hypervolume against the exact front → `results/quantum/<tier>/<variant>/pareto_qaoa.json`, `figures/quantum/pareto.png` |
 | `decompose.py` | all 47 CRAS (47 qubits) split by Planning Area into sub-QUBOs of 5–17 qubits, then a 20-qubit pooled stage, all with BF-DCQO; exact sub-solves as a control → `results/quantum/all47/<variant>/decompose[_nocd][_s<seed>].json` |
 | `decompose_figure.py` | map of the decomposition: the 47 candidates, the 4 each Planning Area keeps, the final plan → `figures/quantum/decompose.png` |
+| `route_tuning.py` | sweep of h_x × penalty × seeds for the route BF-DCQO on the 7 route instances → `results/quantum/route_tuning_<variant>.csv` |
 | `vrp_bfdcqo.py` | BF-DCQO on a 4-stop window (16 qubits) of each truck route of the vehicle-routing plan (`src/classical/vrp.py`), against Held–Karp and OR-Tools → `results/quantum/vrp/<variant>/vrp_bfdcqo.json` |
 | `tradeoff_figure.py` | BF-DCQO picks at each β on the exact coverage vs route front → `figures/quantum/tradeoff.png` |
 
@@ -110,7 +111,7 @@ Same instances, same true objective, same metrics. The classical rows are quick 
 | **XY QAOA, depth 4** | 0.020 | 229 | 0.68 | 100 % | as above |
 | Random valid set | 0.0002 | 22,310 | 0.41 | 100 % | |
 
-- **Greedy finds the exact optimum on every instance** (small, medium, n22, all47). Coverage has diminishing returns, the case greedy is built for, and these instances are easy for it.
+- **Greedy finds the exact optimum on every instance in this table** (small, medium, n22, all47 at p = 4). Coverage has diminishing returns, the case greedy is built for. It does miss at larger p: see [where greedy fails](#where-greedy-fails-all-47-cras-at-p--7-and-8).
 - **One depth-4 QAOA shot is worth roughly one short SA run:** on the medium tier both QAOA versions match SA with 1 sweep. On the small tier XY QAOA (P(opt) 0.39) sits between SA with 5 sweeps (0.29) and 20 sweeps (0.68). n22 shows the same ordering as the medium tier.
 - **Classical wins on total cost:** QAOA also has to tune its angles (hundreds of circuit runs), which SA and greedy don't need.
 
@@ -153,7 +154,7 @@ python -m src.quantum.tsp_qaoa --mixer perm --tier medium --depth 4          # ~
 
 ### Route with BF-DCQO (`tsp_bfdcqo.py`)
 
-The same BF-DCQO as for site selection (next section), on the penalty route Hamiltonian: A = 0.5 × the longest valid tour, h_x = 0.25 (taken from the site tuning, not tuned for the route), 3 Trotter steps, 1,024 shots per round, at most 25 rounds, seed 0. The answer is the lowest-energy shot before the bias field repeats; the exact Held-Karp tour only grades it.
+The same BF-DCQO as for site selection (next section), on the penalty route Hamiltonian: A = 1.0 × the longest valid tour, h_x = 0.5 (tuned for routes, see [below](#tuning-bf-dcqo-for-routes-route_tuningpy); until 2026-12-01 the site-selection values 0.25 and 0.5), 3 Trotter steps, 1,024 shots per round, at most 25 rounds, seed 0. The answer is the lowest-energy shot before the bias field repeats; the exact Held-Karp tour only grades it.
 
 ```bash
 python -m src.quantum.tsp_bfdcqo                 # small and medium S* routes, ~5 s each
@@ -163,16 +164,34 @@ python -m src.quantum.tsp_bfdcqo --tier medium --sites SA027 SA026 SA013 SA003  
 
 | Route | Method | Answer (exact) | Found in round | Stops at round (shots) | P(optimal tour) at stop | Valid at stop | CX per circuit |
 |---|---|---|---|---|---|---|---|
-| small, S* (9 qubits) | **BF-DCQO** | 135.6 km (135.6) ✓ | 1 | 5 (5,120) | 0.96 | 96 % | 360 |
-| | no CD | 135.6 km ✓ | 1 | 8 (8,192) | 0.000 (settles on the 150.4 km tour) | 87 % | 0 |
-| medium, S* (16 qubits) | **BF-DCQO** | 131.6 km (131.6) ✓ | 1 | 10 (10,240) | 0.90 | 90 % | 1,008 |
-| | no CD | 137.2 km ✗ | 9 | 19 (19,456) | 0.000 | 79 % | 0 |
-| medium, knee set (16 qubits) | **BF-DCQO** | 65.4 km (65.4) ✓ | 1 | 13 (13,312) | 0.91 | 91 % | 1,008 |
-| | no CD | 69.5 km ✗ | 9 | 14 (14,336) | 0.000 | 79 % | 0 |
+| small, S* (9 qubits) | **BF-DCQO** | 135.6 km (135.6) ✓ | 1 | 4 (4,096) | 0.87 | 87 % | 360 |
+| | no CD | 135.6 km ✓ | 1 | 9 (9,216) | 0.000 | 61 % | 0 |
+| medium, S* (16 qubits) | **BF-DCQO** | 131.6 km (131.6) ✓ | 1 | 7 (7,168) | 0.69 | 69 % | 1,008 |
+| | no CD | 131.6 km ✓ | 4 | 9 (9,216) | 0.000 | 42 % | 0 |
+| medium, knee set (16 qubits) | **BF-DCQO** | 65.4 km (65.4) ✓ | 1 | 6 (6,144) | 0.69 | 69 % | 1,008 |
+| | no CD | 69.5 km ✗ | 3 | 10 (10,240) | 0.000 | 42 % | 0 |
 
-- **On the route, the counterdiabatic evolution decides the answer.** BF-DCQO finds the optimal tour in round 1 on every route and ends with 90–96 % of its samples on it. Without the CD step the medium answers are wrong (+4 % and +6 % km), unlike site selection, where the ablation still found the optimum.
-- **The loop is not smooth.** On the medium routes the bias field first drives the state into invalid assignments (0 % valid in rounds 2–5) before it recovers and converges, at rounds 10 and 13. A 10-round cap was too short; the default is now 25.
-- **Against the swap-mixer QAOA** (100 % valid by construction): similar concentration (0.93 at depth 4 on the medium S* route) with fewer two-qubit gates (1,008 against 1,512) and no angle optimisation, but about 10,000 shots, where QAOA used ~1,700 exact-simulation evaluations to tune its angles (depths 1–4) plus 1,024 shots. Both find the optimal tour; 3–12 distinct tours are still solved exactly in microseconds classically.
+- **On the route, the counterdiabatic evolution matters.** BF-DCQO finds the optimal tour in round 1 on every route and ends with 69–87 % of its samples on it. Without the CD step the knee answer is wrong (+6 % km) and the medium S* tour is only found in round 4, with no probability left on it at the end. With the old settings (h_x 0.25, A 0.5) both medium ablations were wrong, while BF-DCQO ended with 90–96 % on the optimum but needed 5,120–13,312 shots.
+- **The tuned settings trade concentration for speed:** P(opt) at the stop is lower (0.69 against 0.90 on medium), because a stronger transverse field tilts the product state less, but the loop stops sooner (7 and 6 rounds against 10 and 13) and never drifts into invalid assignments, which the old settings did in rounds 2–5. The round cap is 25.
+- **Against the swap-mixer QAOA** (100 % valid by construction): lower concentration (0.69 against 0.93 at depth 4 on the medium S* route) with fewer two-qubit gates (1,008 against 1,512) and no angle optimisation, about 7,000 shots, where QAOA used ~1,700 exact-simulation evaluations to tune its angles (depths 1–4) plus 1,024 shots. Both find the optimal tour; 3–12 distinct tours are still solved exactly in microseconds classically.
+
+### Tuning BF-DCQO for routes (`route_tuning.py`)
+
+The route BF-DCQO first reused the site-selection settings (h_x = 0.25, A = 0.5 × the longest valid tour). On one truck window it never sampled the best order (+4 % km). `python -m src.quantum.route_tuning` reruns BF-DCQO over h_x ∈ {0.25, 0.5, 1.0} × A ∈ {0.5, 1.0, 1.5} × seeds {0, 1, 2}, on all 7 route instances (small and medium S* tours, and the 5 truck windows): 189 runs, each graded against Held–Karp (`results/quantum/route_tuning_cutoff30_income.csv`).
+
+| h_x | A (× longest tour) | Optimal runs (of 21) | Worst km ratio | Mean shots | Mean P(opt) at stop |
+|---|---|---|---|---|---|
+| 0.25 | 0.5 (old default) | 19 | 1.104 | 8,923 | 0.48 |
+| 0.25 | 1.0 | 21 | 1 | 9,899 | 0.40 |
+| 0.25 | 1.5 | 19 | 1.166 | 9,460 | 0.49 |
+| 0.5 | 0.5 | 20 | 1.019 | 6,193 | 0.42 |
+| **0.5** | **1.0 (new default)** | **21** | **1** | **6,242** | 0.42 |
+| 0.5 | 1.5 | 21 | 1 | 6,437 | 0.39 |
+| 1.0 | 0.5 / 1.0 / 1.5 | 21 each | 1 | 10,484–12,776 | 0.20–0.23 |
+
+- **New route defaults: h_x = 0.5, A = 1.0 × the longest tour.** Every run is optimal, with the fewest shots. A larger penalty keeps the bias from drifting into invalid assignments; a stronger transverse field keeps enough exploration to sample the best order. At h_x = 1.0 the answers are still right, but the distribution stays spread out and needs about twice the shots.
+- **In-sample:** the settings are chosen on the same 7 instances they are scored on, with 3 seeds each.
+- The route results above and the truck windows ([vehicle-routing windows](#vehicle-routing-windows-vrp_bfdcqopy)) were re-run with the new defaults.
 
 ## BF-DCQO (`bfdcqo.py`)
 
@@ -295,24 +314,40 @@ In `compare_<variant>.csv`, P(opt) of `decomp_bfdcqo` is the share of the 5 seed
 - **The decomposition loses nothing here:** the exact control also lands on S*. The CD term only saves shots (about 30k against 42k without it); the decomposition makes each piece easy.
 - **Pairwise approximation, first case:** in AP2 the QUBO's lowest-energy set (SA027 + SA013 + SA001 + SA096) is the true second-best set (ratio 0.994 against SA054 + SA027 + SA013 + SA096). BF-DCQO correctly finds the QUBO optimum on every seed. The miss is harmless, since SA054 is not in S*, but it is the first instance where QUBO optimum ≠ true optimum. **Adding the three-body terms (`hubo3`) fixes it:** the true best set then has the lowest energy (−1.881 against −1.870), a reason to run the HUBO version of BF-DCQO.
 - **AP1, seeds 2 and 3, pick SA028 instead of SA018:** the two sets tie exactly in F (5,603) and in energy, so both answers are optimal for the area.
-- **Caveat:** S* is also the medium-tier optimum, all four sites lie in the medium tier, and greedy finds it too. This shows that the workflow scales past the simulation limit with no loss, not that the problem is hard.
+- **Caveat:** S* is also the medium-tier optimum, all four sites lie in the medium tier, and greedy finds it too. This shows that the workflow scales past the simulation limit with no loss, not that the problem is hard. The next section uses instances where greedy fails.
+
+### Where greedy fails: all 47 CRAS at p = 7 and 8
+
+At p = 4, greedy finds the optimum, so the decomposition above cannot beat it. Greedy is exact on all 47 CRAS for every p from 2 to 10 under the default weights, but it misses by about 1 % from p = 7 under `cutoff30_insecure` and from p = 8 under `cutoff30_plan` (checked with an ILP). On those instances the decomposition is the same two stages, with p = 7 or 8 in the pooled stage. The exact optimum comes from an integer program, since C(47,8) = 314 million sets is too many to enumerate. SA is the same swap-move annealer as `compare.py`, 100 runs of 20 sweeps.
+
+| Instance (all 47 CRAS) | Greedy | SA, P(opt) / mean | Decomposition, 4 kept per area | **Decomposition, kept by area size (`--keep auto`)** | Shots (auto) |
+|---|---|---|---|---|---|
+| `cutoff30_insecure`, p = 7 | 0.9938 | 0.00 / 0.933 | 1 | **1** | 29,696 |
+| `cutoff30_insecure`, p = 8 | 0.9900 | 0.00 / 0.934 | 1 | **1** | 30,720 |
+| `cutoff30_plan`, p = 8 | 0.9912 | 0.02 / 0.953 | 0.9912 | **1** | 28,672 |
+
+Ratios are F / F(S*). Every run is BF-DCQO with the default settings, seed 0, at most 20 qubits. The exact control (same split, exact sub-solves) gives the same ratios in every column, so every loss is the split's, never BF-DCQO's.
+
+- **The quantum workflow finds the exact optimum where both classical heuristics miss** on all three instances. Greedy is 0.6–1.0 % short, and SA almost never finds the optimum.
+- **The split rule matters.** Keeping each area's own best 4 loses the `cutoff30_plan` optimum: its best plan uses SA065 (AP5) and SA019 (AP3), which only pay off together with sites in other areas. Keeping sites in proportion to area size (AP1 2, AP2 3, AP3 7, AP4 2, AP5 6; 20 in all) keeps them. Neither rule is guaranteed, and the exact control is how we detect a loss.
+- **Still not an advantage:** the ILP solves each of these instances exactly in about 0.1 s. The point is that the workflow beats the simple heuristics on the instances where they fail, while staying within 20 qubits.
 
 ## Vehicle-routing windows (`vrp_bfdcqo.py`)
 
-The plan's VRP extension: OR-Tools routes the whole network (62 stops, 5 trucks, [src/classical/README.md](../classical/README.md#vehicle-routing-the-whole-network-vrppy)); a full truck route is far beyond simulation (10–14 stops → 100–196 qubits). So each route's first 4 stops are re-optimised as an open path from CEASA-RJ to the route's 5th stop (fixed ends): the 16-qubit route Hamiltonian of `tsp_bfdcqo.py` with an asymmetric start/end row, same BF-DCQO settings (A = 0.5 × longest path, h_x 0.25, 3 Trotter steps, 1,024 shots per round, stop when the bias repeats, answer = lowest-energy shot).
+The plan's VRP extension: OR-Tools routes the whole network (62 stops, 5 trucks, [src/classical/README.md](../classical/README.md#vehicle-routing-the-whole-network-vrppy)); a full truck route is far beyond simulation (10–14 stops → 100–196 qubits). So each route's first 4 stops are re-optimised as an open path from CEASA-RJ to the route's 5th stop (fixed ends): the 16-qubit route Hamiltonian of `tsp_bfdcqo.py` with an asymmetric start/end row, same BF-DCQO settings (route-tuned: A = 1.0 × longest path, h_x 0.5, 3 Trotter steps, 1,024 shots per round, stop when the bias repeats, answer = lowest-energy shot).
 
 | Truck | Window (OR-Tools order) | Exact km | OR-Tools km | BF-DCQO km | Round found / stop | Shots | P(opt), last round |
 |---|---|---|---|---|---|---|---|
-| 1 | CEASA → KIT42 → KIT45 → KIT01 → KIT08 → KIT20 | 10.28 | 10.28 | 10.28 | 1 / 11 | 11,264 | 0.00 |
-| 2 | CEASA → KIT24 → KIT14 → RP01 → KIT17 → KIT52 | 18.59 | 18.59 | 18.59 | 1 / 6 | 6,144 | 0.91 |
-| 3 | CEASA → KIT53 → KIT44 → KIT33 → KIT32 → RP02 | 19.62 | 19.62 | 19.62 | 5 / 8 | 8,192 | 0.91 |
-| 4 | CEASA → KIT09 → KIT28 → KIT05 → KIT07 → KIT18 | 41.87 | 41.87 | **43.53** | – / 14 | 14,336 | 0.00 |
-| 5 | CEASA → RP05 → KIT38 → KIT43 → KIT15 → KIT39 | 44.76 | 44.76 | 44.76 | 4 / 9 | 9,216 | 0.00 |
+| 1 | CEASA → KIT42 → KIT45 → KIT01 → KIT08 → KIT20 | 10.28 | 10.28 | 10.28 | 1 / 6 | 6,144 | 0.69 |
+| 2 | CEASA → KIT24 → KIT14 → RP01 → KIT17 → KIT52 | 18.59 | 18.59 | 18.59 | 1 / 6 | 6,144 | 0.00 |
+| 3 | CEASA → KIT53 → KIT44 → KIT33 → KIT32 → RP02 | 19.62 | 19.62 | 19.62 | 1 / 5 | 5,120 | 0.69 |
+| 4 | CEASA → KIT09 → KIT28 → KIT05 → KIT07 → KIT18 | 41.87 | 41.87 | 41.87 | 1 / 6 | 6,144 | 0.69 |
+| 5 | CEASA → RP05 → KIT38 → KIT43 → KIT15 → KIT39 | 44.76 | 44.76 | 44.76 | 1 / 5 | 5,120 | 0.69 |
 
-- **BF-DCQO returns the exact best order on 4 of 5 windows,** with 1,008 CX per round and 6–14k shots.
-- **Truck 4 is a miss: 43.53 km against 41.87 (+4 %),** the second-best order (KIT28 and KIT09 swapped). The optimum is never sampled: in rounds 2–7 the bias field pushes almost every shot to invalid assignments (0 % valid), then the loop settles on the second-best order (91 % valid). The penalty A = 0.5 × longest path and h_x = 0.25 come from the site-selection tuning, never tuned for routes; this is the clearest case for doing so.
+- **BF-DCQO returns the exact best order on all 5 windows,** found in round 1 every time, with 1,008 CX per round and 5–6k shots.
+- **Truck 4 was the case that motivated the tuning:** with the site-selection settings (h_x 0.25, A 0.5) it never sampled the optimum and returned the second-best order (+4 % km), after the bias field had pushed almost every shot to invalid assignments in rounds 2–7.
 - **OR-Tools' order was already optimal on every window,** so this tests the quantum solver on real sub-problems of the fleet plan; it does not improve the plan.
-- **The answer rule matters:** on trucks 1 and 5 the bias field ends on a near-optimal order (P(opt) 0 in the last round), and the lowest-energy shot kept from an earlier round is what returns the optimum. The same happens on n22 (below).
+- **The answer rule still matters:** on truck 2 the bias field ends on a near-optimal order (P(opt) 0 in the last round), and the lowest-energy shot from round 1 is what returns the optimum. The same happens on n22 (below).
 - The routes come from `src/classical/vrp.py` with a fixed solution count, so these windows are reproducible. (An earlier, time-limited OR-Tools run gave different routes, on which BF-DCQO found all 5 optima.)
 
 ## BF-DCQO on n22 (22 qubits)
@@ -321,9 +356,8 @@ The plan's VRP extension: OR-Tools routes the whole network (62 stops, 5 trucks,
 
 ## Still to do
 
-- BF-DCQO for the route: h_x tuned for the route.
 - Noise-model runs.
-- Decomposition with QAOA (XY mixer) per Planning Area, beside BF-DCQO; an instance whose optimum lies outside the medium tier (e.g. larger p).
+- Decomposition with QAOA (XY mixer) per Planning Area, beside BF-DCQO.
 - Re-optimised angles for the XY mixer along the scaling series, and for penalty QAOA beyond N = 12, 16, 20.
 
-Not planned: a warm start from the greedy solution. Greedy already returns the exact optimum on every instance here (small, medium, n22, all47; `compare.py`), so a warm-started circuit would begin at the answer and show nothing.
+Not planned: a warm start from the greedy solution. Greedy already returns the exact optimum on every instance of `compare.py` (small, medium, n22, all47 at p = 4), so a warm-started circuit would begin at the answer and show nothing; where greedy fails (p = 7–8), the decomposition already reaches the optimum.
