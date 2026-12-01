@@ -39,6 +39,7 @@ Every document in the repository, in suggested reading order.
 | Document | What you find there |
 |---|---|
 | [src/quantum/README.md](src/quantum/README.md) | QAOA (penalty and XY mixer), route QAOA, BF-DCQO: method, results, comparison with the classical methods, how to run; every method in Qiskit and in Ket |
+| [docs/qiskit_vs_ket.md](docs/qiskit_vs_ket.md) | **Qiskit vs Ket:** same states and same answers, gate counts and run time of the two versions |
 | [docs/papers/README.md](docs/papers/README.md) | literature: DCQO / BF-DCQO, QAOA and constraints, QUBO and location science, classical baselines |
 
 **5. Working on the repository**
@@ -61,7 +62,7 @@ Outputs: figures in [`figures/`](figures/) (`eda/`, `network/`, `classical/`, `r
 - [x] Classical solvers: brute force and ILP, exact ([docs/classical_report.md](docs/classical_report.md), [docs/classical.md](docs/classical.md), `src/classical/`)
 - [x] Delivery route (TSP) from CEASA-RJ: exact Held-Karp (`src/classical/tsp.py`), map in `figures/route/`; QAOA version on 9 and 16 qubits (`src/quantum/qiskit/tsp_qaoa.py`)
 - [x] QAOA: penalty and XY-mixer, depth sweep, scaling N = 6–22 (Qiskit Aer; [src/quantum/README.md](src/quantum/README.md))
-- [x] Every quantum method in Qiskit (`src/quantum/qiskit/`) and in Ket (`src/quantum/ket/`), same distributions to 1e-14 (`src.quantum.check`; [src/quantum/README.md](src/quantum/README.md#qiskit-and-ket))
+- [x] Every quantum method in Qiskit (`src/quantum/qiskit/`) and in Ket (`src/quantum/ket/`), same distributions to 1e-14 (`src.quantum.check`; [src/quantum/README.md](src/quantum/README.md#qiskit-and-ket)); comparison report in [docs/qiskit_vs_ket.md](docs/qiskit_vs_ket.md)
 - [x] BF-DCQO (no classical optimiser, with a no-CD ablation) for sites and route, and route QAOA with a swap mixer ([src/quantum/README.md](src/quantum/README.md))
 - [x] Vehicle-routing extension: OR-Tools fleet routes from CEASA-RJ to all 62 food sites (`src/classical/vrp.py`, map `figures/route/vrp.png`), BF-DCQO on 16-qubit windows of each route (`src/quantum/qiskit/vrp_bfdcqo.py`); three-body (HUBO) BF-DCQO; BF-DCQO on n22
 - [x] Coverage vs delivery-route trade-off: exact Pareto front, QUBO β sweep, BF-DCQO and route QAOA on the front (`src/classical/tradeoff.py`, [src/quantum/README.md](src/quantum/README.md#coverage-vs-route-trade-off))
@@ -130,6 +131,7 @@ python -m src.classical.run                # results/classical/, figures/classic
 python -m src.quantum.check                # consistency checks, Qiskit vs Ket for every method
 python -m src.quantum.qiskit.qaoa --tier small    # QAOA with Qiskit; see src/quantum/README.md for all runs
 python -m src.quantum.ket.qaoa --tier small       # the same with Ket (Python >= 3.10)
+python -m src.quantum.qiskit_vs_ket               # Qiskit vs Ket: timing, gate counts, results side by side
 ```
 
 **Reproduce and check everything** with one command (seeds are fixed, so the committed results should come back unchanged; check with `git status`):
