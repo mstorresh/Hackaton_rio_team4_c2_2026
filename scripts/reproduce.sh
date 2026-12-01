@@ -39,6 +39,7 @@ run src.quantum.decompose                       # all 47 CRAS by Planning Area (
 run src.quantum.decompose_figure
 run src.quantum.vrp_bfdcqo                      # BF-DCQO on 4-stop windows of each truck route (~1 min)
 run src.quantum.compare                         # quantum vs classical table (uses the committed quantum runs)
+run src.quantum.hardware                        # compiled CX and depth for all-to-all and heavy-hex (~2 s)
 [ "$MODE" = results ] && { echo; echo "results rebuilt"; exit 0; }
 
 # ---------------------------------------------------------------- full (hours): the main quantum experiments

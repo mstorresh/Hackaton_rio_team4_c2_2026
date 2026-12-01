@@ -119,7 +119,7 @@ for cat in ["fresh", "ultra_processed"]:
     o = outlets[outlets.category == cat]
     d = np.hypot(hx - o.x_km.to_numpy(), hy - o.y_km.to_numpy())
     hexes[f"n_{cat}_1km"] = (d <= 1).sum(1)
-    hexes[f"dist_{cat}_km"] = d.min(1)
+    hexes[f"dist_{cat}_km"] = d.min(axis=1)
 hexes["food_swamp_ratio"] = hexes.n_ultra_processed_1km / (hexes.n_fresh_1km + 1)
 
 fig, axs = plt.subplots(1, 3, figsize=(18, 5))
@@ -144,7 +144,7 @@ save(fig, "05_fresh_access_vs_income.png")
 log("\n== Outlets per AP (fresh / ultra)")
 d = np.hypot(outlets.x_km.to_numpy()[:, None] - hexes.x_km.to_numpy(), outlets.y_km.to_numpy()[:, None] - hexes.y_km.to_numpy())
 # shortcut: outlet belongs to the AP of its nearest populated hexagon; >0.5 km away = outside the city (Niteroi, Baixada)
-outlets["planning_area"] = np.where(d.min(1) <= 0.5, hexes.planning_area.to_numpy()[d.argmin(1)], np.nan)
+outlets["planning_area"] = np.where(d.min(axis=1) <= 0.5, hexes.planning_area.to_numpy()[d.argmin(1)], np.nan)
 log(f"outlets > 0.5 km from any populated hexagon (outside city / empty land): {outlets.planning_area.isna().sum()}")
 oc = outlets.groupby(["planning_area", "category"]).size().unstack(fill_value=0)
 oc["fresh_per_10k"] = oc.fresh / by_ap.population * 1e4
@@ -172,8 +172,8 @@ ax.legend(loc="lower left", fontsize=7)
 save(fig, "06_facilities_map.png")
 
 # ---------- 5. Travel-time access ----------
-t_exist = tt[existing].min(1)
-t_all = tt[existing + cras].min(1)
+t_exist = tt[existing].min(axis=1)
+t_all = tt[existing + cras].min(axis=1)
 hexes["tt_existing"] = t_exist.to_numpy()
 fig, axs = plt.subplots(1, 2, figsize=(13, 5))
 hexmap(axs[0], t_exist.fillna(65), "Min travel time to existing food facility (65 = >60 min)", "YlOrRd", label="min")
@@ -182,8 +182,8 @@ save(fig, "07_travel_time_maps.png")
 
 thr = np.arange(0, 61, 1)
 fig, ax = plt.subplots(figsize=(7, 4))
-for series, lab in [(t_exist, "existing 58"), (tt[existing + small].min(1), "+ all 10 small-tier CRAS"),
-                    (tt[existing + medium].min(1), "+ all 20 medium-tier CRAS"), (t_all, "+ all 47 CRAS")]:
+for series, lab in [(t_exist, "existing 58"), (tt[existing + small].min(axis=1), "+ all 10 small-tier CRAS"),
+                    (tt[existing + medium].min(axis=1), "+ all 20 medium-tier CRAS"), (t_all, "+ all 47 CRAS")]:
     cov = [(pop * (series.to_numpy() <= x)).sum() / pop.sum() for x in thr]
     ax.plot(thr, cov, label=lab)
 ax.set(xlabel="travel-time threshold (min)", ylabel="share of population covered",

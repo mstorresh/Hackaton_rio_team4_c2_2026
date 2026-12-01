@@ -1,0 +1,27 @@
+target,circuit,instance,qubits,cx,depth,depth_2q,physical_qubits,compile_s,swap_overhead,dicke_cx_estimate,p_no_2q_error_0p1,p_no_2q_error_0p5,basis,optimization_level,seed
+all_to_all,qaoa_x depth 1,small,10,90,59,34,10,0.0,1.0,0,0.9139,0.6369,cx rz sx x,3,0
+heavy_hex,qaoa_x depth 1,small,10,149,167,86,10,0.0,1.66,0,0.8615,0.4738,cx rz sx x,3,0
+all_to_all,qaoa_x depth 4,small,10,360,164,94,10,0.0,1.0,0,0.6976,0.1646,cx rz sx x,3,0
+heavy_hex,qaoa_x depth 4,small,10,705,761,330,10,0.1,1.96,0,0.4939,0.0292,cx rz sx x,3,0
+all_to_all,qaoa_xy depth 1,small,10,33,32,12,10,0.0,1.0,150,0.8327,0.3996,cx rz sx x,3,0
+heavy_hex,qaoa_xy depth 1,small,10,35,35,13,10,0.0,1.06,150,0.831,0.3956,cx rz sx x,3,0
+all_to_all,qaoa_xy depth 4,small,10,132,123,48,10,0.0,1.0,150,0.7542,0.2433,cx rz sx x,3,0
+heavy_hex,qaoa_xy depth 4,small,10,167,137,55,10,0.0,1.27,150,0.7282,0.2041,cx rz sx x,3,0
+all_to_all,bfdcqo round,small,10,540,699,416,10,0.1,1.0,0,0.5826,0.0668,cx rz sx x,3,0
+heavy_hex,bfdcqo round,small,10,1193,2030,933,10,0.1,2.21,0,0.3031,0.0025,cx rz sx x,3,0
+all_to_all,qaoa_x depth 1,medium,20,380,119,74,20,0.0,1.0,0,0.6837,0.1489,cx rz sx x,3,0
+heavy_hex,qaoa_x depth 1,medium,20,604,431,179,20,0.0,1.59,0,0.5465,0.0484,cx rz sx x,3,0
+all_to_all,qaoa_x depth 4,medium,20,1520,314,194,20,0.0,1.0,0,0.2185,0.0005,cx rz sx x,3,0
+heavy_hex,qaoa_x depth 4,medium,20,2642,1289,632,20,0.1,1.74,0,0.0711,0.0,cx rz sx x,3,0
+all_to_all,qaoa_xy depth 1,medium,20,74,39,16,20,0.0,1.0,400,0.6224,0.0929,cx rz sx x,3,0
+heavy_hex,qaoa_xy depth 1,medium,20,123,90,43,23,0.0,1.66,400,0.5926,0.0727,cx rz sx x,3,0
+all_to_all,qaoa_xy depth 4,medium,20,293,146,60,20,0.0,1.0,400,0.4999,0.031,cx rz sx x,3,0
+heavy_hex,qaoa_xy depth 4,medium,20,607,410,181,21,0.1,2.07,400,0.3651,0.0064,cx rz sx x,3,0
+all_to_all,bfdcqo round,medium,20,2280,2741,1726,20,0.1,1.0,0,0.1022,0.0,cx rz sx x,3,0
+heavy_hex,bfdcqo round,medium,20,5715,8491,4239,20,0.3,2.51,0,0.0033,0.0,cx rz sx x,3,0
+all_to_all,bfdcqo round,all47 pooled stage,20,2280,2739,1726,20,0.1,1.0,0,0.1022,0.0,cx rz sx x,3,0
+heavy_hex,bfdcqo round,all47 pooled stage,20,5715,8498,4239,20,0.3,2.51,0,0.0033,0.0,cx rz sx x,3,0
+all_to_all,bfdcqo_route round,small route,9,360,405,232,9,0.0,1.0,0,0.6976,0.1646,cx rz sx x,3,0
+heavy_hex,bfdcqo_route round,small route,9,781,1154,529,9,0.1,2.17,0,0.4578,0.0199,cx rz sx x,3,0
+all_to_all,bfdcqo_route round,medium route,16,1008,1072,648,16,0.0,1.0,0,0.3648,0.0064,cx rz sx x,3,0
+heavy_hex,bfdcqo_route round,medium route,16,2851,3330,1795,16,0.1,2.83,0,0.0577,0.0,cx rz sx x,3,0

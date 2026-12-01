@@ -30,6 +30,7 @@ python -m src.quantum.vrp_bfdcqo                               # 4-stop windows 
 | `pareto.py` | multi-objective QAOA after Kotil et al. 2025: random weights, transferred angles, non-dominated samples, hypervolume against the exact front → `results/quantum/<tier>/<variant>/pareto_qaoa.json`, `figures/quantum/pareto.png` |
 | `decompose.py` | all 47 CRAS (47 qubits) split by Planning Area into sub-QUBOs of 5–17 qubits, then a 20-qubit pooled stage, all with BF-DCQO; exact sub-solves as a control → `results/quantum/all47/<variant>/decompose[_nocd][_s<seed>].json` |
 | `decompose_figure.py` | map of the decomposition: the 47 candidates, the 4 each Planning Area keeps, the final plan → `figures/quantum/decompose.png` |
+| `hardware.py` | compiles the main circuits for all-to-all and IBM heavy-hex targets: CX, depth, routing overhead → `results/quantum/hardware_resources.csv` |
 | `route_tuning.py` | sweep of h_x × penalty × seeds for the route BF-DCQO on the 7 route instances → `results/quantum/route_tuning_<variant>.csv` |
 | `vrp_bfdcqo.py` | BF-DCQO on a 4-stop window (16 qubits) of each truck route of the vehicle-routing plan (`src/classical/vrp.py`), against Held–Karp and OR-Tools → `results/quantum/vrp/<variant>/vrp_bfdcqo.json` |
 | `tradeoff_figure.py` | BF-DCQO picks at each β on the exact coverage vs route front → `figures/quantum/tradeoff.png` |
@@ -353,6 +354,30 @@ The plan's VRP extension: OR-Tools routes the whole network (62 stops, 5 trucks,
 ## BF-DCQO on n22 (22 qubits)
 
 `python -m src.quantum.bfdcqo --tier n22`: the largest site-selection instance simulated directly (22 candidates, p = 3, 2,772 CX per round). The optimum SA026 + SA013 + SA003 first appears in round 3 and is the run's answer (lowest energy; 10 rounds, 10,240 shots). But the bias field does not settle on it: P(opt) peaks at 0.029 (round 7) and the loop ends on SA149 + SA026 + SA013 (ratio 0.906) at the 10-round cap. **At 22 qubits the bias loop alone would miss the optimum; keeping the best shot rescues it.** Compare medium (20 qubits, p = 4): P(opt) 0.77 from round 6.
+
+## Hardware resource estimate (`hardware.py`)
+
+All results above are exact simulations with all-to-all connectivity. `python -m src.quantum.hardware` compiles the same circuits, with the committed angles and bias fields, for two targets, and counts what a device would run. The targets are all-to-all (trapped ions, neutral atoms) and IBM's heavy-hex lattice (57-qubit patch), where the router adds SWAPs between distant qubits. Both use the basis CX, RZ, SX, X, at Qiskit optimization level 3, seed 0 (`results/quantum/hardware_resources.csv`).
+
+| Circuit | Qubits | CX, all-to-all | CX, heavy-hex | ×, routing | 2-qubit depth, heavy-hex | No CX error at 0.1 % / 0.5 % (heavy-hex) |
+|---|---|---|---|---|---|---|
+| XY-QAOA depth 1, small | 10 | 33 (+150 Dicke) | 35 | 1.06 | 13 | 83 % / 40 % |
+| XY-QAOA depth 4, small | 10 | 132 (+150) | 167 | 1.27 | 55 | 73 % / 20 % |
+| Penalty QAOA depth 4, small | 10 | 360 | 705 | 1.96 | 330 | 49 % / 3 % |
+| BF-DCQO round, small | 10 | 540 | 1,193 | 2.21 | 933 | 30 % / 0.3 % |
+| XY-QAOA depth 1, medium | 20 | 74 (+400 Dicke) | 123 | 1.66 | 43 | 59 % / 7 % |
+| XY-QAOA depth 4, medium | 20 | 293 (+400) | 607 | 2.07 | 181 | 37 % / 0.6 % |
+| Penalty QAOA depth 4, medium | 20 | 1,520 | 2,642 | 1.74 | 632 | 7 % / 0 |
+| BF-DCQO round, medium (and the all-47 pooled stage) | 20 | 2,280 | 5,715 | 2.51 | 4,239 | 0.3 % / 0 |
+| Route BF-DCQO round, small | 9 | 360 | 781 | 2.17 | 529 | 46 % / 2 % |
+| Route BF-DCQO round, medium (and each truck window) | 16 | 1,008 | 2,851 | 2.83 | 1,795 | 6 % / 0 |
+
+"Dicke" is the start state of XY-QAOA: it is loaded exactly in simulation and not compiled here; a Bärtschi–Eidenbenz circuit needs about 5·N·p CX, included in the last column. The last column, (1 − e)^CX, is only a rule of thumb for how often a run has no two-qubit error; the noise-model runs are done separately.
+
+- **XY-QAOA is the most hardware-ready method.** Its ring mixer couples only neighbours, so routing adds 1.1–2.1× CX. At 0.1 % two-qubit error, a depth-1 medium circuit runs without a two-qubit error about 60 % of the time.
+- **BF-DCQO, the best method in simulation, is the hardest to run.** Its counterdiabatic term couples many pairs of qubits, so routing multiplies the CX count by 2.2–2.8×. One medium round is about 5,700 CX on heavy-hex, out of reach for today's error rates without error mitigation. On all-to-all hardware it needs 2.3–2.5× fewer CX.
+- **Penalty QAOA sits in between,** and its cost grows fastest with depth (every layer repeats all pairwise ZZ terms).
+- **What this means for the claims:** the simulated results show what each method does with perfect gates. On current devices, only shallow XY-QAOA on the small and medium tiers is plausible as is.
 
 ## Still to do
 
