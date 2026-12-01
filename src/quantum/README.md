@@ -195,6 +195,20 @@ For comparison at depth 4 (Gibbs, optimised angles): medium penalty QAOA P(opt) 
   - The circuits are deeper than QAOA's: 2,280 CX on 20 qubits, against 296 for XY QAOA at depth 4.
   - Greedy still finds the optimum classically in milliseconds. This is a stronger quantum workflow, not an advantage.
 
+### HUBO: with the three-body coverage terms (`--three-body`)
+
+`python -m src.quantum.bfdcqo --three-body` adds the third-order inclusion–exclusion terms (`hubo3`, Romero et al. 2025): the coverage part is then exact up to 3 open sites. The penalty bound grows to include them, λ = 1.05 × (λ_min + the largest sum of |three-body terms| through one site), so every minimiser stays feasible (checked on small, medium and every all-47 area). Three-body Pauli terms go straight into H_f and the commutator of the CD term; no other change.
+
+| Instance | Pairwise QUBO optimum = true optimum? | With three-body terms | CX (last round), pairwise → three-body |
+|---|---|---|---|
+| small | yes | yes, same run: no hexagon is reached by 3 of its sites, so the terms are all zero | 540 → 540 |
+| medium | yes | yes; optimum found in round 2 either way, P(opt) 0.77 from round 6 (round 5 pairwise) | 2,280 → 2,424 |
+| all-47, AP2 | **no** (picks the true second-best, ratio 0.994) | **yes**: BF-DCQO now picks the true best set SA054 + SA027 + SA013 + SA096 | 180 → 216 |
+| all-47, decomposition | final plan optimal | final plan optimal, and now **every** stage picks its exact optimum (30,720 shots) | pool 2,280 → 2,448 |
+
+- **The three-body terms fix the one case where the pairwise approximation is wrong,** for 6–20 % more CX gates. Elsewhere they change nothing.
+- With p = 4 the terms are still only exact up to 3 sites (a 4th-order term remains), so this is a better approximation, not the exact objective.
+
 ## Coverage vs route trade-off
 
 The classical front (`src/classical/tradeoff.py`) shows that swapping SA149 for SA027 halves the delivery route for −4.8 % residents. The quantum methods were run at points on that front, with the delivery-cost weight β in the QUBO. P(opt) there means the exact QUBO optimum at that β, not S*.
@@ -258,6 +272,7 @@ Every stage uses BF-DCQO with the `bfdcqo.py` defaults (h_x 0.25, 3 Trotter step
 | Decomposition, exact sub-solves (control) | same | 1 | – | – |
 | Decomposition, BF-DCQO, seeds 0–4 | same, all 5 seeds | 1 | 20 | 27,648–33,792 |
 | Decomposition, BF-DCQO without CD (ablation, seed 0) | same | 1 | 20 | 41,984 |
+| Decomposition, BF-DCQO with three-body terms (seed 0) | same; every stage exact, AP2 included | 1 | 20 | 30,720 |
 | Greedy / SA, 20 sweeps (`compare.py`) | same / – | 1 / 0.94 mean, P(opt) 0.32 per run | – | – |
 
 In `compare_<variant>.csv`, P(opt) of `decomp_bfdcqo` is the share of the 5 seeds that reach S*, where one run is the whole pipeline (≈ 30k shots). That is a different unit from one SA run or one QAOA shot.
@@ -270,7 +285,9 @@ In `compare_<variant>.csv`, P(opt) of `decomp_bfdcqo` is the share of the 5 seed
 
 ## Still to do
 
-- BF-DCQO: HUBO version with the `--three-body` terms; h_x tuned for the route.
-- A warm start from the greedy solution, and noise-model runs.
+- BF-DCQO for the route: h_x tuned for the route.
+- Noise-model runs.
 - Decomposition with QAOA (XY mixer) per Planning Area, beside BF-DCQO; an instance whose optimum lies outside the medium tier (e.g. larger p).
 - Re-optimised (rather than transferred) angles along the scaling series, at least for penalty QAOA.
+
+Not planned: a warm start from the greedy solution. Greedy already returns the exact optimum on every instance here (small, medium, n22, all47; `compare.py`), so a warm-started circuit would begin at the answer and show nothing.

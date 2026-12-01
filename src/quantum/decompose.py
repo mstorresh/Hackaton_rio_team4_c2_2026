@@ -27,8 +27,9 @@ Usage (from the repository root):
     python -m src.quantum.decompose                    # BF-DCQO, default variant
     python -m src.quantum.decompose --no-cd            # ablation: bias-field loop without the CD evolution
     python -m src.quantum.decompose --seed 1 --tag _s1
+    python -m src.quantum.decompose --three-body       # HUBO sub-problems (3-body coverage terms)
 
-Writes results/quantum/all47/<variant>/decompose[_nocd]<tag>.json: every stage with its sites,
+Writes results/quantum/all47/<variant>/decompose[_nocd][_3body]<tag>.json: every stage with its sites,
 area, qubits, picks, BF-DCQO answer and rounds, gate counts, shots; the final plan, its true
 objective, ratio to the optimum, newly served residents; the exact control; and every parameter.
 """
@@ -155,6 +156,7 @@ def main():
     ap.add_argument("--shots", type=int, default=1024)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--no-cd", action="store_true", help="ablation: bias-field loop without the CD evolution")
+    ap.add_argument("--three-body", action="store_true", help="HUBO sub-problems: add the 3-body coverage terms")
     ap.add_argument("--tag", default="")
     args = ap.parse_args()
     args.lam, args.beta, args.stop = None, 0.0, True             # as src.quantum.bfdcqo: lam = 1.05 lambda_min
@@ -175,14 +177,15 @@ def main():
                            ratio=true_objective(inst, g) / F_opt),
                bfdcqo=quantum, exact_control=control,
                params=dict(hx=args.hx, n_trot=args.n_trot, rounds=args.rounds, alpha_cvar=args.alpha,
-                           shots=args.shots, seed=args.seed, cd=not args.no_cd, lam="1.05 lambda_min of each sub-QUBO",
+                           shots=args.shots, seed=args.seed, cd=not args.no_cd, three_body=args.three_body,
+                           lam="1.05 lambda_min of each sub-QUBO (with the 3-body bound if three_body)",
                            beta_distance=0.0, stop="when the bias field repeats", answer="lowest-energy shot",
                            repair="greedy on the true objective"),
                note="The all-47 optimum is also the medium-tier optimum (same four sites); decomposition "
                     "recovering it is weaker evidence than on an instance whose optimum lies outside the medium tier.")
     folder = RESULTS / "quantum" / "all47" / args.variant
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"decompose{'_nocd' if args.no_cd else ''}{args.tag}.json"
+    path = folder / f"decompose{'_nocd' if args.no_cd else ''}{'_3body' if args.three_body else ''}{args.tag}.json"
     path.write_text(json.dumps(out, indent=1, default=float))
     print(f"BF-DCQO decomposition: ratio {quantum['ratio']:.4f}, optimum {quantum['is_optimum']}, "
           f"max {quantum['max_qubits']} qubits, {quantum['shots_total']} shots; exact control ratio {control['ratio']:.4f}")

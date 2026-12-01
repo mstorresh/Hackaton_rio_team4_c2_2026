@@ -31,8 +31,9 @@ Usage (from the repository root):
     python -m src.quantum.bfdcqo --tier small --n-trot 5 --rounds 15
     python -m src.quantum.bfdcqo --no-cd                 # ablation: same loop without the CD evolution
     python -m src.quantum.bfdcqo --tier medium --beta 0.1   # a point on the coverage vs route trade-off
+    python -m src.quantum.bfdcqo --three-body            # HUBO: with the 3-body coverage terms (Romero et al. 2025)
 
-Writes results/quantum/<tier>/<variant>/bfdcqo[_nocd][_beta<b>].json: one entry per round with the bias field,
+Writes results/quantum/<tier>/<variant>/bfdcqo[_nocd][_3body][_beta<b>].json: one entry per round with the bias field,
 metrics, gate counts, and every parameter used (lam, h_x, n_trot, alpha_cvar, shots, seeds).
 """
 import argparse
@@ -48,7 +49,7 @@ from qiskit.quantum_info import SparsePauliOp
 from qiskit_aer import AerSimulator
 
 from src.classical.tradeoff import route_km
-from src.model.instance import DEFAULT_VARIANT, load
+from src.model.instance import DEFAULT_VARIANT, lambda_min, load
 from src.paths import RESULTS
 from src.quantum.qaoa import BASIS, QAOA
 
@@ -90,9 +91,24 @@ def bias_state(qc, b, hx):
         qc.ry(float(np.arctan2(hx, bj)), j)
 
 
+def lambda_min_3body(inst, beta=0.0):
+    """lambda_min plus the largest sum of |three-body terms| through one site (hubo3 coefficients are -triple / C).
+
+    Same argument as lambda_min (flipping one bit changes the objective by at most this much), so with
+    lam >= this bound every minimiser of the HUBO is still feasible.
+    """
+    C = inst.meta["coverage_scale"]
+    T = np.abs(inst.triple) / C                      # symmetric, zero unless j, k, l distinct
+    return lambda_min(inst, beta) + float(T.sum(axis=(1, 2)).max() / 2)   # each unordered pair {k, l} counted twice
+
+
 class BFDCQO:
-    def __init__(self, inst, lam_pen, hx, n_trot, cd=True, beta=0.0):
-        self.q = QAOA(inst, "x", 1, lam=lam_pen, beta_dist=beta)   # E table, F table, metrics, lam = 1.05 lambda_min
+    def __init__(self, inst, lam_pen, hx, n_trot, cd=True, beta=0.0, three_body=False):
+        if three_body and lam_pen is None:
+            lam_pen = 1.05 * lambda_min_3body(inst, beta)
+        self.q = QAOA(inst, "x", 1, lam=lam_pen, beta_dist=beta,       # E table, F table, metrics, lam = 1.05 lambda_min
+                      three_body=three_body)
+        self.three_body = three_body
         if beta:                                                    # target = the QUBO optimum at this beta,
             E = np.where(self.q.feasible, self.q.E, np.inf)         # not the coverage-only S*
             self.q.opt = int(np.argmin(E))
@@ -151,7 +167,8 @@ class BFDCQO:
 
 
 def solve(args, inst):
-    m = BFDCQO(inst, args.lam, args.hx, args.n_trot, cd=not args.no_cd, beta=args.beta)
+    m = BFDCQO(inst, args.lam, args.hx, args.n_trot, cd=not args.no_cd, beta=args.beta,
+               three_body=getattr(args, "three_body", False))
     b = np.zeros(inst.n)
     rows, first_seen = [], None
     best_state, best_round, stop_round = None, None, None
@@ -193,6 +210,7 @@ def solve(args, inst):
                 answer_rule="stop when the bias field repeats (the next round would be identical) or after --rounds; "
                             "answer = lowest-energy shot seen up to then (uses only the energy, never the exact optimum)",
                 shots_until_opt_seen=None if first_seen is None else first_seen * args.shots,
+                three_body=m.three_body, qubo_optimum=m.describe(int(np.argmin(q.E)))["sites"],
                 lam=q.lam, hamiltonian_scale=m.scale, hx=args.hx, n_trot=args.n_trot,
                 schedule="lam = sin^2(pi t / 2T), midpoint per Trotter step", rounds=args.rounds,
                 alpha_cvar=args.alpha, shots=args.shots, seed=args.seed,
@@ -217,6 +235,8 @@ def main():
     ap.add_argument("--stop", action="store_true",
                     help="stop at the stopping round instead of running all --rounds (the answer is the same)")
     ap.add_argument("--no-cd", action="store_true", help="ablation: skip the CD evolution, keep the bias loop")
+    ap.add_argument("--three-body", action="store_true",
+                    help="HUBO: add the 3-body coverage terms (hubo3); lam defaults to 1.05 x a bound that includes them")
     ap.add_argument("--tag", default="", help="suffix for the output file name")
     args = ap.parse_args()
     for tier in args.tier:
@@ -224,7 +244,8 @@ def main():
         out = solve(args, inst)
         folder = RESULTS / "quantum" / tier / args.variant
         folder.mkdir(parents=True, exist_ok=True)
-        name = f"bfdcqo{'_nocd' if args.no_cd else ''}{f'_beta{args.beta:g}' if args.beta else ''}{args.tag}.json"
+        name = (f"bfdcqo{'_nocd' if args.no_cd else ''}{'_3body' if args.three_body else ''}"
+                f"{f'_beta{args.beta:g}' if args.beta else ''}{args.tag}.json")
         (folder / name).write_text(json.dumps(out, indent=1))
         print(f"-> {folder / name}")
 
