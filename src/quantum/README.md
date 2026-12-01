@@ -431,11 +431,14 @@ python -m src.quantum.qiskit.ibm_qaoa --tier small --real-hardware --depths 1 2 
 python -m src.quantum.qiskit.ibm_compare                                                      # compare results/ibm/ vs previous runs
 ```
 
-- **Small tier noisy results** (`results/ibm/small/cutoff30_income/`, `results/ibm/comparison_cutoff30_income.md`, `figures/quantum/ibm/qaoa_x_small_ibm_backends.png`, 4,096 shots): under live `ibm_fez` calibration (`live-sim`), Penalty QAOA peaks at depth 2 with `P(opt) = 0.0735 ± 0.0041` (8.8× random valid sets, ~60 shots to 99 % vs 550, ahead of `sa_1` at `0.0600`, `316 CZ`, `d2q = 138`). Static fake backends peak at depth 1: `FakeFez` (Heron r2, `174 CZ`) `0.0588`, `FakeTorino` (Heron r1, `169 CZ`) `0.0435`, `FakeBrisbane` (Eagle r3, `166 ECR`) `0.0334`. Deeper layers decay as heavy-hex SWAP overhead grows (`174 → 951 CZ`), while S* stays the single most probable feasible bitstring across all depths.
+- **Small tier real-hardware & noisy simulation results** (`results/ibm/small/cutoff30_income/`, `results/ibm/comparison_cutoff30_income.md`, `figures/quantum/ibm/qaoa_x_small_ibm_backends.png`, 4,096 shots, depths 1–5):
+  - **Real IBM QPU (`ibm_fez`, Heron r2, XY4 DD + Pauli twirling, job `dc7ir55hdvas73bu7lq0`):** peaks at depth 1 (`174 CZ`, `d2q = 93`) with `P(opt) = 0.0425 ± 0.0032` (5.1× random valid sets, ~106 shots to 99 % vs 550, `feas = 28.1 %`, `E[F/F*|feas] = 0.793`), tracking below `ibm_fez live-sim` due to coherent/crosstalk errors beyond the local Markovian noise model.
+  - **Noisy Aer simulations:** under live `ibm_fez` calibration (`live-sim`), Penalty QAOA peaks at depth 2 (`316 CZ`, `d2q = 138`) with `P(opt) = 0.0735 ± 0.0041` (8.8× random valid sets, ~60 shots to 99 %, ahead of `sa_1` at `0.0600`). Static fake backends peak at depth 1: `FakeFez` `0.0588`, `FakeTorino` `0.0435`, `FakeBrisbane` (`166 ECR`) `0.0334`.
+  - Deeper layers decay as heavy-hex SWAP overhead grows (`174 → 951 CZ`), while S* (`SA149 + SA054 + SA026`) remains the single most probable feasible bitstring across every backend (including real `ibm_fez`) and every depth 1–5.
 
 ## Still to do
 
-- Noise-model runs for XY-QAOA, BF-DCQO, and real IBM QPU executions (`--real-hardware`).
+- Noise-model and real-QPU runs for XY-QAOA, BF-DCQO, and the medium tier (20 qubits).
 - Decomposition with QAOA (XY mixer) per Planning Area, beside BF-DCQO.
 - Re-optimised angles for the XY mixer along the scaling series, and for penalty QAOA beyond N = 12, 16, 20.
 

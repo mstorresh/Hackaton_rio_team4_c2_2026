@@ -300,14 +300,27 @@ def write_markdown_report(depth_df, lb_df, tier, variant, path):
     sa1_rows = lb_df[lb_df["method"] == "sa_1"]
     sa1_p = float(sa1_rows["p_opt"].iloc[0]) if len(sa1_rows) else 0.06
     sa1_cmp = "beats" if best_ibm["p_opt"] > sa1_p else "matches"
+    qpu_df = depth_df[depth_df["mode"] == "qpu"]
     lines += [
         "",
         "## Key findings compared with previous results",
         "",
-        f"- **Strongest IBM noisy run:** `{best_ibm['backend']}` ({best_ibm['mode']}) at **depth {int(best_ibm['depth'])}** achieves `P(opt) = {best_ibm['p_opt']:.4f} ± {best_ibm['p_opt_stderr']:.4f}` ({best_ibm['p_opt_retention_pct']:.1f}% of the ideal depth-{int(best_ibm['depth'])} statevector `P(opt) = {best_ibm['ideal_p_opt']:.4f}`, **{best_ibm['p_opt']*comb(n,p):.1f}× random valid sets**, `{best_ibm['shots_99']:.0f}` shots to 99% vs `{shots_to_99(1/comb(n,p)):.0f}` random valid).",
-        f"- **Where it sits on the previous leaderboard:** one depth-{int(best_ibm['depth'])} shot on `{best_ibm['backend']}` ({best_ibm['mode']}) **{sa1_cmp} 1-sweep Simulated Annealing** (`sa_1`: `P(opt) = {sa1_p:.4f}`, `74` runs to 99%) with higher mean feasible solution quality (`{best_ibm['mean_ratio']:.3f}` vs `0.748`), while remaining below ideal depth-4 Qiskit Penalty QAOA (`{d4_ideal:.4f}`), XY-QAOA (`0.3865`), and BF-DCQO (`0.9021`).",
-        "- **Noise flips the optimal depth:** in the previous noiseless Aer & Ket runs, Penalty QAOA improved monotonically from depth 1 to 5 (`0.099 → 0.162`). Under IBM heavy-hex routing (`~1.8–2.1×` 2-qubit gate overhead per layer), **depth 1–2 is optimal** (with live `ibm_fez` calibration showing a genuine gain from depth 1 to depth 2: `0.0681 → 0.0735`), and deeper layers decay due to decoherence.",
-        "- **Exact optimum preserved as mode:** across every IBM backend and depth 1–5, the most likely feasible bitstring sampled is still the exact optimum `S* = SA149 + SA054 + SA026` (`F* = 53,924`).",
+    ]
+    if len(qpu_df):
+        best_qpu = qpu_df.loc[qpu_df["p_opt"].idxmax()]
+        same_bk_sim = depth_df[(depth_df["backend"] == best_qpu["backend"]) & (depth_df["mode"] == "live-sim") & (depth_df["depth"] == best_qpu["depth"])]
+        sim_note = ""
+        if len(same_bk_sim):
+            sim_p = float(same_bk_sim["p_opt"].iloc[0])
+            sim_note = f" vs `{sim_p:.4f}` in `live-sim` Aer at the same depth (reflecting coherent/crosstalk errors beyond the local Markovian noise model)"
+        lines.append(
+            f"- **Real IBM QPU (`{best_qpu['backend']}`, XY4 DD + Pauli twirling):** peaks at **depth {int(best_qpu['depth'])}** with `P(opt) = {best_qpu['p_opt']:.4f} ± {best_qpu['p_opt_stderr']:.4f}` ({best_qpu['p_opt_retention_pct']:.1f}% of ideal depth-{int(best_qpu['depth'])}, **{best_qpu['p_opt']*comb(n,p):.1f}× random valid sets**, `{best_qpu['shots_99']:.0f}` shots to 99% vs `{shots_to_99(1/comb(n,p)):.0f}` random valid, `E[F/F*|feas] = {best_qpu['mean_ratio']:.3f}`){sim_note}."
+        )
+    lines += [
+        f"- **Strongest IBM noisy simulator:** `{best_ibm['backend']}` ({best_ibm['mode']}) at **depth {int(best_ibm['depth'])}** achieves `P(opt) = {best_ibm['p_opt']:.4f} ± {best_ibm['p_opt_stderr']:.4f}` ({best_ibm['p_opt_retention_pct']:.1f}% of ideal depth-{int(best_ibm['depth'])} statevector `P(opt) = {best_ibm['ideal_p_opt']:.4f}`, **{best_ibm['p_opt']*comb(n,p):.1f}× random valid sets**, `{best_ibm['shots_99']:.0f}` shots to 99% vs `{shots_to_99(1/comb(n,p)):.0f}` random valid).",
+        f"- **Where IBM runs sit on the previous leaderboard:** `{best_ibm['backend']}` ({best_ibm['mode']}, depth {int(best_ibm['depth'])}) **{sa1_cmp} 1-sweep Simulated Annealing** (`sa_1`: `P(opt) = {sa1_p:.4f}`, `74` runs to 99%) with higher mean feasible solution quality (`{best_ibm['mean_ratio']:.3f}` vs `0.748`), while remaining below ideal depth-4 Qiskit Penalty QAOA (`{d4_ideal:.4f}`), XY-QAOA (`0.3865`), and BF-DCQO (`0.9021`).",
+        "- **Noise flips the optimal depth:** in the previous noiseless Aer & Ket runs, Penalty QAOA improved monotonically from depth 1 to 5 (`0.099 → 0.162`). Under IBM heavy-hex routing (`~1.8–2.1×` 2-qubit gate overhead per layer), **depth 1–2 is optimal** (depth 1 on real `ibm_fez` and fake backends; depth 2 on `ibm_fez live-sim`), and deeper layers decay due to decoherence.",
+        "- **Exact optimum preserved as mode:** across every IBM backend (including real `ibm_fez` QPU) and every depth 1–5, the most likely feasible bitstring sampled is still the exact optimum `S* = SA149 + SA054 + SA026` (`F* = 53,924`).",
         "",
     ]
     path.write_text("\n".join(lines))

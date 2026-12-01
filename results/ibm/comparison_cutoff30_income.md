@@ -20,6 +20,7 @@ All IBM runs reuse the exact Penalty QAOA QUBO terms, penalty $\lambda$, and ang
 | `sa_1` | previous_classical | 0.0600 | 74.4 | 0.7484 | 100.0% | 1 sweeps, 300 runs, seed 0 |
 | `ibm_fake_fez_d1` | ibm_fake | 0.0588 | 75.9 | 0.8234 | 30.0% | AerSimulator.from_backend(FakeFez), 174 CZ, d2q=93, 4096 shots |
 | `ibm_fake_torino_d1` | ibm_fake | 0.0435 | 103.7 | 0.7986 | 29.7% | AerSimulator.from_backend(FakeTorino), 169 CZ, d2q=93, 4096 shots |
+| `ibm_fez_qpu_d1` | ibm_qpu | 0.0425 | 106.1 | 0.7934 | 28.1% | real IBM QPU (ibm_fez), 174 CZ, d2q=93, 4096 shots |
 | `ibm_fake_brisbane_d1` | ibm_fake | 0.0334 | 135.4 | 0.7613 | 28.1% | AerSimulator.from_backend(FakeBrisbane), 166 ECR, d2q=97, 4096 shots |
 | `random` | previous_classical | 0.0083 | 550.3 | 0.5802 | 100.0% | uniform valid set |
 
@@ -27,6 +28,11 @@ All IBM runs reuse the exact Penalty QAOA QUBO terms, penalty $\lambda$, and ang
 
 | Backend (mode) | Depth | ISA 2Q (d2q) | 2Q vs ideal CX | P(opt) | Ideal P(opt) | Retained | Feasible (ideal) | E[F/F*\|feas] (ideal) | Top feasible = S*? |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
+| `ibm_fez` (qpu) | 1 | 174 CZ (93) | 1.93× | 0.0425 ± 0.0032 | 0.0987 | 43.0% | 28.1% (31.6%) | 0.793 (0.872) | yes |
+| `ibm_fez` (qpu) | 2 | 316 CZ (138) | 1.76× | 0.0317 ± 0.0027 | 0.1514 | 21.0% | 27.0% (54.7%) | 0.757 (0.864) | yes |
+| `ibm_fez` (qpu) | 3 | 488 CZ (210) | 1.81× | 0.0198 ± 0.0022 | 0.1514 | 13.1% | 22.6% (54.7%) | 0.718 (0.864) | yes |
+| `ibm_fez` (qpu) | 4 | 680 CZ (302) | 1.89× | 0.0088 ± 0.0015 | 0.1563 | 5.6% | 17.9% (58.0%) | 0.678 (0.861) | yes |
+| `ibm_fez` (qpu) | 5 | 951 CZ (475) | 2.11× | 0.0044 ± 0.0010 | 0.1615 | 2.7% | 16.5% (62.8%) | 0.652 (0.859) | yes |
 | `ibm_fez` (live-sim) | 1 | 174 CZ (93) | 1.93× | 0.0681 ± 0.0039 | 0.0987 | 69.0% | 30.9% (31.6%) | 0.833 (0.872) | yes |
 | `ibm_fez` (live-sim) | 2 | 316 CZ (138) | 1.76× | 0.0735 ± 0.0041 | 0.1514 | 48.6% | 37.2% (54.7%) | 0.814 (0.864) | yes |
 | `ibm_fez` (live-sim) | 3 | 488 CZ (210) | 1.81× | 0.0471 ± 0.0033 | 0.1514 | 31.1% | 32.1% (54.7%) | 0.774 (0.864) | yes |
@@ -50,7 +56,8 @@ All IBM runs reuse the exact Penalty QAOA QUBO terms, penalty $\lambda$, and ang
 
 ## Key findings compared with previous results
 
-- **Strongest IBM noisy run:** `ibm_fez` (live-sim) at **depth 2** achieves `P(opt) = 0.0735 ± 0.0041` (48.6% of the ideal depth-2 statevector `P(opt) = 0.1514`, **8.8× random valid sets**, `60` shots to 99% vs `550` random valid).
-- **Where it sits on the previous leaderboard:** one depth-2 shot on `ibm_fez` (live-sim) **beats 1-sweep Simulated Annealing** (`sa_1`: `P(opt) = 0.0600`, `74` runs to 99%) with higher mean feasible solution quality (`0.814` vs `0.748`), while remaining below ideal depth-4 Qiskit Penalty QAOA (`0.1563`), XY-QAOA (`0.3865`), and BF-DCQO (`0.9021`).
-- **Noise flips the optimal depth:** in the previous noiseless Aer & Ket runs, Penalty QAOA improved monotonically from depth 1 to 5 (`0.099 → 0.162`). Under IBM heavy-hex routing (`~1.8–2.1×` 2-qubit gate overhead per layer), **depth 1–2 is optimal** (with live `ibm_fez` calibration showing a genuine gain from depth 1 to depth 2: `0.0681 → 0.0735`), and deeper layers decay due to decoherence.
-- **Exact optimum preserved as mode:** across every IBM backend and depth 1–5, the most likely feasible bitstring sampled is still the exact optimum `S* = SA149 + SA054 + SA026` (`F* = 53,924`).
+- **Real IBM QPU (`ibm_fez`, XY4 DD + Pauli twirling):** peaks at **depth 1** with `P(opt) = 0.0425 ± 0.0032` (43.0% of ideal depth-1, **5.1× random valid sets**, `106` shots to 99% vs `550` random valid, `E[F/F*|feas] = 0.793`) vs `0.0681` in `live-sim` Aer at the same depth (reflecting coherent/crosstalk errors beyond the local Markovian noise model).
+- **Strongest IBM noisy simulator:** `ibm_fez` (live-sim) at **depth 2** achieves `P(opt) = 0.0735 ± 0.0041` (48.6% of ideal depth-2 statevector `P(opt) = 0.1514`, **8.8× random valid sets**, `60` shots to 99% vs `550` random valid).
+- **Where IBM runs sit on the previous leaderboard:** `ibm_fez` (live-sim, depth 2) **beats 1-sweep Simulated Annealing** (`sa_1`: `P(opt) = 0.0600`, `74` runs to 99%) with higher mean feasible solution quality (`0.814` vs `0.748`), while remaining below ideal depth-4 Qiskit Penalty QAOA (`0.1563`), XY-QAOA (`0.3865`), and BF-DCQO (`0.9021`).
+- **Noise flips the optimal depth:** in the previous noiseless Aer & Ket runs, Penalty QAOA improved monotonically from depth 1 to 5 (`0.099 → 0.162`). Under IBM heavy-hex routing (`~1.8–2.1×` 2-qubit gate overhead per layer), **depth 1–2 is optimal** (depth 1 on real `ibm_fez` and fake backends; depth 2 on `ibm_fez live-sim`), and deeper layers decay due to decoherence.
+- **Exact optimum preserved as mode:** across every IBM backend (including real `ibm_fez` QPU) and every depth 1–5, the most likely feasible bitstring sampled is still the exact optimum `S* = SA149 + SA054 + SA026` (`F* = 53,924`).

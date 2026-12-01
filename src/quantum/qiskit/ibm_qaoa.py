@@ -373,13 +373,13 @@ def save_multi_backend_plot(result_paths, path):
     runs = [json.loads(Path(p).read_text()) for p in result_paths]
     if not runs:
         return
-    base = runs[0]
+    base = max(runs, key=lambda r: len(r["depths"]))
     depths = [r["depth"] for r in base["depths"]]
     ink, ink2 = "#1f1f1f", "#6b6b6b"
-    palette = ["#f47230", "#16a34a", "#7c3aed", "#d97706"]
-    markers = ["s", "^", "D", "v"]
+    sim_palette = ["#16a34a", "#f47230", "#7c3aed", "#d97706"]
+    sim_markers = ["^", "s", "D", "v"]
 
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.4))
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
     p_opt_id = [r["ideal"]["p_opt"] for r in base["depths"]]
     p_feas_id = [r["ideal"]["p_feasible"] for r in base["depths"]]
     ratio_id = [r["ideal"]["expected_ratio_feasible"] for r in base["depths"]]
@@ -388,20 +388,26 @@ def save_multi_backend_plot(result_paths, path):
     axes[1].plot(depths, p_feas_id, color="#257de0", marker="o", linewidth=2.2)
     axes[2].plot(depths, ratio_id, color="#257de0", marker="o", linewidth=2.2)
 
-    for idx, run in enumerate(runs):
+    sim_idx = 0
+    for run in runs:
         ds = [r["depth"] for r in run["depths"]]
         p_opt = [r["p_opt"] for r in run["depths"]]
         p_se = [r["p_opt_stderr"] for r in run["depths"]]
         p_feas = [r["p_feasible"] for r in run["depths"]]
         ratio = [r["expected_ratio_feasible"] for r in run["depths"]]
-        col, mk = palette[idx % len(palette)], markers[idx % len(markers)]
+        if run["mode"] == "qpu":
+            col, mk, lw, ms = "#dc2626", "*", 2.4, 9
+        else:
+            col, mk, lw, ms = sim_palette[sim_idx % len(sim_palette)], sim_markers[sim_idx % len(sim_markers)], 1.8, 6
+            sim_idx += 1
         two_q_name = (run["depths"][0]["isa_gates"]["two_qubit_gate"] or "2Q").upper()
         mode_tag = "" if run["mode"] == "fake" else f" {run['mode']}"
         lbl = f"{run['backend']}{mode_tag} ({two_q_name})"
         yerr_lo = [min(se, p * 0.9) if p > 0 else 0.0 for p, se in zip(p_opt, p_se)]
-        axes[0].errorbar(ds, p_opt, yerr=[yerr_lo, p_se], color=col, marker=mk, linewidth=1.9, capsize=3, label=lbl)
-        axes[1].plot(ds, p_feas, color=col, marker=mk, linewidth=1.9)
-        axes[2].plot(ds, ratio, color=col, marker=mk, linewidth=1.9)
+        axes[0].errorbar(ds, p_opt, yerr=[yerr_lo, p_se], color=col, marker=mk, markersize=ms,
+                         linewidth=lw, capsize=3, label=lbl)
+        axes[1].plot(ds, p_feas, color=col, marker=mk, markersize=ms, linewidth=lw)
+        axes[2].plot(ds, ratio, color=col, marker=mk, markersize=ms, linewidth=lw)
 
     axes[0].axhline(base["depths"][0]["p_opt_random_valid"], color="#9c9c9c", linestyle="--", linewidth=1.3,
                     label=f"Random valid, 1/C({base['n']},{base['p']})")
