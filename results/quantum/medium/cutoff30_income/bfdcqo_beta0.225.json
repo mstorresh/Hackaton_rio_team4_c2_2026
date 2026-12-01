@@ -39,6 +39,23 @@
  "method": "BF-DCQO, impulse regime, first-order nested commutator",
  "cd": true,
  "first_round_opt_in_shots": 2,
+ "answer": {
+  "sites": [
+   "SA008",
+   "SA026",
+   "SA013",
+   "SA003"
+  ],
+  "energy": -2.699447724859469,
+  "feasible": true,
+  "F": 74056.28273475858,
+  "route_km": 64.93190838264283,
+  "found_in_round": 2,
+  "stop_round": 9,
+  "shots_used": 9216,
+  "is_target": true
+ },
+ "answer_rule": "stop when the bias field repeats (the next round would be identical) or after --rounds; answer = lowest-energy shot seen up to then (uses only the energy, never the exact optimum)",
  "shots_until_opt_seen": 2048,
  "lam": 3.4211626654664355,
  "hamiltonian_scale": 21.28623809789046,
@@ -82,7 +99,7 @@
     -0.3036907969208037,
     -0.04594837014272392
    ],
-   "seconds": 2.1,
+   "seconds": 2.46,
    "gates": {
     "depth": 2739,
     "cx": 2280,
@@ -95,6 +112,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA054",
+    "SA027",
+    "SA026",
+    "SA013"
+   ],
+   "best_so_far": [
+    "SA054",
+    "SA027",
+    "SA026",
+    "SA013"
+   ],
    "energy": 10.392851026692338,
    "p_opt": 1.2913071547286865e-05,
    "p_opt_random": 9.5367431640625e-07,
@@ -153,7 +182,7 @@
     -0.14918777563328697,
     -0.04322235852243298
    ],
-   "seconds": 3.56,
+   "seconds": 2.2,
    "gates": {
     "depth": 2740,
     "cx": 2280,
@@ -166,6 +195,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": 14.256191204220443,
    "p_opt": 0.0007243133054495491,
    "p_opt_random": 9.5367431640625e-07,
@@ -224,7 +265,7 @@
     -0.13360403666013113,
     -0.042876656536078084
    ],
-   "seconds": 4.6,
+   "seconds": 2.03,
    "gates": {
     "depth": 2740,
     "cx": 2280,
@@ -237,6 +278,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": 2.914824407197261,
    "p_opt": 0.009557839912880145,
    "p_opt_random": 9.5367431640625e-07,
@@ -295,7 +348,7 @@
     -0.1266251322597054,
     -0.042913021109201324
    ],
-   "seconds": 3.91,
+   "seconds": 2.05,
    "gates": {
     "depth": 2740,
     "cx": 2280,
@@ -308,6 +361,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": 0.16154815880466722,
    "p_opt": 0.017226799249337007,
    "p_opt_random": 9.5367431640625e-07,
@@ -366,7 +431,7 @@
     -0.1262775851542395,
     -0.04291233882628887
    ],
-   "seconds": 3.0,
+   "seconds": 2.0,
    "gates": {
     "depth": 2740,
     "cx": 2280,
@@ -379,6 +444,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": 0.1185876874847498,
    "p_opt": 0.02566704988035131,
    "p_opt_random": 9.5367431640625e-07,
@@ -437,7 +514,7 @@
     -0.1256048805348404,
     -0.042908187309224674
    ],
-   "seconds": 2.41,
+   "seconds": 2.04,
    "gates": {
     "depth": 2740,
     "cx": 2280,
@@ -450,6 +527,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": -0.026893011062599136,
    "p_opt": 0.050376431574551656,
    "p_opt_random": 9.5367431640625e-07,
@@ -508,7 +597,7 @@
     -0.12404197751041574,
     -0.042900116134075836
    ],
-   "seconds": 2.28,
+   "seconds": 2.1,
    "gates": {
     "depth": 2740,
     "cx": 2280,
@@ -521,6 +610,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": -0.9175474417095864,
    "p_opt": 0.046699592833438115,
    "p_opt_random": 9.5367431640625e-07,
@@ -579,7 +680,7 @@
     -0.12409953500493309,
     -0.04289943801567081
    ],
-   "seconds": 2.62,
+   "seconds": 2.06,
    "gates": {
     "depth": 2740,
     "cx": 2280,
@@ -592,6 +693,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": -0.5243562096650575,
    "p_opt": 0.23956784772979042,
    "p_opt_random": 9.5367431640625e-07,
@@ -650,7 +763,7 @@
     -0.1210202873929714,
     -0.042880761043864374
    ],
-   "seconds": 2.22,
+   "seconds": 2.32,
    "gates": {
     "depth": 2740,
     "cx": 2280,
@@ -663,6 +776,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": -1.833979483724725,
    "p_opt": 0.7751819220600416,
    "p_opt_random": 9.5367431640625e-07,
@@ -721,7 +846,7 @@
     -0.1210202873929714,
     -0.042880761043864374
    ],
-   "seconds": 2.69,
+   "seconds": 2.33,
    "gates": {
     "depth": 2740,
     "cx": 2280,
@@ -734,6 +859,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA008",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": -1.833979483724725,
    "p_opt": 0.7751819220600416,
    "p_opt_random": 9.5367431640625e-07,

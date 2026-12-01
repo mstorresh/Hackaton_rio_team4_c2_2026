@@ -140,7 +140,8 @@ python -m src.quantum.tsp_qaoa --mixer perm --tier medium --depth 4          # ~
 Bias-field digitized counterdiabatic optimisation (Cadavid et al. 2025) for site selection, on the same penalty Ising Hamiltonian as penalty QAOA (λ = 1.05 λ_min), normalised to max |coefficient| = 1. No classical optimiser and no variational angles.
 
 - **Evolution:** impulse regime, only the first-order counterdiabatic term A(λ) = α(λ) O with O = i[H_i, H_f] = −2h_x(Σ h_j Y_j + Σ J_jk (Y_j Z_k + Z_j Y_k)). α(λ) is the variational value that minimises ‖∂_λH + i[A, H]‖, computed in Pauli algebra (checked against dense matrices). λ(t) = sin²(πt/2T), 3 Trotter steps.
-- **Bias-field loop:** start in the ground state of H_i = −Σ(h_x X_j + b_j Z_j), a product state Ry(θ_j)\|0⟩ with θ_j = atan2(h_x, b_j). After each round, set b_j = ⟨z_j⟩ over the best 10 % of the 1,024 shots by energy. 10 rounds, seed 0 (+ round).
+- **Bias-field loop:** start in the ground state of H_i = −Σ(h_x X_j + b_j Z_j), a product state Ry(θ_j)\|0⟩ with θ_j = atan2(h_x, b_j). After each round, set b_j = ⟨z_j⟩ over the best 10 % of the 1,024 shots by energy. At most 10 rounds, seed 0 (+ round).
+- **Stopping rule and answer, without knowing the optimum:** the loop stops when the bias field repeats, because every later round would be identical (or at the 10-round cap). The run's answer is the lowest-energy shot seen up to then. Both use only the QUBO energy of the sampled bit strings. The exact optimum is used only to grade the run (P(opt), whether the answer is the target). `--stop` ends the loop there; by default all rounds run, for the per-round tables.
 - **h_x = 0.25** was chosen on the small tier (swept 1, 0.5, 0.25: final P(opt) 0.31, 0.68, 0.90). 3 or 5 Trotter steps gave the same result. The medium tier is out of sample.
 - **Ablation (`--no-cd`):** the same bias-field loop with the counterdiabatic evolution switched off, so only product states are sampled. It isolates what the quantum evolution adds.
 
@@ -149,19 +150,21 @@ python -m src.quantum.bfdcqo            # small and medium, ~10 s and ~3.5 min
 python -m src.quantum.bfdcqo --no-cd    # ablation
 ```
 
-| Tier | Method | Optimum first sampled | P(opt), round 3 | P(opt), round 10 | Valid, round 10 | E[F/F* \| valid], round 10 | CX per circuit |
-|---|---|---|---|---|---|---|---|
-| small (N = 10) | **BF-DCQO** | round 1 | 0.57 | 0.90 | 91 % | 0.999 | 540 |
-| | no CD | round 2 | 0.020 | 0.0002 (stuck on the 2nd best set) | 87 % | 0.92 | 0 |
-| medium (N = 20) | **BF-DCQO** | round 2 | 0.028 | 0.77 (from round 6) | 79 % | 0.997 | 2,280 |
-| | no CD | round 4 | 0.0002 | 0.043 | 26 % | 0.92 | 0 |
+| Tier | Method | Answer = optimum? | Found in round | Stops at round (shots) | P(opt) at stop | P(opt), round 10 | Valid, round 10 | CX per circuit |
+|---|---|---|---|---|---|---|---|---|
+| small (N = 10) | **BF-DCQO** | yes | 1 | 4 (4,096) | 0.90 | 0.90 | 91 % | 540 |
+| | no CD | yes | 2 | 7 (7,168) | 0.0002 | 0.0002 (settled on the 2nd best set) | 87 % | 0 |
+| medium (N = 20) | **BF-DCQO** | yes | 2 | 6 (6,144) | 0.77 | 0.77 | 79 % | 2,280 |
+| | no CD | yes | 4 | 10, cap (10,240) | 0.043 | 0.043 | 26 % | 0 |
 
 For comparison at depth 4 (Gibbs, optimised angles): medium penalty QAOA P(opt) 0.027 (1,520 CX), XY QAOA 0.020 (296 CX). Random bit strings: 2⁻²⁰.
 
 - **BF-DCQO is the strongest quantum method here.** On the medium tier it samples the optimum in round 2 and holds 77 % of its probability on it from round 6, without any angle optimisation.
-- **The counterdiabatic evolution does the work, not the feedback loop alone.** Without it the loop finds the optimum later and stalls at P(opt) 0.043 (medium), or converges to the second-best set (small).
+- **Every run's answer is the optimum**, with and without the counterdiabatic evolution: on these sizes, the lowest-energy shot over a few thousand samples is the optimum either way.
+- **What the counterdiabatic evolution adds is speed and concentration:** it finds the optimum sooner (round 2 against 4 on medium), the loop converges and stops sooner (6 rounds against the 10-round cap), and the final distribution holds the optimum (P 0.77 against 0.043; on small 0.90 against 0.0002, where the ablation settles on the second-best set). Without it, the answer depends on having kept the single best shot.
 - **Caveats:**
-  - Once the bias locks onto one bit string, P(opt) mostly reflects how far h_x lets the product state tilt toward it. The fair figures are "optimum first sampled" and the total shots, 1,024 per round.
+  - Once the bias locks onto one bit string, P(opt) mostly reflects how far h_x lets the product state tilt toward it. The fair figures are the round the optimum is found and the total shots, 1,024 per round.
+  - The answer is the best sample, not a proof of optimality; certifying the optimum still takes an exact method.
   - The circuits are deeper than QAOA's: 2,280 CX on 20 qubits, against 296 for XY QAOA at depth 4.
   - Greedy still finds the optimum classically in milliseconds. This is a stronger quantum workflow, not an advantage.
 
@@ -174,19 +177,19 @@ python -m src.quantum.bfdcqo --tier medium --beta 0.1      # also 0.225, 1.4; sm
 python -m src.quantum.tsp_qaoa --mixer perm --tier medium --depth 2 --sites SA027 SA026 SA013 SA003
 ```
 
-Figure: `figures/quantum/tradeoff.png` (`python -m src.quantum.tradeoff_figure`) marks each BF-DCQO pick on the exact front.
+Figure: `figures/quantum/tradeoff.png` (`python -m src.quantum.tradeoff_figure`) marks each BF-DCQO answer on the exact front.
 
-| Tier, β | Target set (exact QUBO optimum) | Residents, route | BF-DCQO: first sampled | P(target), round 10 |
-|---|---|---|---|---|
-| small, 0.15 | SA054 + SA008 + SA026 | 49,271, 68.4 km | round 1 | 0.90 |
-| medium, 0.1 | SA027 + SA026 + SA013 + SA003 | 74,908, 65.4 km | round 3 | 0.77 |
-| medium, 0.225 | SA008 + SA026 + SA013 + SA003 | 74,056, 64.9 km | round 2 | 0.78 |
-| medium, 1.4 | SA026 + SA003 + SA010 + SA073 | 43,154, 30.9 km | round 4 | 0.0002: converges to the 6th-best set (65,750, 58.8 km, off the front) |
+| Tier, β | Target set (exact QUBO optimum) | Residents, route | BF-DCQO answer = target? | Found in round | Stops at round (shots) | P(target) at stop |
+|---|---|---|---|---|---|---|
+| small, 0.15 | SA054 + SA008 + SA026 | 49,271, 68.4 km | yes | 1 | 5 (5,120) | 0.90 |
+| medium, 0.1 | SA027 + SA026 + SA013 + SA003 | 74,908, 65.4 km | yes | 3 | 8 (8,192) | 0.77 |
+| medium, 0.225 | SA008 + SA026 + SA013 + SA003 | 74,056, 64.9 km | yes | 2 | 9 (9,216) | 0.78 |
+| medium, 1.4 | SA026 + SA003 + SA010 + SA073 | 43,154, 30.9 km | yes | 4 | 10, cap (10,240) | 0.0002: the distribution settles on the 6th-best set (65,750, 58.8 km) |
 
 **The route for the knee set** (SA027 + SA026 + SA013 + SA003), with the swap mixer: P(optimal tour) 0.48 at depth 1 and 0.82 at depth 2. The exact tour is 65.4 km, against 131.6 km for S*.
 
-- **The full plan, sites and route, can be produced by quantum methods** at the trade-off point: BF-DCQO picks the knee set, and swap-mixer QAOA finds its route. Both are checked against the exact classical answers.
-- **BF-DCQO holds up for small β only.** Its h_x = 0.25 was tuned at β = 0. At β = 1.4 the bias loop locks onto a near-optimal set, even though it sampled the target in round 4.
+- **The full plan, sites and route, can be produced by quantum methods** at the trade-off point, without the classical answer: BF-DCQO returns the knee set as its lowest-energy sample, and swap-mixer QAOA returns its route as the shortest sampled tour. The exact classical results only grade them.
+- **BF-DCQO concentrates well for small β only.** Its h_x = 0.25 was tuned at β = 0. At β = 1.4 the answer is still right (found in round 4), but the loop does not converge in 10 rounds and the final distribution sits on a near-optimal set.
 
 ## Still to do
 

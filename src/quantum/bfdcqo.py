@@ -14,6 +14,10 @@ Impulse regime: only the counterdiabatic term is applied. First-order nested com
 The evolution exp(-i int A dlam) is digitised into n_trot steps (midpoint lam, first-order
 Trotter over the terms of O).
 
+Stopping rule and answer (no knowledge of the optimum): the loop stops when the bias field repeats,
+since every later round would be identical (or after --rounds); the run's answer is the lowest-energy
+shot seen up to then. The exact optimum is used only to score the run (P(opt), answer.is_target).
+
 Bias-field loop (no variational parameters): start in the ground state of H_i, the product state
 Ry(theta_j)|0>, theta_j = atan2(h_x, b_j) (|+> when b = 0); evolve; draw shots; set b_j = <z_j>
 over the best alpha_cvar fraction of the shots by energy; repeat for --rounds rounds.
@@ -128,18 +132,29 @@ class BFDCQO:
         return P, angles, gates
 
     def new_bias(self, P, shots, seed, alpha_cvar):
-        """b_j = <z_j> over the best alpha_cvar fraction of the shots (z = 1 - 2x)."""
+        """b_j = <z_j> over the best alpha_cvar fraction of the shots (z = 1 - 2x); also the lowest-energy shot.
+
+        Same seed as QAOA.metrics, so these are the same shots the metrics report.
+        """
         rng = np.random.default_rng(seed)
         draws = rng.choice(len(P), size=shots, p=P / P.sum())
         best = draws[np.argsort(self.q.E[draws], kind="stable")[:max(1, int(alpha_cvar * shots))]]
         bits = (best[:, None] >> np.arange(self.n)) & 1
-        return (1 - 2 * bits).mean(axis=0)
+        return (1 - 2 * bits).mean(axis=0), int(best[0])
+
+    def describe(self, state):
+        S = [j for j in range(self.n) if state >> j & 1]
+        return dict(sites=[self.inst.sites[j] for j in S], energy=float(self.q.E[state]),
+                    feasible=bool(self.q.feasible[state]),
+                    F=float(self.q.F[state]) if self.q.feasible[state] else None,
+                    route_km=float(route_km(self.inst, np.array([S]))[0]) if self.q.feasible[state] else None)
 
 
 def solve(args, inst):
     m = BFDCQO(inst, args.lam, args.hx, args.n_trot, cd=not args.no_cd, beta=args.beta)
     b = np.zeros(inst.n)
     rows, first_seen = [], None
+    best_state, best_round, stop_round = None, None, None
     for r in range(args.rounds):
         t0 = time.time()
         P, angles, gates = m.run_round(b)
@@ -147,13 +162,23 @@ def solve(args, inst):
         met = m.q.metrics(P, args.shots, seed)
         if first_seen is None and met["shots_opt"] > 0:
             first_seen = r + 1
+        b_next, low = m.new_bias(P, args.shots, seed, args.alpha)
+        if best_state is None or m.q.E[low] < m.q.E[best_state] - 1e-12:   # lowest energy seen so far (no answer key)
+            best_state, best_round = low, r + 1
+        if stop_round is None and (np.array_equal(b_next, b) or r + 1 == args.rounds):
+            stop_round = r + 1                                     # the next round would repeat this one exactly
+            answer = dict(m.describe(best_state), found_in_round=best_round, stop_round=stop_round,
+                          shots_used=stop_round * args.shots, is_target=best_state == m.q.opt)
         rows.append(dict(round=r + 1, bias=b.tolist(), cd_angles=angles, seconds=round(time.time() - t0, 2),
-                         gates=gates, **met))
+                         gates=gates, lowest_energy_shot=m.describe(low)["sites"],
+                         best_so_far=m.describe(best_state)["sites"], **met))
         print(f"{inst.tier} BF-DCQO{' (no CD)' if args.no_cd else ''} round {r + 1}: P(opt)={met['p_opt']:.4f} (random {met['p_opt_random']:.5f}), "
               f"feasible={met['p_feasible']:.3f}, E[ratio|feasible]={met['expected_ratio_feasible']:.4f}, "
               f"best-shot ratio={met.get('best_ratio', 0):.4f} rank {met.get('best_rank')}, "
               f"{gates['cx']} CX, {time.time() - t0:.1f}s")
-        b = m.new_bias(P, args.shots, seed, args.alpha)
+        b = b_next
+        if args.stop and stop_round is not None:
+            break
     q = m.q
     return dict(tier=inst.tier, variant=inst.variant, n=inst.n, p=inst.p, sites=inst.sites,
                 F_opt=float(q.F_sorted[0]), beta_distance=args.beta,
@@ -164,6 +189,9 @@ def solve(args, inst):
                 method="BF-DCQO, impulse regime, first-order nested commutator" if not args.no_cd
                 else "ablation: bias-field loop with the CD evolution switched off (product states only)",
                 cd=not args.no_cd, first_round_opt_in_shots=first_seen,
+                answer=answer,
+                answer_rule="stop when the bias field repeats (the next round would be identical) or after --rounds; "
+                            "answer = lowest-energy shot seen up to then (uses only the energy, never the exact optimum)",
                 shots_until_opt_seen=None if first_seen is None else first_seen * args.shots,
                 lam=q.lam, hamiltonian_scale=m.scale, hx=args.hx, n_trot=args.n_trot,
                 schedule="lam = sin^2(pi t / 2T), midpoint per Trotter step", rounds=args.rounds,
@@ -186,6 +214,8 @@ def main():
     ap.add_argument("--alpha", type=float, default=0.1, help="CVaR fraction for the bias field")
     ap.add_argument("--shots", type=int, default=1024)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--stop", action="store_true",
+                    help="stop at the stopping round instead of running all --rounds (the answer is the same)")
     ap.add_argument("--no-cd", action="store_true", help="ablation: skip the CD evolution, keep the bias loop")
     ap.add_argument("--tag", default="", help="suffix for the output file name")
     args = ap.parse_args()

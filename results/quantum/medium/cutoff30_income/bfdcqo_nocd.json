@@ -26,15 +26,36 @@
   "SA002"
  ],
  "F_opt": 78708.90701583299,
+ "beta_distance": 0.0,
  "opt_set": [
   "SA149",
   "SA026",
   "SA013",
   "SA003"
  ],
+ "opt_set_note": "the coverage optimum S*",
+ "opt_set_F": 78708.90701583299,
+ "opt_set_route_km": 131.57824413401087,
  "method": "ablation: bias-field loop with the CD evolution switched off (product states only)",
  "cd": false,
  "first_round_opt_in_shots": 4,
+ "answer": {
+  "sites": [
+   "SA149",
+   "SA026",
+   "SA013",
+   "SA003"
+  ],
+  "energy": -3.3595435623690633,
+  "feasible": true,
+  "F": 78708.90701583299,
+  "route_km": 131.57824413401087,
+  "found_in_round": 4,
+  "stop_round": 10,
+  "shots_used": 10240,
+  "is_target": true
+ },
+ "answer_rule": "stop when the bias field repeats (the next round would be identical) or after --rounds; answer = lowest-energy shot seen up to then (uses only the energy, never the exact optimum)",
  "shots_until_opt_seen": 4096,
  "lam": 1.6166829416819128,
  "hamiltonian_scale": 9.70009765009147,
@@ -78,7 +99,7 @@
     -0.29630444147454355,
     -0.04479254347756538
    ],
-   "seconds": 3.17,
+   "seconds": 0.51,
    "gates": {
     "depth": 3,
     "cx": 0,
@@ -90,6 +111,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA146",
+    "SA015",
+    "SA013",
+    "SA053"
+   ],
+   "best_so_far": [
+    "SA146",
+    "SA015",
+    "SA013",
+    "SA053"
+   ],
    "energy": 63.1210604226839,
    "p_opt": 9.536743164062525e-07,
    "p_opt_random": 9.5367431640625e-07,
@@ -148,7 +181,7 @@
     -0.17704441376146643,
     -0.04291190439299598
    ],
-   "seconds": 2.9,
+   "seconds": 0.5,
    "gates": {
     "depth": 4,
     "cx": 0,
@@ -160,6 +193,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA066",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA066",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": 9.34865562377129,
    "p_opt": 7.539562494946306e-05,
    "p_opt_random": 9.5367431640625e-07,
@@ -218,7 +263,7 @@
     -0.13747731740990904,
     -0.04188404532063102
    ],
-   "seconds": 2.77,
+   "seconds": 0.51,
    "gates": {
     "depth": 4,
     "cx": 0,
@@ -230,6 +275,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA149",
+    "SA054",
+    "SA026",
+    "SA013"
+   ],
+   "best_so_far": [
+    "SA066",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": 11.962221188299557,
    "p_opt": 0.00015617280037555923,
    "p_opt_random": 9.5367431640625e-07,
@@ -288,7 +345,7 @@
     -0.12519384414750573,
     -0.04159380493573917
    ],
-   "seconds": 1.29,
+   "seconds": 0.49,
    "gates": {
     "depth": 4,
     "cx": 0,
@@ -300,6 +357,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": 4.074156433350302,
    "p_opt": 0.0007786643603113195,
    "p_opt_random": 9.5367431640625e-07,
@@ -358,7 +427,7 @@
     -0.124653045480672,
     -0.041698875927859945
    ],
-   "seconds": 2.03,
+   "seconds": 0.54,
    "gates": {
     "depth": 4,
     "cx": 0,
@@ -370,6 +439,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": 2.8572817871145695,
    "p_opt": 0.002435005882239166,
    "p_opt_random": 9.5367431640625e-07,
@@ -428,7 +509,7 @@
     -0.12619134084336345,
     -0.04177261005466964
    ],
-   "seconds": 1.86,
+   "seconds": 0.49,
    "gates": {
     "depth": 4,
     "cx": 0,
@@ -440,6 +521,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": 1.876579308880377,
    "p_opt": 0.007144360333224762,
    "p_opt_random": 9.5367431640625e-07,
@@ -498,7 +591,7 @@
     -0.1272526416529993,
     -0.04186230551137843
    ],
-   "seconds": 2.11,
+   "seconds": 0.49,
    "gates": {
     "depth": 4,
     "cx": 0,
@@ -510,6 +603,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": -1.2401233471877353,
    "p_opt": 0.022319165639426743,
    "p_opt_random": 9.5367431640625e-07,
@@ -568,7 +673,7 @@
     -0.12385897801662249,
     -0.041836937219985666
    ],
-   "seconds": 2.11,
+   "seconds": 0.5,
    "gates": {
     "depth": 4,
     "cx": 0,
@@ -580,6 +685,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": -1.443484699206704,
    "p_opt": 0.020849656374954905,
    "p_opt_random": 9.5367431640625e-07,
@@ -638,7 +755,7 @@
     -0.1235671788679691,
     -0.04183623733865036
    ],
-   "seconds": 2.3,
+   "seconds": 0.53,
    "gates": {
     "depth": 4,
     "cx": 0,
@@ -650,6 +767,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": -1.4730232565456471,
    "p_opt": 0.022671092123540768,
    "p_opt_random": 9.5367431640625e-07,
@@ -708,7 +837,7 @@
     -0.12343840833718628,
     -0.04183421520785818
    ],
-   "seconds": 2.09,
+   "seconds": 0.53,
    "gates": {
     "depth": 4,
     "cx": 0,
@@ -720,6 +849,18 @@
     "cd_terms": 400,
     "initial_state": "Ry product state (no entangling gates)"
    },
+   "lowest_energy_shot": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
+   "best_so_far": [
+    "SA149",
+    "SA026",
+    "SA013",
+    "SA003"
+   ],
    "energy": -1.4937332187501209,
    "p_opt": 0.042995772078538934,
    "p_opt_random": 9.5367431640625e-07,
