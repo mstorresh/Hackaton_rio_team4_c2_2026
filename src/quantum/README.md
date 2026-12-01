@@ -24,6 +24,7 @@ python -m src.quantum.tsp_qaoa --mixer perm                    # route QAOA, swa
 | `compare.py` | QAOA vs quick classical references on the same metrics → `results/quantum/compare_<variant>.csv` |
 | `tsp_qaoa.py` | QAOA for the delivery route (TSP) through the open CRAS, penalty (`--mixer x`) or swap mixer (`--mixer perm`), against the exact Held-Karp tour → `results/quantum/<tier>/<variant>/tsp_qaoa[_perm][_A<s>].json` |
 | `bfdcqo.py` | BF-DCQO for site selection, no classical optimiser, plus a no-CD ablation → `results/quantum/<tier>/<variant>/bfdcqo[_nocd].json` |
+| `tsp_bfdcqo.py` | BF-DCQO for the route (TSP), same loop and stopping rule as `bfdcqo.py`, plus a no-CD ablation → `results/quantum/<tier>/<variant>/tsp_bfdcqo[_nocd][_<sites>].json` |
 | `tradeoff_figure.py` | BF-DCQO picks at each β on the exact coverage vs route front → `figures/quantum/tradeoff.png` |
 
 ## Method
@@ -135,6 +136,29 @@ python -m src.quantum.tsp_qaoa --mixer perm --tier medium --depth 4          # ~
 - **Cost:** the swap mixer needs the tour superposition as its start state. It is loaded exactly in simulation; on hardware it needs a permutation-state preparation, not counted in the CX column.
 - **Context:** 3–4 stops have 3–12 distinct tours, solved exactly in microseconds. This is the routing half of the plan as a verified quantum workflow, not an advantage.
 
+### Route with BF-DCQO (`tsp_bfdcqo.py`)
+
+The same BF-DCQO as for site selection (next section), on the penalty route Hamiltonian: A = 0.5 × the longest valid tour, h_x = 0.25 (taken from the site tuning, not tuned for the route), 3 Trotter steps, 1,024 shots per round, at most 25 rounds, seed 0. The answer is the lowest-energy shot before the bias field repeats; the exact Held-Karp tour only grades it.
+
+```bash
+python -m src.quantum.tsp_bfdcqo                 # small and medium S* routes, ~5 s each
+python -m src.quantum.tsp_bfdcqo --no-cd         # ablation
+python -m src.quantum.tsp_bfdcqo --tier medium --sites SA027 SA026 SA013 SA003   # the knee set of the trade-off
+```
+
+| Route | Method | Answer (exact) | Found in round | Stops at round (shots) | P(optimal tour) at stop | Valid at stop | CX per circuit |
+|---|---|---|---|---|---|---|---|
+| small, S* (9 qubits) | **BF-DCQO** | 135.6 km (135.6) ✓ | 1 | 5 (5,120) | 0.96 | 96 % | 360 |
+| | no CD | 135.6 km ✓ | 1 | 8 (8,192) | 0.000 (settles on the 150.4 km tour) | 87 % | 0 |
+| medium, S* (16 qubits) | **BF-DCQO** | 131.6 km (131.6) ✓ | 1 | 10 (10,240) | 0.90 | 90 % | 1,008 |
+| | no CD | 137.2 km ✗ | 9 | 19 (19,456) | 0.000 | 79 % | 0 |
+| medium, knee set (16 qubits) | **BF-DCQO** | 65.4 km (65.4) ✓ | 1 | 13 (13,312) | 0.91 | 91 % | 1,008 |
+| | no CD | 69.5 km ✗ | 9 | 14 (14,336) | 0.000 | 79 % | 0 |
+
+- **On the route, the counterdiabatic evolution decides the answer.** BF-DCQO finds the optimal tour in round 1 on every route and ends with 90–96 % of its samples on it. Without the CD step the medium answers are wrong (+4 % and +6 % km), unlike site selection, where the ablation still found the optimum.
+- **The loop is not smooth.** On the medium routes the bias field first drives the state into invalid assignments (0 % valid in rounds 2–5) before it recovers and converges, at rounds 10 and 13. A 10-round cap was too short; the default is now 25.
+- **Against the swap-mixer QAOA** (100 % valid by construction): similar concentration (0.93 at depth 4 on the medium S* route) with fewer two-qubit gates (1,008 against 1,512) and no angle optimisation, but about 10,000 shots, where QAOA used ~1,700 exact-simulation evaluations to tune its angles (depths 1–4) plus 1,024 shots. Both find the optimal tour; 3–12 distinct tours are still solved exactly in microseconds classically.
+
 ## BF-DCQO (`bfdcqo.py`)
 
 Bias-field digitized counterdiabatic optimisation (Cadavid et al. 2025) for site selection, on the same penalty Ising Hamiltonian as penalty QAOA (λ = 1.05 λ_min), normalised to max |coefficient| = 1. No classical optimiser and no variational angles.
@@ -193,7 +217,7 @@ Figure: `figures/quantum/tradeoff.png` (`python -m src.quantum.tradeoff_figure`)
 
 ## Still to do
 
-- BF-DCQO: HUBO version with the `--three-body` terms, and the route (TSP) Hamiltonian.
+- BF-DCQO: HUBO version with the `--three-body` terms; h_x tuned for the route.
 - A warm start from the greedy solution, and noise-model runs.
 - Decomposition of `all47` (47 qubits cannot be simulated): sub-QUBOs by Planning Area, then merge and repair.
 - Re-optimised (rather than transferred) angles along the scaling series, at least for penalty QAOA.
