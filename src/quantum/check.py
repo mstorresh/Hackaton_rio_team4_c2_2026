@@ -7,7 +7,8 @@ Usage (from the repository root, with Qiskit and Ket installed, Python >= 3.10):
 3. XY mixer: after the circuit, all probability is on states with exactly p sites open.
 4. The Ket port (src.quantum.ket) gives the same output distribution as the Qiskit code
    (src.quantum.qiskit, Aer) for the same angles or bias field, for every method:
-   site QAOA (X and XY mixers), BF-DCQO (one round with a non-zero bias field, same CD angles),
+   site QAOA (X and XY mixers), BF-DCQO (one round with a non-zero bias field, same CD angles;
+   also with the 3-body coverage terms, on the medium tier since the small tier has none),
    route QAOA (X and swap mixers) and route BF-DCQO, on the small tier and its optimal route
    (3 stops, 9 qubits). Both use the same basis index (bit j = qubit j): the Ket code places
    qubit j on q[n - 1 - j], since Ket's first qubit is the most significant bit.
@@ -62,6 +63,13 @@ def main():
     Pk, angles_k, _ = ket_bfdcqo.BFDCQO(inst, None, 0.25, 3).run_round(bias)
     assert np.allclose(angles_q, angles_k, rtol=0, atol=1e-12), "BF-DCQO: CD angles differ"
     print(f"[BF-DCQO] same CD angles; max |P_Qiskit - P_Ket| = {same(Pq, Pk, 'BF-DCQO'):.1e}")
+    med = load("medium")                                  # the small tier has no 3-body terms
+    bias_m = np.round(np.linspace(-0.6, 0.8, med.n) * (np.arange(med.n) % 3 != 0), 3)
+    Pq, angles_q, _ = qk_bfdcqo.BFDCQO(med, None, 0.25, 3, three_body=True).run_round(bias_m)
+    Pk, angles_k, _ = ket_bfdcqo.BFDCQO(med, None, 0.25, 3, three_body=True).run_round(bias_m)
+    assert np.allclose(angles_q, angles_k, rtol=0, atol=1e-12), "BF-DCQO 3-body: CD angles differ"
+    print(f"[BF-DCQO, 3-body terms, medium tier] same CD angles; "
+          f"max |P_Qiskit - P_Ket| = {same(Pq, Pk, 'BF-DCQO 3-body'):.1e}")
 
     sites = optimum_sites("small", inst.variant)
     nodes = [0] + [inst.sites.index(s) + 1 for s in sites]
