@@ -258,11 +258,14 @@ Every stage uses BF-DCQO with the `bfdcqo.py` defaults (h_x 0.25, 3 Trotter step
 | Decomposition, exact sub-solves (control) | same | 1 | – | – |
 | Decomposition, BF-DCQO, seeds 0–4 | same, all 5 seeds | 1 | 20 | 27,648–33,792 |
 | Decomposition, BF-DCQO without CD (ablation, seed 0) | same | 1 | 20 | 41,984 |
-| Greedy / SA, 20 sweeps (`compare.py`) | same / – | 1 / 0.94 mean, P(opt) 0.32 | – | – |
+| Greedy / SA, 20 sweeps (`compare.py`) | same / – | 1 / 0.94 mean, P(opt) 0.32 per run | – | – |
+
+In `compare_<variant>.csv`, P(opt) of `decomp_bfdcqo` is the share of the 5 seeds that reach S*, where one run is the whole pipeline (≈ 30k shots). That is a different unit from one SA run or one QAOA shot.
 
 - **BF-DCQO recovers the global optimum on all 47 CRAS** (78,709 food-insecure residents newly within 30 min), from sub-problems of at most 20 qubits, on all 5 seeds.
 - **The decomposition loses nothing here:** the exact control also lands on S*. The CD term only saves shots (about 30k against 42k without it); the decomposition makes each piece easy.
-- **Pairwise approximation, first case:** in AP2 the QUBO's lowest-energy set (SA027 + SA013 + SA001 + SA096) is the true second-best set (ratio 0.994 against SA054 + SA027 + SA013 + SA096). BF-DCQO correctly finds the QUBO optimum on every seed. The miss is harmless, since SA054 is not in S*, but it is the first instance where QUBO optimum ≠ true optimum, and a reason to run the three-body (HUBO) version.
+- **Pairwise approximation, first case:** in AP2 the QUBO's lowest-energy set (SA027 + SA013 + SA001 + SA096) is the true second-best set (ratio 0.994 against SA054 + SA027 + SA013 + SA096). BF-DCQO correctly finds the QUBO optimum on every seed. The miss is harmless, since SA054 is not in S*, but it is the first instance where QUBO optimum ≠ true optimum. **Adding the three-body terms (`hubo3`) fixes it:** the true best set then has the lowest energy (−1.881 against −1.870), a reason to run the HUBO version of BF-DCQO.
+- **AP1, seeds 2 and 3, pick SA028 instead of SA018:** the two sets tie exactly in F (5,603) and in energy, so both answers are optimal for the area.
 - **Caveat:** S* is also the medium-tier optimum, all four sites lie in the medium tier, and greedy finds it too. This shows that the workflow scales past the simulation limit with no loss, not that the problem is hard.
 
 ## Still to do

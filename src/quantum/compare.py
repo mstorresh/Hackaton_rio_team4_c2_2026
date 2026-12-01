@@ -128,20 +128,22 @@ def qaoa_rows(variant):
                              ms_per_run=np.nan,
                              params=f"h_x {run['hx']}, n_trot {run['n_trot']}, {run['rounds']} rounds x "
                                     f"{run['shots']} shots, optimum first seen in round {run['first_round_opt_in_shots']}"))
-    for name in ["decompose", "decompose_nocd"]:            # all47: two-stage decomposition (src.quantum.decompose)
-        path = RESULTS / "quantum" / "all47" / variant / f"{name}.json"
-        if not path.exists():
+    folder = RESULTS / "quantum" / "all47" / variant          # all47: two-stage decomposition (src.quantum.decompose)
+    for label, key, pattern in [("decomp_bfdcqo", "bfdcqo", "decompose.json decompose_s*.json"),
+                                ("decomp_bfdcqo_nocd", "bfdcqo", "decompose_nocd.json"),
+                                ("decomp_exact", "exact_control", "decompose.json")]:
+        runs = [json.loads(f.read_text()) for pat in pattern.split() for f in sorted(folder.glob(pat))]
+        if not runs:
             continue
-        run = json.loads(path.read_text())
-        for key, label in [("bfdcqo", name.replace("decompose", "decomp_bfdcqo")), ("exact_control", "decomp_exact")]:
-            if key == "exact_control" and name != "decompose":
-                continue
-            r = run[key]
-            rows.append(dict(tier="all47", n=run["n"], p=run["p"], method=label, p_opt=float(r["is_optimum"]),
-                             runs_99=1.0 if r["is_optimum"] else np.inf, mean_ratio=r["ratio"], p_valid=1.0,
-                             ms_per_run=np.nan,
-                             params=f"by Planning Area, pool of {r['pool_size']}, at most {r['max_qubits']} qubits, "
-                                    f"{r['shots_total']} shots in all; one deterministic answer"))
+        r = [run[key] for run in runs]
+        hit = float(np.mean([x["is_optimum"] for x in r]))
+        shots = [x["shots_total"] for x in r]
+        cost = f"{min(shots)}-{max(shots)} shots per run" if max(shots) else "no shots (enumeration)"
+        rows.append(dict(tier="all47", n=runs[0]["n"], p=runs[0]["p"], method=label, p_opt=hit,
+                         runs_99=shots_to_99(hit), mean_ratio=float(np.mean([x["ratio"] for x in r])), p_valid=1.0,
+                         ms_per_run=np.nan,
+                         params=f"by Planning Area, pool of {r[0]['pool_size']}, at most {r[0]['max_qubits']} qubits; "
+                                f"{len(r)} run(s) (seeds), one run = the whole pipeline, {cost}"))
     return rows
 
 
