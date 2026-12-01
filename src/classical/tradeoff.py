@@ -18,8 +18,9 @@ Usage (from the repository root):
     python -m src.classical.tradeoff --tier medium --variant cutoff30_plan
 
 Writes, per tier, results/classical/tradeoff_<tier>.csv (every set: sites, F, km, proxy distance,
-pareto flag; only the Pareto front for tiers over 10,000 sets) and results/classical/tradeoff_beta_<tier>.csv (beta -> chosen set, F, km), and
-figures/classical/tradeoff.png (coverage vs route km, one panel per tier).
+pareto flag; only the Pareto front for tiers over 10,000 sets) and results/classical/tradeoff_beta_<tier>.csv (beta -> chosen set, F, km),
+figures/classical/tradeoff.png (coverage vs route km, one panel per tier) and figures/route/tradeoff_<tier>.png
+(maps of the best plan under route budgets of 100, 50, 40, 30 and 23 % of the S* route, plus the front).
 """
 import argparse
 from itertools import permutations
@@ -134,6 +135,71 @@ def plot(results, path):
     plt.close(fig)
 
 
+BUDGETS = (1.0, 0.5, 0.4, 0.3, 0.23)   # route budgets for the maps, as a share of the S* route
+
+
+def plans_on_front(df):
+    """For each route budget, the front set with the most residents whose route fits the budget."""
+    fr = df[df.pareto]
+    top = df.loc[df.F.idxmax()]
+    plans = []
+    for b in BUDGETS:
+        cand = fr[fr.km <= b * top.km + 1e-9]
+        if len(cand):
+            row = cand.loc[cand.F.idxmax()]
+            if row.sites not in [r.sites for _, r in plans]:
+                plans.append((b, row))
+    return top, plans
+
+
+def map_figure(tier, inst, df):
+    """Maps of the plans along the front (route_map.draw_plan), plus the front itself: figures/route/tradeoff_<tier>.png."""
+    from src.classical.route_map import INK_2, SITE_COLOURS, draw_plan
+    top, plans = plans_on_front(df)
+    order = lambda sites: sorted(sites.split("+"), key=inst.sites.index)
+    union = list(dict.fromkeys(x for _, r in plans for x in order(r.sites)))
+    colours = dict(zip(union, SITE_COLOURS + ["#8c8c8c"] * max(0, len(union) - len(SITE_COLOURS))))
+    fig, axes = plt.subplots(2, 3, figsize=(22, 10.5))
+    axes = axes.ravel()
+    letters = "ABCDE"
+    for ax, (b, row), L in zip(axes, plans, letters):
+        st = draw_plan(ax, inst, order(row.sites), colours=colours, detail=False, hex_size=2.2, legend=False)
+        km = st["route"]["km"]
+        what = "coverage optimum S*" if row.sites == top.sites else f"best plan with a route ≤ {100 * b:.0f} % of S*'s"
+        ax.set_title(f"{L}. {what}\n+{row.F / 1e3:,.1f} k food-insecure ({100 * row.F / top.F:.0f} % of S*), "
+                     f"+{st['residents'] / 1e3:,.0f} k residents\n{km:.0f} km route ({100 * km / top.km:.0f} % of S*)",
+                     fontsize=9.5, color=INK, loc="left")
+    for ax in axes[len(plans):-1]:
+        ax.axis("off")
+    ax = axes[-1]
+    ax.scatter(df.km, df.F / 1e3, s=4, c=ALL, lw=0, rasterized=True, label="every possible set")
+    fr = df[df.pareto].sort_values("km")
+    ax.plot(fr.km, fr.F / 1e3, "-", c=FRONT, lw=2, label="Pareto front (exact)")
+    for (b, row), L in zip(plans, letters):
+        ax.scatter(row.km, row.F / 1e3, s=70, c=INK, zorder=4)
+        ax.annotate(L, (row.km, row.F / 1e3), xytext=(6, -12), textcoords="offset points", fontsize=11,
+                    weight="bold", color=INK)
+    ax.set_xlabel("delivery route from CEASA-RJ (km, road estimate)", color=INK2)
+    ax.set_ylabel("food-insecure residents newly within 30 min (k)", color=INK2)
+    for side in ["top", "right"]:
+        ax.spines[side].set_visible(False)
+    ax.grid(alpha=0.25)
+    ax.legend(loc="lower right", fontsize=8, frameon=False)
+    ax.set_title("The trade-off: residents reached vs route length", fontsize=9.5, color=INK, loc="left")
+    knee = plans[1][1] if len(plans) > 1 else top
+    fig.suptitle(f"{tier} tier ({inst.p} of {inst.n} CRAS): how much coverage does each km of delivery buy?  "
+                 f"Plan B keeps {100 * knee.F / top.F:.0f} % of the residents on {100 * knee.km / top.km:.0f} % of the route",
+                 fontsize=13, color=INK, x=0.01, ha="left", weight="bold")
+    fig.text(0.01, 0.01, "Triangles: open CRAS (same colour = same CRAS in every panel), numbered in route order from "
+             "CEASA-RJ (star). Coloured hexagons: residents newly within 30 min of that CRAS. Plans A-E are exact "
+             "optima of coverage under a route budget (points on the Pareto front).", fontsize=8.5, color=INK_2)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.96))
+    out = FIGURES / "route"
+    out.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out / f"tradeoff_{tier}.png", dpi=160)
+    plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tier", nargs="+", default=["small", "medium", "all47"])
@@ -148,6 +214,7 @@ def main():
         (df if len(df) <= MAX_ROWS else df[df.pareto]).to_csv(out / f"tradeoff_{tier}.csv", index=False, float_format="%.4f")
         sw.to_csv(out / f"tradeoff_beta_{tier}.csv", index=False, float_format="%.4f")
         results.append((tier, inst.n, inst.p, df, sw))
+        map_figure(tier, inst, df)
         fr = df[df.pareto].sort_values("km", ascending=False)
         print(f"\n{tier}: {len(df):,} sets, Pareto front {len(fr)} sets; corr(QUBO distance, route km) = "
               f"{np.corrcoef(df.qubo_distance, df.km)[0, 1]:.3f}")
