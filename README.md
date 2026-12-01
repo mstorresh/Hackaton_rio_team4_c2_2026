@@ -23,6 +23,7 @@ Every document in the repository, in suggested reading order.
 |---|---|
 | [Approach Plan](<Rio Quantum Hack 2026 — Challenge 2 Approach Plan.md>) | **source of truth for modelling choices:** demand weights, gain matrix, QUBO, route, quantum workflow, baselines, impact framing, team split |
 | [docs/qubo_design.md](docs/qubo_design.md) | the shared model in detail: objective, true objective for scoring, cost function, solver interface (`results/network/`), decisions, reference optima |
+| [docs/methods_overview.md](docs/methods_overview.md) | **diagram from the CSV columns to the model**, and **a table comparing every strategy we tried** (classical and quantum; sites, route, trade-off) |
 
 **3. Classical solution**
 

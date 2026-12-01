@@ -1,0 +1,122 @@
+# Methods overview: from the data to every strategy we tried
+
+Two parts: how the organiser's data becomes the model (which columns feed which quantities), and a comparison of every solution strategy we ran, classical and quantum, on the same instances and metrics. Details are in [docs/qubo_design.md](qubo_design.md) (model), [src/classical/README.md](../src/classical/README.md) and [src/quantum/README.md](../src/quantum/README.md) (solvers).
+
+## 1. From the CSV columns to the model
+
+`python -m src.model.build` reads the data, computes everything below once, and writes `results/network/<tier>/<variant>/instance.npz` and `meta.json`. Solvers only load that instance (`src.model.instance.load()`); none of them reads the CSVs. Default variant `cutoff30_income`.
+
+```mermaid
+flowchart LR
+    subgraph DATA["data/ (organiser files)"]
+        HEX["<b>hexagons.csv</b><br/>population_2022<br/>income_pc_2022<br/>planning_area<br/>x_km, y_km"]
+        FI["<b>food_insecurity_by_planning_area.csv</b><br/>moderate, severe (%)"]
+        PR["<b>prices.csv</b><br/>basic_food_basket"]
+        TT["<b>travel_times_bus_rail.csv</b><br/>minutes, hexagon × facility<br/>(blank = not within 60 min)"]
+        FAC["<b>public_facilities.csv</b><br/>kind, travel_times_available<br/>existing_food_facility<br/>x_km, y_km, planning_area"]
+        DEP["<b>depot.csv</b><br/>x_km, y_km (CEASA-RJ)"]
+        TIER["<b>tiers.json</b><br/>candidate_sites, p"]
+        OUT["<b>food_outlets.csv</b><br/>category, x_km, y_km<br/>(plan variant only)"]
+    end
+
+    subgraph DERIVED["src/model/build.py"]
+        P["p_h = sigmoid(α_AP + β ln(income / basket))<br/>calibrated to each Planning Area's<br/>moderate + severe rate"]
+        W["<b>w</b> = population × p_h<br/>food-insecure residents per hexagon"]
+        CAND["candidates: 47 CRAS<br/>(kind = social_assistance,<br/>travel times available);<br/>tier subsets of N sites, p to open"]
+        AEX["A_ex = access to the best<br/>existing kitchen / restaurant"]
+        G["<b>G</b>[h, j] = max(0, A(t_hj) − A_ex[h])<br/>A = 1 if t ≤ 30 min"]
+        NEW["<b>new30</b>[h, j]: within 30 min of j<br/>and of no existing facility"]
+        V["<b>v</b> = wᵀG, <b>overlap</b>, triple<br/>(QUBO coefficients)"]
+        D["<b>d</b> = 1.35 × straight-line km<br/>depot + candidate sites"]
+    end
+
+    subgraph USE["what the solvers use"]
+        F["<b>true objective</b><br/>F(S) = Σ_h w_h max_j∈S G[h, j]<br/>scores every solution"]
+        Q["<b>QUBO / Ising</b><br/>−coverage + β·distance + λ(Σx − p)²<br/>qubo(), pauli_terms()"]
+        R["<b>route</b> CEASA → S → CEASA<br/>Held-Karp, route QAOA, route BF-DCQO"]
+        PPL["people newly served<br/>(residents, food-insecure)"]
+    end
+
+    HEX -->|"population_2022, income_pc_2022, planning_area"| P
+    FI -->|"moderate + severe"| P
+    PR -->|"basic_food_basket"| P
+    P --> W
+    HEX -->|"population_2022"| W
+    FAC -->|"kind, travel_times_available"| CAND
+    TIER -->|"candidate_sites, p"| CAND
+    TT -->|"columns of existing facilities"| AEX
+    FAC -->|"existing_food_facility"| AEX
+    TT -->|"columns of candidate CRAS"| G
+    AEX --> G
+    TT --> NEW
+    CAND --> G
+    W --> V
+    G --> V
+    DEP -->|"x_km, y_km"| D
+    FAC -->|"x_km, y_km"| D
+    CAND --> D
+    W --> F
+    G --> F
+    V --> Q
+    D -->|"d[0, j], d[j, k]"| Q
+    D --> R
+    NEW --> PPL
+    HEX -->|"population_2022"| PPL
+    OUT -.->|"plan variant: food environment"| W
+```
+
+- **Not used by the model:** `census_tracts.csv` and `hex_tract_shares.csv` (exploratory analysis only), `planning_areas.geojson` and the `lat`/`lon` columns (maps only). Other columns of the CSVs above (names, addresses, sources, `meals_served`) are not used.
+- **Sensitivity variants** change only the weights or the access function: `cutoff30_insecure` (same food-insecurity share in every hexagon of a Planning Area), `cutoff30_plan` (× affordability × food environment, which uses `food_outlets.csv`), `decay20_income` (A = exp(−t/20)), `cutoff30_pop` (all residents).
+- **Blank travel times** mean "not reachable within 60 min" and give access 0, never a dropped row.
+
+## 2. Strategies compared
+
+All on the default variant, medium tier unless noted: open 4 of the 20 candidate CRAS (4,845 sets, 20 qubits), route through 4 stops (16 qubits). Every result is scored with the true objective F(S) and the exact route km, against the exact optimum. "P(opt)" = probability that one sample (quantum) or one run (classical heuristic) returns the optimum. Simulations are exact statevector (Qiskit Aer), seed 0.
+
+### Site selection: which CRAS to open
+
+| Strategy | Type | Code | P(opt) | Valid samples | Cost | Notes |
+|---|---|---|---|---|---|---|
+| Exhaustive search | classical, exact | `src/classical/brute_force.py` | 1 | 100 % | 0.4 s | gives S* = SA149 + SA026 + SA013 + SA003, 78,709 food-insecure residents |
+| Integer program (PuLP) | classical, exact | `src/classical/ilp.py` | 1 | 100 % | seconds | same optimum; scales to all 47 CRAS |
+| Greedy | classical heuristic | `src/quantum/compare.py` | 1 | 100 % | 1.4 ms | exact on every tier, including all 47 CRAS |
+| Simulated annealing, 20 / 5 / 1 sweeps | classical heuristic | `src/quantum/compare.py` | 0.48 / 0.14 / 0.020 | 100 % | 10 / 3 / 1 ms per run | |
+| Random valid set | baseline | | 0.0002 | 100 % | | 22,310 draws for a 99 % chance |
+| **BF-DCQO** | quantum, no optimiser | `src/quantum/bfdcqo.py` | **0.77** | 79 % | 2,280 CX; ~6 rounds × 1,024 shots | answer = optimum, found in round 2 |
+| BF-DCQO without the CD step | ablation (product states) | `src/quantum/bfdcqo.py --no-cd` | 0.043 | 26 % | 10 rounds × 1,024 shots | answer also = optimum (round 4): the CD step adds speed and concentration |
+| Penalty QAOA, depth 4 | quantum, variational | `src/quantum/qaoa.py --mixer x` | 0.027 | 11 % | 1,520 CX; ~480 circuit runs to tune 8 angles | |
+| XY-mixer QAOA, depth 4 | quantum, variational | `src/quantum/qaoa.py --mixer xy` | 0.020 | 100 % | 296 CX + Dicke state | angles from the small tier, refined |
+
+### Delivery route: CEASA-RJ → the 4 open CRAS → CEASA-RJ
+
+| Strategy | Type | Code | P(optimal tour) | Valid samples | Cost | Notes |
+|---|---|---|---|---|---|---|
+| Held-Karp, brute force | classical, exact | `src/classical/tsp.py` | 1 | 100 % | ~0.1 ms | 131.6 km (S*); 65.4 km for the knee set |
+| Random visit order | baseline | | 0.083 | 100 % | | 12 distinct tours |
+| **Swap-mixer QAOA, depth 4** | quantum, variational | `src/quantum/tsp_qaoa.py --mixer perm` | **0.93** | 100 % | 1,512 CX; ~1,700 circuit runs to tune | every sample is a tour |
+| **BF-DCQO** | quantum, no optimiser | `src/quantum/tsp_bfdcqo.py` | **0.90** | 90 % | 1,008 CX; 10 rounds × 1,024 shots | answer = optimal tour, found in round 1 |
+| BF-DCQO without the CD step | ablation | `src/quantum/tsp_bfdcqo.py --no-cd` | 0.000 | 79 % | 19 rounds | **wrong answer**: 137.2 km |
+| Penalty QAOA, depth 4 | quantum, variational | `src/quantum/tsp_qaoa.py` | 0.024 | 27 % | 672 CX | small route: penalty scale 0.5 doubles P(opt) |
+
+### Coverage vs delivery-route trade-off
+
+| Strategy | Type | Code | What it finds (medium: 14 front points, 4 supported) | Notes |
+|---|---|---|---|---|
+| Exact enumeration and Pareto front | classical, exact | `src/classical/tradeoff.py` | all 14 | swapping SA149 for SA027 halves the route (131.6 → 65.4 km) for −4.8 % residents |
+| Weighted sum (β sweep), solved exactly | classical | `src/classical/tradeoff.py` | 4 sets, all on the front | reaches supported points only; never plans C and D |
+| BF-DCQO at fixed β (0.1, 0.225, 1.4) | quantum | `src/quantum/bfdcqo.py --beta` | each run's target (the β optimum) | one weighted-sum optimum per run |
+| **Multi-objective QAOA** (Kotil et al. 2025) | quantum, transferred angles | `src/quantum/pareto.py` | **11 of 14, 8 of them non-supported** | ahead of random sets up to ~4,500 samples (HV 0.88 vs 0.68 at 100); random catches up at 12,000 |
+
+### Considered and not done
+
+| Strategy | Why not |
+|---|---|
+| Quantum annealing (D-Wave) | no hardware access; simulating it classically would repeat the simulated-annealing baseline; BF-DCQO is the gate-model counterpart |
+| XY QAOA re-optimised to depth 6 (medium) | stopped: ~5 h of simulation for an expected P(opt) of 0.03–0.04 |
+| All 47 CRAS on a quantum simulator | 47 qubits cannot be simulated; decomposition by Planning Area is still open |
+
+### Summary
+
+- **Classical methods solve every instance exactly in milliseconds to seconds**, including all 47 CRAS. They are the reference every other result is graded against.
+- **Best quantum methods:** BF-DCQO for site selection (P(opt) 0.77, no optimiser), swap-mixer QAOA and BF-DCQO for the route (0.93 and 0.90), multi-objective QAOA for the trade-off (non-supported front points that no weighted sum reaches).
+- **None of this is a quantum advantage.** It is a complete quantum workflow on the real instance, verified against exact classical answers; the instances are small enough to enumerate.
