@@ -3,6 +3,6 @@ pandas
 matplotlib
 pulp<4  # PuLP 4 changed the LpVariable API used by src/classical/ilp.py
 qiskit
-ket-lang
+ket-lang  # needs Python >= 3.10 (src/quantum/ket/)
 qiskit-aer
 scipy

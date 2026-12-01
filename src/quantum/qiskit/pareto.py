@@ -20,8 +20,8 @@ best any weighted-sum solver can reach). Front points are marked supported (on t
 front) or non-supported (only the samples, or an exact multi-objective method, can reach them).
 
 Usage (from the repository root, after src.classical.tradeoff and the small-tier XY QAOA run):
-    python -m src.quantum.pareto                          # small and medium, 60 weights x 200 shots, depth 3
-    python -m src.quantum.pareto --tier medium --weights 100 --shots 100
+    python -m src.quantum.qiskit.pareto                          # small and medium, 60 weights x 200 shots, depth 3
+    python -m src.quantum.qiskit.pareto --tier medium --weights 100 --shots 100
 
 Writes results/quantum/<tier>/<variant>/pareto_qaoa.json (parameters, HV curves, front recovery) and
 figures/quantum/pareto.png.
@@ -37,7 +37,7 @@ import pandas as pd
 
 from src.model.instance import DEFAULT_VARIANT, load
 from src.paths import FIGURES, RESULTS
-from src.quantum.qaoa import QAOA
+from src.quantum.qiskit.qaoa import QAOA
 
 FRONT, QPU, RAND, WSM, ALL, INK, INK2 = "#257de0", "#f47230", "#9c9c9c", "#1f1f1f", "#d9d9d9", "#1f1f1f", "#6b6b6b"
 

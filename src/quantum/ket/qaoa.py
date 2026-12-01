@@ -1,15 +1,20 @@
-"""QAOA for CRAS site selection, simulated exactly with Qiskit Aer (statevector).
+"""QAOA for CRAS site selection, simulated exactly with Ket (dense statevector).
+
+Ket port of src.quantum.qiskit.qaoa: same QUBO, angles, losses, angle search and metrics; only the
+circuit and the simulator change. Ket numbers basis states with the first qubit as the most
+significant bit, so logical qubit j is placed on q[n - 1 - j]: Ket's basis index is then the same
+integer as in the tables below (bit j = site j open), and the results match the Qiskit version.
 
 Two variants, both on the QUBO from src.model.instance (one qubit per candidate site):
     x   penalty QAOA: |+>^N start, X mixer, the cardinality sum x = p is the penalty lam (sum x - p)^2
-    xy  constraint-preserving QAOA: Dicke state |D^N_p> start, XY ring mixer, no penalty;
-        every sample has exactly p sites open
+    xy  constraint-preserving QAOA: Dicke state |D^N_p> start (ket.qulib.prepare.dicke, a real
+        circuit), XY ring mixer, no penalty; every sample has exactly p sites open
 
-Usage (from the repository root):
-    python -m src.quantum.qaoa --tier small --mixer x --depth 5           # Gibbs objective, eta = 5
-    python -m src.quantum.qaoa --tier medium --mixer xy --depth 3 --objective cvar --alpha 0.1
-    python -m src.quantum.qaoa --tier medium --mixer xy --depth 4 --angles results/quantum/small/cutoff30_plan/qaoa_xy_gibbs.json --refine --maxiter 120
-    python -m src.quantum.qaoa --tier n14 --mixer xy --depth 3 --angles results/quantum/small/cutoff30_plan/qaoa_xy_gibbs.json
+Usage (from the repository root, Python >= 3.10 for Ket):
+    python -m src.quantum.ket.qaoa --tier small --mixer x --depth 5           # Gibbs objective, eta = 5
+    python -m src.quantum.ket.qaoa --tier medium --mixer xy --depth 3 --objective cvar --alpha 0.1
+    python -m src.quantum.ket.qaoa --tier medium --mixer xy --depth 4 --angles results/quantum/ket/small/cutoff30_income/qaoa_xy_gibbs.json --refine --maxiter 120
+    python -m src.quantum.ket.qaoa --tier n14 --mixer xy --depth 3 --angles results/quantum/ket/small/cutoff30_income/qaoa_xy_gibbs.json
 
 Angles: gamma is measured in units of 1/sigma, sigma = spread (std) of the energy over the
 feasible sets, so the cost phases are O(1) whatever the instance (and angles transfer between
@@ -24,7 +29,10 @@ approximation ratio all come from the same probabilities. The reported shots are
 the final distribution with a fixed seed. Solutions are scored with the true objective
 F(S) = sum_i w_i max_{j in S} G_ij (src.model.instance.true_objective), never with the energy.
 
-Writes results/quantum/<tier>/<variant>/qaoa_<mixer>_<objective>.json: one entry per depth with
+Gate counts come from ket.qulib.gate_count (Ket's decomposition into CNOT and one-qubit gates, and
+the CNOT depth), so they are not the Qiskit transpiler's numbers.
+
+Writes results/quantum/ket/<tier>/<variant>/qaoa_<mixer>_<objective>.json: one entry per depth with
 angles, metrics, gate counts and every parameter used (lam, beta, alpha, shots, seeds, versions).
 """
 import argparse
@@ -33,23 +41,20 @@ import time
 from itertools import combinations
 from math import comb
 
+import ket
 import numpy as np
-import qiskit
-import qiskit_aer
-from qiskit import QuantumCircuit, transpile
-from qiskit.circuit import ParameterVector
-from qiskit.circuit.library import XXPlusYYGate
-from qiskit_aer import AerSimulator
-from qiskit_aer.library import SetStatevector
+from ket import CNOT, RX, RXX, RYY, RZ, RZZ, H, Process, dump
+from ket.qulib import gate_count, prepare
 from scipy.optimize import minimize
 
 from src.model.instance import DEFAULT_VARIANT, lambda_min, load, pauli_terms
 from src.paths import RESULTS
 
-BASIS = ["cx", "rz", "sx", "x"]  # gate set for the reported gate counts
+SIMULATOR = "ket dense statevector, double precision"
+KET_VERSION = ket.ket_version()
 
 
-# ---------------------------------------------------------------- problem tables (Qiskit order)
+# ---------------------------------------------------------------- problem tables (bit j = qubit j)
 
 def shots_to_99(p):
     """Time to solution: shots needed to see the optimum at least once with 99 % probability."""
@@ -57,7 +62,7 @@ def shots_to_99(p):
 
 
 def basis_index(S):
-    """Qiskit basis-state index of the set S: bit j (little-endian) = site j open."""
+    """Basis-state index of the set S: bit j = site j open (Ket's index with qubit j on q[n - 1 - j])."""
     return int(sum(1 << int(j) for j in S))
 
 
@@ -88,13 +93,8 @@ def objective_table(inst):
     return F, np.sort(vals)[::-1]
 
 
-def dicke_vector(n, p):
-    v = np.zeros(2 ** n)
-    v[[basis_index(S) for S in combinations(range(n), p)]] = 1 / np.sqrt(comb(n, p))
-    return v
-
-
-# ---------------------------------------------------------------- circuit
+# ---------------------------------------------------------------- circuit (Ket)
+# Gates act on a register r in logical order: r[j] is qubit j (see probabilities_of).
 
 def ring_edges(n):
     """Ring edges ordered even, odd, closing edge: two-layer brickwork, every edge once."""
@@ -103,45 +103,66 @@ def ring_edges(n):
     return even + odd + ([(n - 1, 0)] if n > 2 else [])
 
 
-def cost_layer(qc, terms, gamma):
+def cost_layer(r, terms, gamma):
     """exp(-i gamma H_C) for H_C = sum c_U prod Z (all terms commute, so this is exact)."""
     for U, c in terms.items():
         if len(U) == 1:
-            qc.rz(2 * c * gamma, U[0])
+            RZ(2 * c * gamma, r[U[0]])
         elif len(U) == 2:
-            qc.rzz(2 * c * gamma, U[0], U[1])
+            RZZ(2 * c * gamma, r[U[0]], r[U[1]])
         elif len(U) == 3:
             a, b, d = U
-            qc.cx(a, b); qc.cx(b, d); qc.rz(2 * c * gamma, d); qc.cx(b, d); qc.cx(a, b)
+            CNOT(r[a], r[b]); CNOT(r[b], r[d]); RZ(2 * c * gamma, r[d]); CNOT(r[b], r[d]); CNOT(r[a], r[b])
 
 
-def mixer_layer(qc, mixer, beta, n):
+def mixer_layer(r, mixer, beta):
     if mixer == "x":
-        qc.rx(2 * beta, range(n))                     # exp(-i beta sum X)
+        RX(2 * beta, r)                               # exp(-i beta sum X)
     else:
-        for a, b in ring_edges(n):                    # exp(-i beta (XX + YY) / 2) per edge
-            qc.append(XXPlusYYGate(2 * beta), [a, b])
+        for a, b in ring_edges(len(r)):               # exp(-i beta (XX + YY) / 2) per edge (XX and YY commute)
+            RXX(beta, r[a], r[b])
+            RYY(beta, r[a], r[b])
 
 
-def qaoa_body(n, terms, depth, mixer):
-    """Parameterised QAOA layers without the initial state (gamma_l, beta_l, l = 1..depth)."""
-    g, b = ParameterVector("g", depth), ParameterVector("b", depth)
-    qc = QuantumCircuit(n)
-    for layer in range(depth):
-        cost_layer(qc, terms, g[layer])
-        mixer_layer(qc, mixer, b[layer], n)
-    return qc, list(g) + list(b)
+def qaoa_body(terms, depth, mixer):
+    """QAOA layers without the initial state, as a gate body(r, angles), angles = (gamma_l..., beta_l...)."""
+    def body(r, angles):
+        for layer in range(depth):
+            cost_layer(r, terms, angles[layer])
+            mixer_layer(r, mixer, angles[depth + layer])
+    return body
 
 
-def gate_counts(body, params, n, mixer, p):
-    """Transpiled counts of the QAOA layers, plus the initial state's cost."""
-    bound = body.assign_parameters(dict(zip(params, np.linspace(0.1, 0.9, len(params)))))
-    t = transpile(bound, basis_gates=BASIS, optimization_level=1, seed_transpiler=0)
-    ops = dict(t.count_ops())
-    init = (f"Hadamard on {n} qubits" if mixer == "x" else
-            f"Dicke |D^{n}_{p}> (simulated as an exact initial state; "
-            f"Bartschi-Eidenbenz needs O(N p) = ~{5 * n * p} CX)")
-    return dict(depth=t.depth(), cx=int(ops.get("cx", 0)), total=int(sum(ops.values())), ops=ops, initial_state=init)
+def initial_state(mixer, p):
+    """|+>^n for the X mixer, the Dicke state |D^n_p> for the XY mixer, as a gate on the register."""
+    if mixer == "x":
+        return lambda r: H(r)
+    return lambda r: prepare.dicke(p, r)
+
+
+def probabilities_of(n, gates):
+    """Exact output distribution of the gates applied to |0...0>, indexed with bit j = qubit j.
+
+    Ket's basis index has the first allocated qubit as the most significant bit, so the gates get the
+    reversed register r = q[::-1] (qubit j = q[n - 1 - j]) and Ket's index needs no reordering.
+    """
+    process = Process(simulator="dense", num_qubits=n, precision="double")
+    q = process.alloc(n)
+    r = q[::-1]
+    for gate in gates:
+        gate(r)
+    states = dump(q).states
+    P = np.zeros(2 ** n)
+    P[np.fromiter(states.keys(), np.int64, len(states))] = np.abs(np.fromiter(states.values(), complex, len(states))) ** 2
+    return P
+
+
+def gate_counts(body, depth, n, init, init_name):
+    """Ket's counts (ket.qulib.gate_count: CNOT and one-qubit gates, CNOT depth) of the layers and of the initial state."""
+    ops, cnot_depth = gate_count(lambda r: body(r, np.linspace(0.1, 0.9, 2 * depth)), n)
+    init_ops, _ = gate_count(init, n)
+    return dict(cx=int(ops.get("cnot", 0)), cnot_depth=int(cnot_depth), total=int(sum(ops.values())), ops=dict(ops),
+                initial_state=init_name, initial_state_cx=int(init_ops.get("cnot", 0)), initial_state_ops=dict(init_ops))
 
 
 class QAOA:
@@ -149,6 +170,7 @@ class QAOA:
 
     def __init__(self, inst, mixer, depth, lam=None, beta_dist=0.0, three_body=False):
         self.inst, self.mixer, self.depth, n = inst, mixer, depth, inst.n
+        self.nq = n
         penalty = mixer == "x"
         self.lam = (1.05 * lambda_min(inst, beta_dist) if lam is None else lam) if penalty else None
         self.terms = pauli_terms(inst, beta=beta_dist, lam=self.lam, penalty=penalty, three_body=three_body)
@@ -158,17 +180,11 @@ class QAOA:
         self.opt = int(np.nanargmax(self.F))
         self.order = np.argsort(self.E, kind="stable")          # for CVaR
         self.sigma = float(self.E[self.feasible].std())         # gamma unit
-        body, self.params = qaoa_body(n, self.terms, depth, mixer)
-        qc = QuantumCircuit(n)
-        if mixer == "x":
-            qc.h(range(n))
-        else:
-            qc.append(SetStatevector(dicke_vector(n, inst.p)), range(n))
-        qc.compose(body, inplace=True)
-        qc.save_statevector()
-        self.sim = AerSimulator(method="statevector", precision="double")
-        self.circuit = transpile(qc, self.sim, optimization_level=0)
-        self.counts = gate_counts(body, self.params, n, mixer, inst.p)
+        self.body = qaoa_body(self.terms, depth, mixer)
+        self.init = initial_state(mixer, inst.p)
+        name = (f"Hadamard on {n} qubits" if mixer == "x" else
+                f"Dicke |D^{n}_{inst.p}> by ket.qulib.prepare.dicke (Bartschi-Eidenbenz, arXiv:1904.07358)")
+        self.counts = gate_counts(self.body, depth, n, self.init, name)
         self.evals = 0
         self.eta = 5.0
 
@@ -178,10 +194,8 @@ class QAOA:
         return self.probabilities(np.concatenate([u[:self.depth] / self.sigma, u[self.depth:]]))
 
     def probabilities(self, angles):
-        bound = self.circuit.assign_parameters(dict(zip(self.params, angles)))
-        sv = self.sim.run(bound).result().get_statevector()
         self.evals += 1
-        return np.abs(np.asarray(sv)) ** 2
+        return probabilities_of(self.nq, [self.init, lambda r: self.body(r, angles)])
 
     def loss(self, P, objective, alpha):
         if objective == "energy":
@@ -293,8 +307,7 @@ def solve(args, inst):
                 eta=args.eta if args.objective == "gibbs" else None,
                 lam=q.lam, beta_distance=args.beta, three_body=args.three_body,
                 optimizer="COBYLA", maxiter=args.maxiter, angles_from=args.angles, refine=args.refine, grid=args.grid, shots=args.shots, seed=args.seed,
-                simulator="qiskit-aer statevector, double precision", qiskit=qiskit.__version__,
-                qiskit_aer=qiskit_aer.__version__, depths=rows)
+                simulator=SIMULATOR, ket=KET_VERSION, depths=rows)
 
 
 def main():
@@ -323,7 +336,7 @@ def main():
 
     inst = load(args.tier, args.variant)
     out = solve(args, inst)
-    folder = RESULTS / "quantum" / args.tier / args.variant
+    folder = RESULTS / "quantum" / "ket" / args.tier / args.variant
     folder.mkdir(parents=True, exist_ok=True)
     name = f"qaoa_{args.mixer}_{args.objective}{'_3body' if args.three_body else ''}{args.tag}.json"
     (folder / name).write_text(json.dumps(out, indent=1))

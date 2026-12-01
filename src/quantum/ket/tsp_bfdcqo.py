@@ -1,7 +1,7 @@
 """BF-DCQO for the delivery route (TSP) from CEASA-RJ through the open CRAS, no classical optimiser.
 
-Same method as src.quantum.bfdcqo (impulse-regime first-order counterdiabatic term, bias-field loop,
-energy-only stopping rule and answer), on the route Hamiltonian of src.quantum.tsp_qaoa: position
+Same method as src.quantum.ket.bfdcqo (impulse-regime first-order counterdiabatic term, bias-field loop,
+energy-only stopping rule and answer), on the route Hamiltonian of src.quantum.ket.tsp_qaoa: position
 encoding x[i, t], n stops -> n^2 qubits, depot fixed, penalty A (each stop once, each position once)
 = --penalty-scale x the longest valid tour (default 0.5, the best value of the penalty-QAOA sweep;
 the ground-state check rejects too small an A). Stops and distances as src.classical.tsp: the tier's
@@ -12,14 +12,15 @@ evolution, draw --shots shots, set b_j = <z_j> over the best 10 % by energy, rep
 bias field repeats (or at --rounds) and answers with the lowest-energy shot seen up to then; both use
 only the energy of the sampled bit strings. The exact Held-Karp tour only grades the run (P(optimal
 tour), answer.is_optimal). --no-cd: the same loop without the counterdiabatic evolution (ablation).
+Ket port of src.quantum.qiskit.tsp_bfdcqo (Ket Hamiltonians, ket.evolve, Ket dense statevector).
 h_x = 0.25 comes from the site-selection tuning; it was not tuned for the route.
 
-Usage (from the repository root):
-    python -m src.quantum.tsp_bfdcqo                       # small (9 qubits) and medium (16 qubits)
-    python -m src.quantum.tsp_bfdcqo --no-cd               # ablation
-    python -m src.quantum.tsp_bfdcqo --tier medium --sites SA027 SA026 SA013 SA003
+Usage (from the repository root, Python >= 3.10 for Ket):
+    python -m src.quantum.ket.tsp_bfdcqo                       # small (9 qubits) and medium (16 qubits)
+    python -m src.quantum.ket.tsp_bfdcqo --no-cd               # ablation
+    python -m src.quantum.ket.tsp_bfdcqo --tier medium --sites SA027 SA026 SA013 SA003
 
-Writes results/quantum/<tier>/<variant>/tsp_bfdcqo[_nocd][_<sites>].json: one entry per round with the
+Writes results/quantum/ket/<tier>/<variant>/tsp_bfdcqo[_nocd][_<sites>].json: one entry per round with the
 bias field and route metrics, the answer, and every parameter used (A, h_x, n_trot, shots, seeds).
 """
 import argparse
@@ -28,15 +29,13 @@ import time
 from itertools import permutations
 
 import numpy as np
-import qiskit
-import qiskit_aer
-from qiskit_aer import AerSimulator
 
 from src.classical.tsp import held_karp, optimum_sites, tour_length
 from src.model.instance import DEFAULT_VARIANT, load
 from src.paths import RESULTS
-from src.quantum.bfdcqo import BFDCQO, ising_op
-from src.quantum.tsp_qaoa import TSPQAOA
+from src.quantum.ket.bfdcqo import BFDCQO, ising_op
+from src.quantum.ket.qaoa import KET_VERSION, SIMULATOR
+from src.quantum.ket.tsp_qaoa import TSPQAOA
 
 
 class TSPBFDCQO(BFDCQO):
@@ -47,7 +46,6 @@ class TSPBFDCQO(BFDCQO):
         self.n, self.hx, self.n_trot, self.cd, self.names = self.q.nq, hx, n_trot, cd, names
         self.scale = max(abs(c) for U, c in self.q.terms.items() if U)
         self.Hf = ising_op(self.q.terms, self.n, self.scale)
-        self.sim = AerSimulator(method="statevector", precision="double")
 
     def describe(self, state):
         valid = bool(self.q.valid[state])
@@ -101,8 +99,7 @@ def solve(args, inst, sites):
                 hamiltonian_scale=m.scale, hx=args.hx, n_trot=args.n_trot,
                 schedule="lam = sin^2(pi t / 2T), midpoint per Trotter step", rounds=args.rounds,
                 alpha_cvar=args.alpha, shots=args.shots, seed=args.seed,
-                simulator="qiskit-aer statevector, double precision", qiskit=qiskit.__version__,
-                qiskit_aer=qiskit_aer.__version__, round_results=rows)
+                simulator=SIMULATOR, ket=KET_VERSION, round_results=rows)
 
 
 def main():
@@ -126,7 +123,7 @@ def main():
         if len(sites) > 5:
             raise SystemExit(f"{len(sites)} stops = {len(sites) ** 2} qubits: too many for a statevector")
         out = solve(args, inst, sites)
-        folder = RESULTS / "quantum" / tier / args.variant
+        folder = RESULTS / "quantum" / "ket" / tier / args.variant
         folder.mkdir(parents=True, exist_ok=True)
         name = f"tsp_bfdcqo{'_nocd' if args.no_cd else ''}" + ("_" + "-".join(args.sites) if args.sites else "")
         (folder / f"{name}.json").write_text(json.dumps(out, indent=1))
