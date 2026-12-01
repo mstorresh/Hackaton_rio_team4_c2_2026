@@ -177,7 +177,7 @@
      0.6553285436302139,
      0.9592161177510892
     ],
-    "seconds": 0.26,
+    "seconds": 0.28,
     "planning_area": 2
    },
    {
@@ -267,7 +267,7 @@
      0.7686231915187994,
      0.8256999031697057
     ],
-    "seconds": 2.8,
+    "seconds": 3.12,
     "planning_area": 3
    },
    {
@@ -339,7 +339,7 @@
      0.49761283766704467,
      0.962405474363298
     ],
-    "seconds": 0.24,
+    "seconds": 0.27,
     "planning_area": 4
    },
    {
@@ -426,7 +426,7 @@
      0.7379522362676755,
      0.8634647513739895
     ],
-    "seconds": 2.02,
+    "seconds": 2.17,
     "planning_area": 5
    }
   ],
@@ -549,7 +549,7 @@
     0.7861325398221457,
     0.7874396586006439
    ],
-   "seconds": 15.82
+   "seconds": 16.68
   },
   "final_sites": [
    "SA149",
@@ -800,7 +800,7 @@
     "SA003"
    ],
    "picked_F": 78708.90701583299,
-   "seconds": 0.06
+   "seconds": 0.07
   },
   "final_sites": [
    "SA149",
@@ -824,7 +824,8 @@
   "shots": 1024,
   "seed": 0,
   "cd": true,
-  "lam": "1.05 lambda_min of each sub-QUBO",
+  "three_body": false,
+  "lam": "1.05 lambda_min of each sub-QUBO (with the 3-body bound if three_body)",
   "beta_distance": 0.0,
   "stop": "when the bias field repeats",
   "answer": "lowest-energy shot",
