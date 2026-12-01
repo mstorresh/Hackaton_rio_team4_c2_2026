@@ -37,7 +37,7 @@ Every document in the repository, in suggested reading order.
 
 | Document | What you find there |
 |---|---|
-| [src/quantum/README.md](src/quantum/README.md) | QAOA (penalty and XY mixer), route QAOA, BF-DCQO: method, results, comparison with the classical methods, how to run |
+| [src/quantum/README.md](src/quantum/README.md) | QAOA (penalty and XY mixer), route QAOA, BF-DCQO: method, results, comparison with the classical methods, how to run; every method in Qiskit and in Ket |
 | [docs/papers/README.md](docs/papers/README.md) | literature: DCQO / BF-DCQO, QAOA and constraints, QUBO and location science, classical baselines |
 
 **5. Working on the repository**
@@ -58,7 +58,8 @@ Outputs: figures in [`figures/`](figures/) (`eda/`, `network/`, `classical/`, `r
 - [x] Classical formulation: coverage of food-insecure residents minus a cost λ per CRAS ([docs/classical.md](docs/classical.md))
 - [x] Classical solvers: brute force and ILP, exact ([docs/classical_report.md](docs/classical_report.md), [docs/classical.md](docs/classical.md), `src/classical/`)
 - [x] Delivery route (TSP) from CEASA-RJ: exact Held-Karp (`src/classical/tsp.py`), map in `figures/route/`; QAOA version on 9 and 16 qubits (`src/quantum/qiskit/tsp_qaoa.py`)
-- [x] QAOA: penalty and XY-mixer, depth sweep, scaling N = 6–22 (Qiskit Aer, cross-checked with Ket; [src/quantum/README.md](src/quantum/README.md))
+- [x] QAOA: penalty and XY-mixer, depth sweep, scaling N = 6–22 (Qiskit Aer; [src/quantum/README.md](src/quantum/README.md))
+- [x] Every quantum method in Qiskit (`src/quantum/qiskit/`) and in Ket (`src/quantum/ket/`), same distributions to 1e-14 (`src.quantum.check`; [src/quantum/README.md](src/quantum/README.md#qiskit-and-ket))
 - [x] BF-DCQO (no classical optimiser, with a no-CD ablation) for sites and route, and route QAOA with a swap mixer ([src/quantum/README.md](src/quantum/README.md))
 - [x] Coverage vs delivery-route trade-off: exact Pareto front, QUBO β sweep, BF-DCQO and route QAOA on the front (`src/classical/tradeoff.py`, [src/quantum/README.md](src/quantum/README.md#coverage-vs-route-trade-off))
 - [ ] all-47 decomposition, and benchmarking against the classical baselines
@@ -105,7 +106,9 @@ src/                     all the code
     network.py           draws the territorial network (nodes and links)
   model/                 instances and QUBO: build.py (writes results/network/), instance.py (load, score, QUBO, Ising, Ket/Qiskit operators), check.py
   classical/             exact classical solvers (brute force, ILP), TSP route, robustness, maps
-  quantum/               quantum solvers (QAOA, XY-QAOA, route QAOA, BF-DCQO)
+  quantum/               quantum solvers (QAOA, XY-QAOA, route QAOA, BF-DCQO); check.py, figures and comparisons
+    qiskit/              the solvers in Qiskit (Aer simulator)
+    ket/                 the same solvers in Ket (writes results/quantum/ket/)
 figures/                 generated plots (eda/, network/, classical/, route/, quantum/)
 results/                 generated tables: network/ (built instances, one folder per tier — small, medium, n06–n24, all47 — and variant; reference_optima.csv), classical/, quantum/
 ```
@@ -121,8 +124,9 @@ python -m src.exploration.network 30       # figures/network/, T = 30 min
 python -m src.model.build                  # results/network/<tier>/cutoff30_income/ (default variant)
 python -m src.model.check                  # sanity checks, encoding_report.csv, reference_optima.csv
 python -m src.classical.run                # results/classical/, figures/classical/
-python -m src.quantum.check                # QAOA consistency checks (Aer vs Ket)
-python -m src.quantum.qiskit.qaoa --tier small    # QAOA; see src/quantum/README.md for all runs
+python -m src.quantum.check                # consistency checks, Qiskit vs Ket for every method
+python -m src.quantum.qiskit.qaoa --tier small    # QAOA with Qiskit; see src/quantum/README.md for all runs
+python -m src.quantum.ket.qaoa --tier small       # the same with Ket (Python >= 3.10)
 ```
 
 ## Key EDA findings
