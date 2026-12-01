@@ -13,3 +13,4 @@ python -m src.classical.run    # both tiers, λ = 0 … 25,000 → results/class
 | `ilp.py` | exact: integer linear program (maximal covering with a cost per site), CBC via PuLP |
 | `run.py` | λ sweep, checks that both methods agree, plan metrics, figures |
 | `report.py` | numbers and figures for the report at a chosen λ ([docs/classical_report.md](../../docs/classical_report.md)) |
+| `tsp.py` | delivery route from CEASA-RJ through the open CRAS (from `notebooks/tsp problem.ipynb`): exact TSP by Held–Karp, checked against brute force, on the pipeline distances `inst.d` (1.35 × straight-line km) → `results/classical/tsp_routes.csv`, `figures/classical/tsp_routes.png`. Run `python -m src.classical.tsp [--tier small medium] [--sites SA026 SA054 SA149]` |
