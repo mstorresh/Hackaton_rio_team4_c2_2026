@@ -13,17 +13,20 @@ Stated assumptions (the data has no truck, load or demand figures):
     are allowed. Objective: total km.
 
 Solvers, all on the same matrix and scored by total km:
-  joint      OR-Tools routing, first solution PATH_CHEAPEST_ARC, then GUIDED_LOCAL_SEARCH for --seconds
-             (heuristic: good, not proven optimal);
+  joint      OR-Tools routing, first solution PATH_CHEAPEST_ARC, then GUIDED_LOCAL_SEARCH stopped after
+             --solutions solutions (deterministic: the same routes on every machine; --seconds is only a
+             safety cap) (heuristic: good, not proven optimal);
   by_area    the policy "one depot run per Planning Area": each area routed on its own with the same
-             solver and ceil(stops / capacity) trucks, to show what the joint optimisation saves;
+             solver and ceil(stops / capacity) trucks, to show what the joint optimisation saves.
+             RP03 and RP05 lie just outside the municipality (no planning_area in the data); they
+             join the Planning Area of their nearest stop;
   one_truck  a single truck with no capacity, same solver. By the triangle inequality any set of
              depot tours can be merged into one tour no longer than their sum, so this (if solved to
              optimality) is a lower bound on the fleet's total; here it is a heuristic reference.
 
 Usage (from the repository root):
     python -m src.classical.vrp
-    python -m src.classical.vrp --trucks 4 --capacity 16 --seconds 60
+    python -m src.classical.vrp --trucks 4 --capacity 16 --solutions 20000
 
 Writes results/classical/vrp_routes.csv (one row per truck and solver: stops in order, drops, km),
 results/classical/vrp_summary.json (totals and every parameter) and figures/route/vrp.png.
@@ -50,7 +53,13 @@ def stops_table(new_sites):
     existing = fac[fac.existing_food_facility == 1]
     new = fac.loc[new_sites]
     s = pd.concat([existing.assign(role="existing"), new.assign(role="new CRAS")])
-    return s[["kind", "name", "planning_area", "x_km", "y_km", "lat", "lon", "role"]]
+    s = s[["kind", "name", "planning_area", "x_km", "y_km", "lat", "lon", "role"]].copy()
+    s["area_assigned"] = s.planning_area.isna()          # RP03, RP05 lie just outside the municipality
+    known = s[~s.area_assigned]
+    for i in s.index[s.area_assigned]:                   # take the Planning Area of the nearest stop that has one
+        dist = np.hypot(known.x_km - s.at[i, "x_km"], known.y_km - s.at[i, "y_km"])
+        s.at[i, "planning_area"] = known.planning_area[dist.idxmin()]
+    return s
 
 
 def distance_matrix(depot, stops, detour):
@@ -58,7 +67,7 @@ def distance_matrix(depot, stops, detour):
     return detour * np.linalg.norm(xy[:, None, :] - xy[None, :, :], axis=2)
 
 
-def solve(D, trucks, capacity, seconds):
+def solve(D, trucks, capacity, seconds, solutions):
     """OR-Tools CVRP on km matrix D (node 0 = depot), unit demand. Returns a list of routes (node lists, no depot)."""
     n = len(D)
     M = np.rint(D * 1000).astype(int)                    # metres: the solver works on integers
@@ -72,8 +81,12 @@ def solve(D, trucks, capacity, seconds):
     prm = pywrapcp.DefaultRoutingSearchParameters()
     prm.first_solution_strategy = routing_enums_pb2.FirstSolutionStrategy.PATH_CHEAPEST_ARC
     prm.local_search_metaheuristic = routing_enums_pb2.LocalSearchMetaheuristic.GUIDED_LOCAL_SEARCH
-    prm.time_limit.FromSeconds(seconds)
+    prm.solution_limit = solutions                       # stop rule that does not depend on machine speed
+    prm.time_limit.FromSeconds(seconds)                  # safety cap only
+    t0 = time.time()
     sol = rt.SolveWithParameters(prm)
+    if time.time() - t0 > seconds - 1:
+        print(f"warning: hit the {seconds}s safety cap; raise --seconds for a reproducible result")
     if sol is None:
         raise SystemExit("OR-Tools found no solution: raise --trucks or --capacity")
     routes = []
@@ -130,7 +143,8 @@ def main():
     ap.add_argument("--sites", nargs="+", help="new CRAS to add as stops (default: the all-47 exact optimum)")
     ap.add_argument("--trucks", type=int, default=5)
     ap.add_argument("--capacity", type=int, default=14, help="drops per truck")
-    ap.add_argument("--seconds", type=int, default=30, help="OR-Tools time limit per solve")
+    ap.add_argument("--solutions", type=int, default=5000, help="OR-Tools stops after this many solutions (deterministic)")
+    ap.add_argument("--seconds", type=int, default=300, help="safety time cap per solve; a run that hits it is not reproducible")
     args = ap.parse_args()
 
     sites = args.sites or optimum_sites("all47", args.variant)
@@ -144,15 +158,15 @@ def main():
         raise SystemExit(f"{n} stops need trucks x capacity >= {n}")
 
     t = time.time()
-    joint = solve(D, args.trucks, args.capacity, args.seconds)
+    joint = solve(D, args.trucks, args.capacity, args.seconds, args.solutions)
     t_joint = time.time() - t
     by_area = []
     for a, grp in stops.groupby("planning_area"):
         nodes = [ids.index(i) + 1 for i in grp.index]
         sub = D[np.ix_([0, *nodes], [0, *nodes])]
         k = math.ceil(len(nodes) / args.capacity)
-        by_area += [[nodes[i - 1] for i in r] for r in solve(sub, k, args.capacity, args.seconds)]
-    one = solve(D, 1, None, args.seconds)
+        by_area += [[nodes[i - 1] for i in r] for r in solve(sub, k, args.capacity, args.seconds, args.solutions)]
+    one = solve(D, 1, None, args.seconds, args.solutions)
 
     rows = rows_for("joint", joint, D, ids) + rows_for("by_area", by_area, D, ids) + rows_for("one_truck", one, D, ids)
     df = pd.DataFrame(rows)
@@ -166,8 +180,8 @@ def main():
                    params=dict(trucks=args.trucks, capacity=args.capacity, demand="1 drop per stop",
                                detour_factor=detour, distance="detour x straight-line km on x_km, y_km",
                                solver="OR-Tools routing, PATH_CHEAPEST_ARC + GUIDED_LOCAL_SEARCH",
-                               time_limit_s=args.seconds,
-                               note="guided local search under a time limit: results can vary slightly between machines"))
+                               solution_limit=args.solutions, time_cap_s=args.seconds,
+                               note="stopped by solution count, so the routes are the same on every run"))
     (RESULTS / "classical" / "vrp_summary.json").write_text(json.dumps(summary, indent=1))
     print(tot.round(1).to_string())
     print(f"joint saves {summary['joint_saves_vs_by_area_km']:.1f} km against one run per Planning Area")

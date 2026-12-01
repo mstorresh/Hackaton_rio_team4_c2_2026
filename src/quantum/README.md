@@ -303,15 +303,17 @@ The plan's VRP extension: OR-Tools routes the whole network (62 stops, 5 trucks,
 
 | Truck | Window (OR-Tools order) | Exact km | OR-Tools km | BF-DCQO km | Round found / stop | Shots | P(opt), last round |
 |---|---|---|---|---|---|---|---|
-| 1 | CEASA → KIT08 → KIT46 → KIT13 → KIT48 → KIT27 | 22.88 | 22.88 | 22.88 | 5 / 8 | 8,192 | 0.91 |
-| 2 | CEASA → KIT45 → KIT01 → KIT44 → KIT33 → KIT32 | 16.17 | 16.17 | 16.17 | 1 / 8 | 8,192 | 0.00 |
-| 3 | CEASA → KIT40 → KIT19 → KIT02 → KIT16 → KIT11 | 26.78 | 26.78 | 26.78 | 1 / 9 | 9,216 | 0.00 |
-| 4 | CEASA → KIT42 → KIT24 → KIT14 → RP01 → KIT17 | 16.58 | 16.58 | 16.58 | 2 / 7 | 7,168 | 0.91 |
-| 5 | CEASA → RP03 → KIT21 → KIT22 → KIT47 → KIT30 | 67.25 | 67.25 | 67.25 | 1 / 10 | 10,240 | 0.91 |
+| 1 | CEASA → KIT42 → KIT45 → KIT01 → KIT08 → KIT20 | 10.28 | 10.28 | 10.28 | 1 / 11 | 11,264 | 0.00 |
+| 2 | CEASA → KIT24 → KIT14 → RP01 → KIT17 → KIT52 | 18.59 | 18.59 | 18.59 | 1 / 6 | 6,144 | 0.91 |
+| 3 | CEASA → KIT53 → KIT44 → KIT33 → KIT32 → RP02 | 19.62 | 19.62 | 19.62 | 5 / 8 | 8,192 | 0.91 |
+| 4 | CEASA → KIT09 → KIT28 → KIT05 → KIT07 → KIT18 | 41.87 | 41.87 | **43.53** | – / 14 | 14,336 | 0.00 |
+| 5 | CEASA → RP05 → KIT38 → KIT43 → KIT15 → KIT39 | 44.76 | 44.76 | 44.76 | 4 / 9 | 9,216 | 0.00 |
 
-- **BF-DCQO returns the exact best order on all 5 windows**, with 1,008 CX per round and 7–10k shots.
-- **OR-Tools' order was already optimal on every window,** so this checks the quantum solver on real sub-problems of the fleet plan; it does not improve the plan.
-- **The answer rule matters:** on trucks 2 and 3 the bias field locks onto a near-optimal order (P(opt) 0 in the last round), and the lowest-energy shot from round 1 is what returns the optimum. The same happens on n22 (below).
+- **BF-DCQO returns the exact best order on 4 of 5 windows,** with 1,008 CX per round and 6–14k shots.
+- **Truck 4 is a miss: 43.53 km against 41.87 (+4 %),** the second-best order (KIT28 and KIT09 swapped). The optimum is never sampled: in rounds 2–7 the bias field pushes almost every shot to invalid assignments (0 % valid), then the loop settles on the second-best order (91 % valid). The penalty A = 0.5 × longest path and h_x = 0.25 come from the site-selection tuning, never tuned for routes; this is the clearest case for doing so.
+- **OR-Tools' order was already optimal on every window,** so this tests the quantum solver on real sub-problems of the fleet plan; it does not improve the plan.
+- **The answer rule matters:** on trucks 1 and 5 the bias field ends on a near-optimal order (P(opt) 0 in the last round), and the lowest-energy shot kept from an earlier round is what returns the optimum. The same happens on n22 (below).
+- The routes come from `src/classical/vrp.py` with a fixed solution count, so these windows are reproducible. (An earlier, time-limited OR-Tools run gave different routes, on which BF-DCQO found all 5 optima.)
 
 ## BF-DCQO on n22 (22 qubits)
 

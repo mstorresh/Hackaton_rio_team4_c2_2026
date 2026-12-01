@@ -24,6 +24,7 @@ Every document in the repository, in suggested reading order.
 | [Approach Plan](<Rio Quantum Hack 2026 — Challenge 2 Approach Plan.md>) | **source of truth for modelling choices:** demand weights, gain matrix, QUBO, route, quantum workflow, baselines, impact framing, team split |
 | [docs/qubo_design.md](docs/qubo_design.md) | the shared model in detail: objective, true objective for scoring, cost function, solver interface (`results/network/`), decisions, reference optima |
 | [docs/methods_overview.md](docs/methods_overview.md) | **diagram from the CSV columns to the model**, and **a table comparing every strategy we tried** (classical and quantum; sites, route, trade-off) |
+| [docs/limitations.md](docs/limitations.md) | **every limitation and assumption in one place:** data (challenge Sec. 2.5), modelling choices (weights, food deserts and swamps, distances, fleet), and the limits of the quantum evidence |
 
 **3. Classical solution**
 
@@ -45,6 +46,7 @@ Every document in the repository, in suggested reading order.
 | Document | What you find there |
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | team rules for parallel work: who owns which folder, code conventions, how to score results, git |
+| [scripts/reproduce.sh](scripts/reproduce.sh), [tests/](tests/) | one-command reproduction (`quick`, `results`, `full`) and the test suite |
 
 Outputs: figures in [`figures/`](figures/) (`eda/`, `network/`, `classical/`, `route/`, `quantum/`) and tables in [`results/`](results/) (`network/`, `classical/`, `quantum/`).
 
@@ -124,6 +126,15 @@ python -m src.model.check                  # sanity checks, encoding_report.csv,
 python -m src.classical.run                # results/classical/, figures/classical/
 python -m src.quantum.check                # QAOA consistency checks (Aer vs Ket)
 python -m src.quantum.qaoa --tier small    # QAOA; see src/quantum/README.md for all runs
+```
+
+**Reproduce and check everything** with one command (seeds are fixed, so the committed results should come back unchanged; check with `git status`):
+
+```bash
+python -m pytest                    # 23 tests of the model, encodings, solvers and committed results (~10 s, no data needed)
+bash scripts/reproduce.sh            # quick: tests + quantum consistency checks
+bash scripts/reproduce.sh results    # + rebuild the model and every table and figure that takes minutes (needs data/)
+bash scripts/reproduce.sh full       # + the main QAOA and BF-DCQO experiments (hours)
 ```
 
 ## Key EDA findings
