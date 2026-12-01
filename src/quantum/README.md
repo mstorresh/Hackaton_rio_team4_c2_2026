@@ -7,7 +7,7 @@ python -m src.quantum.check                                    # E table, F(S*),
 python -m src.quantum.qaoa --tier small --mixer x  --depth 5   # penalty QAOA
 python -m src.quantum.qaoa --tier small --mixer xy --depth 5   # XY-mixer QAOA
 python -m src.quantum.qaoa --tier medium --mixer xy --depth 4 --maxiter 120 --refine \
-    --angles results/quantum/small/cutoff30_plan/qaoa_xy_gibbs.json   # (same for --mixer x)
+    --angles results/quantum/small/cutoff30_income/qaoa_xy_gibbs.json   # (same for --mixer x)
 python -m src.quantum.scaling                                  # n06-n22, transferred angles
 python -m src.quantum.figures                                  # figures/quantum/, summary CSV
 python -m src.quantum.compare                                  # QAOA vs classical references
@@ -45,51 +45,55 @@ python -m src.quantum.compare                                  # QAOA vs classic
   - the most likely valid set
 - **Gate counts:** transpiled to {cx, rz, sx, x}. The Dicke state is loaded exactly in simulation. On hardware it costs O(N p) extra CX (Bärtschi–Eidenbenz, the construction Ket's `prepare.dicke` uses).
 
-## Results (`cutoff30_plan`, `results/quantum/summary_cutoff30_plan.csv`)
+## Results (`cutoff30_income`, the default since 2026-11-30, `results/quantum/summary_cutoff30_income.csv`)
+
+The default weights are now the income-adjusted food-insecure residents (`docs/qubo_design.md`, decision 6), so F is "food-insecure residents newly within 30 min": F* = 53,924 (small), 78,709 (medium). All runs were repeated with the same settings as before (seed 0). Results on the previous weighting are kept in `results/quantum/*/cutoff30_plan/` and `*_cutoff30_plan.csv` (summary at the end of this section).
 
 ![depth sweep](../../figures/quantum/depth_sweep.png)
 
 | Tier | QAOA | Depth | P(opt) | Shots to 99 % (random valid sets) | Valid samples | E[F/F*] over valid samples | Most likely valid set | CX (+ Dicke) |
 |---|---|---|---|---|---|---|---|---|
-| small | penalty | 4 | **0.205** | **20** (550) | 63 % | 0.94 | **S\*** | 360 |
-| small | XY | 4 | 0.145 | 29 (550) | 100 % | 0.73 | **S\*** | 136 (+ ~150) |
-| medium | penalty | 4 | **0.039** | **117** (22,310) | 37 % | 0.88 | **S\*** | 1,520 |
-| medium | XY | 4 | 0.009 | 493 (22,310) | 100 % | 0.66 | 0.86 F* | 296 (+ ~400) |
+| small | penalty | 4 | 0.156 | 27 (550) | 58 % | 0.86 | **S\*** | 360 |
+| small | XY | 4 | **0.386** | **9** (550) | 100 % | 0.84 | **S\*** | 136 (+ ~150) |
+| medium | penalty | 4 | **0.027** | **170** (22,310) | 11 % | 0.91 | **S\*** | 1,520 |
+| medium | XY | 4 | 0.020 | 229 (22,310) | 100 % | 0.68 | 0.93 F* | 296 (+ ~400) |
 
-- **Time to solution:** on the medium tier, penalty QAOA sees the optimum with 99 % confidence in about 117 shots and XY QAOA in about 490. Drawing random valid sets takes about 22,300 (190× and 45× more).
-- **For penalty QAOA, the single most likely valid set is S\*** at every depth on both tiers, so reading off the top valid outcome already gives the optimum.
-- **Penalty QAOA concentrates more probability on the optimum. XY-mixer QAOA wastes no samples and uses fewer CX:** about 2.2× fewer on the medium tier and 1.3× fewer on the small tier, including ~5Np CX for the Dicke state (2.6–5.1× fewer without it). On the medium tier, 63 % of the penalty samples have the wrong number of sites. Among valid samples, penalty QAOA hits S* with probability 0.039 / 0.37 = 0.11, against 0.009 for XY.
-- **Depth helps up to 4 layers.** Depth 5 adds nothing on the small tier.
+- **Time to solution:** on the medium tier, penalty QAOA sees the optimum with 99 % confidence in about 170 shots and XY QAOA in about 230, against about 22,300 random valid sets (130× and 100× fewer).
+- **Small tier: XY QAOA is now the better one.** P(opt) 0.39 at depth 4 and 0.47 at depth 5 (9 and 7 shots to 99 %). It keeps improving with depth; penalty QAOA levels off at about 0.16 from depth 2.
+- **Medium tier: the two are close.** Penalty QAOA has the higher P(opt) (0.027 vs 0.020), but 89 % of its samples have the wrong number of sites (λ = 1.62); among valid samples it hits S* with probability 0.027 / 0.11 = 0.25. XY QAOA wastes no samples and uses about 2.2× fewer CX (with the Dicke state).
+- **For penalty QAOA, the most likely valid set is S\*** on both tiers. For XY QAOA it is S\* on the small tier and a set at 0.93 F* on the medium tier.
+
+**Previous weighting (`cutoff30_plan`), depth 4, for reference:** small: penalty P(opt) 0.205, XY 0.145; medium: penalty 0.039 (37 % valid), XY 0.009. The ordering on the small tier flipped. On the new weights the optimum stands further from the rest (medium: 2nd best 4.5 % below F*, against 1.5 %), which XY QAOA in particular benefits from.
 
 ![scaling](../../figures/quantum/scaling.png)
 
-**Scaling (N = 6–22, p = 3, depth 3, small-tier angles reused with no re-optimisation, `scaling_cutoff30_plan.csv`):**
-- **XY QAOA** keeps a steady advantage: P(opt) is 5–13× random (median 11×) from N = 11 to 22. Shots to 99 % grow from 49 at N = 10 to 614 at N = 22, against 550 and 7,090 for random valid sets. At N = 6–8 it is no better than random, because the optimum there is a different set (SA146 + SA149 + SA043), so angles tuned for n10 don't fit.
-- **Penalty QAOA** collapses away from N = 10. The share of valid samples drops from 47 % to 2 %, because λ and the spectrum change with N and the transferred angles no longer balance them. Without per-instance tuning, the XY mixer is the one that scales.
+**Scaling (N = 6–22, p = 3, depth 3, small-tier angles reused with no re-optimisation, `scaling_cutoff30_income.csv`):**
+- **XY QAOA** keeps a steady advantage once the optimum stops changing: P(opt) is 17–20× random from N = 16 to 22. Shots to 99 % grow from 14 at N = 10 to 377 at N = 22, against 550 and 7,090 for random valid sets. It dips at N = 7, 9, 11 and 15 (0.2–4× random), around the sizes where the optimum set changes (N = 7, 9, 11, 14), so angles tuned for n10 fit less well there.
+- **Penalty QAOA** collapses away from N = 10. The share of valid samples drops from 55 % to 1–2 % (≈ 0 at N = 19–21), because λ and the spectrum change with N and the transferred angles no longer balance them. Without per-instance tuning, the XY mixer is the one that scales.
 - **N = 23 and 24 are not run.** N = 22 already peaks at 1.4 GB, and this machine has 3 GB. Run them with `--max-n 24` on a larger machine.
 
-## Comparison with classical methods (`compare.py`, `results/quantum/compare_cutoff30_plan.csv`)
+## Comparison with classical methods (`compare.py`, `results/quantum/compare_cutoff30_income.csv`)
 
-Same instances, same true objective, same metrics. The classical rows are quick references written for this comparison: exhaustive search, greedy, and simulated annealing (SA) on the same penalty-free QUBO, with swap moves, run 300 times with seed 0. **The proper classical baselines belong to the classical workstream (`src/classical/`).**
+Same instances, same true objective, same metrics. The classical rows are quick references written for this comparison: exhaustive search, greedy, and simulated annealing (SA) on the same penalty-free QUBO, with swap moves, run 300 times with seed 0 (100 for all47). **The proper classical baselines belong to the classical workstream (`src/classical/`).**
 
 **Medium tier (N = 20, p = 4):**
 
 | Method | P(opt) per run / shot | Runs or shots to 99 % | Mean F/F* | Valid | Time per run |
 |---|---|---|---|---|---|
-| Exhaustive (4,845 sets) | 1 | 1 | 1.000 | 100 % | 0.44 s |
-| Greedy | 1 | 1 | 1.000 | 100 % | 1.6 ms |
-| SA, 20 sweeps | 0.31 | 12 | 0.96 | 100 % | 11 ms |
-| SA, 5 sweeps | 0.050 | 90 | 0.87 | 100 % | 4 ms |
-| **Penalty QAOA, depth 4** | 0.039 | 117 | 0.88 | 37 % | angles: ~480 circuit runs, then shots |
-| SA, 1 sweep | 0.010 | 458 | 0.70 | 100 % | 1.1 ms |
-| **XY QAOA, depth 4** | 0.009 | 493 | 0.66 | 100 % | as above |
-| Random valid set | 0.0002 | 22,310 | 0.44 | 100 % | |
+| Exhaustive (4,845 sets) | 1 | 1 | 1.000 | 100 % | 0.54 s |
+| Greedy | 1 | 1 | 1.000 | 100 % | 2.0 ms |
+| SA, 20 sweeps | 0.48 | 7 | 0.96 | 100 % | 18 ms |
+| SA, 5 sweeps | 0.14 | 31 | 0.88 | 100 % | 4 ms |
+| **Penalty QAOA, depth 4** | 0.027 | 170 | 0.91 | 11 % | angles: ~480 circuit runs, then shots |
+| SA, 1 sweep | 0.020 | 228 | 0.68 | 100 % | 1.3 ms |
+| **XY QAOA, depth 4** | 0.020 | 229 | 0.68 | 100 % | as above |
+| Random valid set | 0.0002 | 22,310 | 0.41 | 100 % | |
 
 - **Greedy finds the exact optimum on every instance** (small, medium, n22, all47). Coverage has diminishing returns, the case greedy is built for, and these instances are easy for it.
-- **One depth-4 QAOA shot is worth roughly one short SA run:** penalty QAOA sits between SA with 1 and 5 sweeps, and XY QAOA matches SA with 1 sweep. The small tier and n22 show the same ordering.
+- **One depth-4 QAOA shot is worth roughly one short SA run:** on the medium tier both QAOA versions match SA with 1 sweep. On the small tier XY QAOA (P(opt) 0.39) sits between SA with 5 sweeps (0.29) and 20 sweeps (0.68). n22 shows the same ordering as the medium tier.
 - **Classical wins on total cost:** QAOA also has to tune its angles (hundreds of circuit runs), which SA and greedy don't need.
 
-**What this shows, and what it does not.** The exact optimum takes milliseconds classically: C(20, 4) = 4,845 sets, or an ILP for all 47 CRAS. These runs show a complete, verified quantum workflow on the real instance, scored on the true objective. They do not show a quantum advantage. Also, the objective (Gibbs, η = 5) was chosen on the small tier and the small-tier numbers come from those same runs; the medium tier and the scaling series are the out-of-sample evidence.
+**What this shows, and what it does not.** The exact optimum takes milliseconds classically: C(20, 4) = 4,845 sets, or an ILP for all 47 CRAS. These runs show a complete, verified quantum workflow on the real instance, scored on the true objective. They do not show a quantum advantage. Also, the objective (Gibbs, η = 5) was chosen on the small tier (under the previous weighting) and the small-tier numbers come from those same settings; the medium tier and the scaling series are the out-of-sample evidence.
 
 ## Still to do
 
