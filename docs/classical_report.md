@@ -453,20 +453,23 @@ The medium plan puts most of its effort in AP3, the Planning Area with the highe
 
 Not developed yet. The same objective $F(x)$ of Sec. 9 can be handed to a quantum solver by minimising $E(x) = -F(x)$: a QUBO in the small tier, since there are no triples. The exact optima found here, $F^* = 23{,}924$ (small) and $38{,}709$ (medium) at λ = 10,000, are the reference any other solver must reach.
 
-## 17. Robustness of the chosen sites (shared pipeline, all three variants)
+## 17. Robustness of the chosen sites (shared pipeline, four variants)
 
-This section uses the shared pipeline instances (`results/network/<tier>/<variant>/`, scored with `true_objective()`), not formulation C above. The pipeline builds three variants that differ only in the weights wᵢ and the access function. Each variant's exact optimum is scored under every variant: ratio = F_b(S\*_a) / F_b(S\*_b). Run `python -m src.classical.robustness`; results are in `results/classical/robustness.csv` and the maps in `figures/route/robustness_<tier>.png`.
+This section uses the shared pipeline instances (`results/network/<tier>/<variant>/`, scored with `true_objective()`), not formulation C above. **The pipeline's default weights changed on 2026-11-30** from `cutoff30_plan` (residents × insecurity × affordability × food environment) to `cutoff30_insecure` (residents × insecurity, i.e. food-insecure residents), so that the objective is the headline number; see `docs/qubo_design.md`, decision 6.
 
-| Tier | Optimum under | Sites | Food-insecure newly ≤ 30 min | Residents newly ≤ 30 min | Route | Ratio under default / pop / decay |
-|---|---|---|---|---|---|---|
-| small | default (cutoff30_plan) | SA149 SA043 SA026 | 62.2 k | 320 k | 102 km | 1.00 / 0.54 / 0.93 |
-| small | resident weights (cutoff30_pop) | SA054 SA008 SA026 | 69.1 k | 595 k | 68 km | 0.79 / 1.00 / 0.87 |
-| small | decaying access (decay20_plan) | SA146 SA054 SA026 | 72.0 k | 546 k | 147 km | 0.89 / 0.92 / 1.00 |
-| medium | default (cutoff30_plan) | SA149 SA043 SA026 SA003 | 76.0 k | 381 k | 109 km | 1.00 / 0.55 / 0.93 |
-| medium | resident weights (cutoff30_pop) | SA008 SA027 SA026 SA013 | 76.4 k | 690 k | 70 km | 0.70 / 1.00 / 0.72 |
-| medium | decaying access (decay20_plan) | SA146 SA026 SA013 SA003 | 73.6 k | 459 k | 143 km | 0.91 / 0.67 / 1.00 |
+Each variant's exact optimum is scored under every variant: ratio = F_b(S\*_a) / F_b(S\*_b). Run `python -m src.classical.robustness`; results are in `results/classical/robustness.csv` and the maps in `figures/route/robustness_<tier>.png`.
 
-- **SA026 is chosen in every variant** of both tiers; in the medium tier SA003 is chosen in two of three.
-- **The default plan is robust to the access function** (93 % of the decay optimum) **but not to the weights** (54–55 % of the resident-weighted optimum). That is a choice of target, not fragility: resident weights serve the most people, while the default serves the most deprived.
-- **The default plan does not maximise the raw number of food-insecure residents reached.** The default weight is wᵢ = population × insecurity × affordability × food environment (`docs/qubo_design.md`), so it favours low-income areas with few food outlets over large food-insecure head-counts. The other variants' optima reach more food-insecure residents (small: 69–72 k vs 62 k). A headline in food-insecure residents should say so, or the target should be stated as "the most deprived residents".
+| Tier | Optimum under | Sites | Food-insecure newly ≤ 30 min | … and below the food basket | Residents newly ≤ 30 min | Route | Worst ratio under the other variants |
+|---|---|---|---|---|---|---|---|
+| small | **default** (cutoff30_insecure) | SA043 SA054 SA026 | **76.3 k** | 4.8 k | 572 k | 115 km | **0.92** |
+| small | decaying access (decay20_insecure) | SA146 SA054 SA026 | 72.0 k | 8.6 k | 546 k | 147 km | 0.89 |
+| small | × affordability × food env. (cutoff30_plan) | SA149 SA043 SA026 | 62.2 k | **9.0 k** | 320 k | 102 km | 0.54 |
+| small | every resident (cutoff30_pop) | SA054 SA008 SA026 | 69.1 k | 6.2 k | 595 k | 68 km | 0.79 |
+| medium | **default** (cutoff30_insecure) | SA043 SA054 SA026 SA003 | **90.1 k** | 13.8 k | 634 k | 119 km | **0.92** |
+| medium | decaying access (decay20_insecure) | SA146 SA054 SA026 SA003 | 85.8 k | 17.6 k | 608 k | 152 km | 0.88 |
+| medium | × affordability × food env. (cutoff30_plan) | SA149 SA043 SA026 SA003 | 76.0 k | **18.0 k** | 381 k | 109 km | 0.55 |
+| medium | every resident (cutoff30_pop) | SA008 SA027 SA026 SA013 | 76.4 k | 9.4 k | 690 k | 70 km | 0.70 |
 
+- **The default plan is robust:** it keeps ≥ 92 % of the optimum under every other variant, and 99 % under decaying access. The previous default kept only 54–55 % under resident weights.
+- **SA026 is chosen in every variant** of both tiers; in the medium tier SA003 is chosen in three of four and SA054 in two.
+- **Trade-off of the new default:** it reaches the most food-insecure residents (+14 k over the previous default in both tiers) but fewer of the poorest. Food-insecure residents with income below the food basket: 4.8 k vs 9.0 k (small), 13.8 k vs 18.0 k (medium). The previous weights pull sites to the low-income West Zone (SA149); head-count pulls one to the dense South Zone (SA054). Report the stricter count next to the headline.

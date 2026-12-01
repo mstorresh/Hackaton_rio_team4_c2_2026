@@ -27,15 +27,17 @@ For each hexagon i, the best access gain any open site j gives it over the exist
 
 ```python
 from src.model.instance import load, true_objective, newly_served
-inst = load("small")                 # or "medium"; default variant cutoff30_plan
-true_objective(inst, [1, 2, 8])      # site indices or a 0/1 vector -> 24,111
-newly_served(inst, [1, 2, 8])        # (residents, food-insecure residents) newly within 30 min
+inst = load("small")                 # or "medium"; default variant cutoff30_insecure (food-insecure head-count)
+true_objective(inst, [2, 5, 8])      # site indices or a 0/1 vector -> 76,322 food-insecure residents
+newly_served(inst, [2, 5, 8])        # (residents, food-insecure residents) newly within 30 min
 ```
 
 | Tier | Optimum S* (default variant) | F(S*) | 2nd best |
 |---|---|---|---|
-| small (10 sites, p = 3) | SA149 + SA043 + SA026 | 24,111 | 23,644 |
-| medium (20 sites, p = 4) | SA149 + SA043 + SA026 + SA003 | 30,803 | 30,336 |
+| small (10 sites, p = 3) | SA043 + SA054 + SA026 | 76,322 | 74,941 |
+| medium (20 sites, p = 4) | SA043 + SA054 + SA026 + SA003 | 90,096 | 88,716 |
+
+**Default weights changed on 2026-11-30** from `cutoff30_plan` (× affordability × food environment) to `cutoff30_insecure` (food-insecure residents), so the objective is the headline number. `cutoff30_plan` is kept as a sensitivity variant; the QAOA results in `results/quantum/` were run on it. Why, and the trade-off: [docs/qubo_design.md](docs/qubo_design.md), decision 6.
 
 Report the approximation ratio F(S)/F(S*), **and** the probability of sampling S*, the share of feasible samples and the rank of the returned set: the second-best set is within 2 % of the optimum, so a ratio of 0.98 alone can hide a miss. Definitions, the other variants and the QUBO are in [docs/qubo_design.md](docs/qubo_design.md).
 
@@ -69,7 +71,7 @@ Run everything from the repository root, as modules, after copying the challenge
 pip install -r requirements.txt
 python -m src.exploration.eda              # figures/eda/, a few minutes
 python -m src.exploration.network 30       # figures/network/, T = 30 min
-python -m src.model.build                  # results/network/<tier>/cutoff30_plan/
+python -m src.model.build                  # results/network/<tier>/cutoff30_insecure/ (default variant)
 python -m src.model.check                  # sanity checks, encoding_report.csv, reference_optima.csv
 python -m src.classical.run                # results/classical/, figures/classical/
 python -m src.quantum.check                # QAOA consistency checks (Aer vs Ket)

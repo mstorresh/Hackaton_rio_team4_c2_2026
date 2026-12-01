@@ -121,9 +121,10 @@ def main():
             print(f"[2,3] {tier}/{variant}: Ising matches QUBO; minimiser over 2^{inst.n} states feasible: {ok}")
             assert ok
             rows.append(encoding_row(inst))
-    for tier in [f"n{n:02d}" for n in range(6, 25)] + ["all47"]:
-        if (RESULTS / "network" / tier / DEFAULT_VARIANT).exists():
-            rows.append(encoding_row(load(tier, DEFAULT_VARIANT)))  # C(N, p) sets only, never 2^N
+    for variant in [DEFAULT_VARIANT] + [v for v in variants if v != DEFAULT_VARIANT]:  # every variant with a scaling series
+        for tier in [f"n{n:02d}" for n in range(6, 25)] + ["all47"]:
+            if (RESULTS / "network" / tier / variant).exists():
+                rows.append(encoding_row(load(tier, variant)))  # C(N, p) sets only, never 2^N
     df = pd.DataFrame(rows)
     df.to_csv(RESULTS / "network" / "encoding_report.csv", index=False)
     with pd.option_context("display.width", 200, "display.max_columns", 20):
