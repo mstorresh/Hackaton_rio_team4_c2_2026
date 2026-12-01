@@ -55,7 +55,7 @@ The two folders hold the same six scripts; `qiskit/` also has the decomposition,
 | Gate counts | transpiled to {cx, rz, sx, x}: `cx`, `depth` | `ket.qulib.gate_count`: `cx` (CNOT), `cnot_depth`, plus the initial state's own CNOTs |
 | Results | `results/quantum/<tier>/<variant>/` | `results/quantum/ket/<tier>/<variant>/`, `figures/quantum/ket/` |
 
-**Same results.** `python -m src.quantum.check` runs both versions with the same angles (or bias field) and compares the full output distributions: site QAOA with both mixers, BF-DCQO, route QAOA with both mixers, and route BF-DCQO. The largest difference is 1.1 × 10⁻¹⁴, i.e. rounding error.
+**Same results.** `python -m src.quantum.check` runs both versions with the same angles (or bias field) and compares the full output distributions: site QAOA with both mixers, BF-DCQO (also with the 3-body terms, on the medium tier), route QAOA with both mixers, and route BF-DCQO. The largest difference is 1.1 × 10⁻¹⁴, i.e. rounding error.
 
 **What differs:**
 - **Gate counts.** Ket decomposes gates its own way, so its counts are not the transpiler's. The X-mixer QAOA and BF-DCQO have the same CNOT count in both, e.g. 540 CNOT per BF-DCQO round in the small tier and 2,280 in medium. The XY mixer costs 4 CNOT per ring edge in Ket (RXX and RYY separately), against 2 CX for Qiskit's fused XX+YY gate. The swap mixer applies its 8 commuting Pauli strings one by one: 608 against 256 CNOT on the small route. Ket also counts the initial states that the Qiskit version loads exactly: the Dicke state costs 126 CNOT (small) and 382 (medium).
@@ -65,7 +65,7 @@ The two folders hold the same six scripts; `qiskit/` also has the decomposition,
 
 | Run | Ket compared with Qiskit |
 |---|---|
-| BF-DCQO with and without CD, sites and route, small and medium | identical: same P(opt) in every round (to 1e-14), same answer, same stopping round |
+| BF-DCQO with and without CD, sites (also with the 3-body terms) and route (tuned h_x = 0.5, A = 1.0), small and medium | identical: same P(opt) in every round (to 1e-14), same answer, same stopping round |
 | Site QAOA with transferred angles (medium, X and XY, depths 1–5) | identical (to 1e-15) |
 | Multi-objective QAOA (`pareto.py`, transferred angles) | small: identical, with the same non-dominated sets, all 7 front points and HV share 1.000. Medium: the Ket script takes its angles from the Ket small-tier run, whose depth-3 angles differ, so it reaches HV 0.9997 (12/14 front points) against 0.9965 (11/14). With the Qiskit angles it is identical |
 | Variational QAOA: sites (X, XY; depths 1–5), route (X, depth 8; swap, depth 6) | the same at depth 1. At greater depth COBYLA's path drifts with 1e-16 rounding differences, so the angles found differ a little: P(opt) within 0.01 of a Qiskit run in the same environment |

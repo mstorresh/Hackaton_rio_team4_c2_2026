@@ -46,32 +46,33 @@ So the choice of SDK does not change any result in this repository. Qiskit Aer i
 | Route QAOA, swap mixer | 9.9 × 10⁻¹⁵ | 8.6 × 10⁻¹⁵ |
 | Route BF-DCQO, one round | 2.5 × 10⁻¹⁶ | 7.3 × 10⁻¹⁷ |
 
-Site QAOA on the scaling instances n06, n08, …, n22 (both mixers, depth 3) agrees to 2.3 × 10⁻¹⁵ or better. The swap mixer has the largest gap because Ket applies its 8 Pauli strings one at a time; even so, the gap is still rounding error.
+Site QAOA on the scaling instances n06, n08, …, n22 (both mixers, depth 3) agrees to 2.3 × 10⁻¹⁵ or better. `python -m src.quantum.check` also runs one BF-DCQO round with the 3-body coverage terms on the medium tier (the small tier has none): the gap is 7.9 × 10⁻¹⁷. The swap mixer has the largest gap because Ket applies its 8 Pauli strings one at a time; even so, the gap is still rounding error.
 
 ## 3. Same answers
 
 ### Runs without a classical optimiser: exact reproductions
 
-These runs depend only on the simulated probabilities and the fixed seeds. Each BF-DCQO round draws its shots from P with a fixed seed. Since the two versions' P agree to 10⁻¹⁵, they draw the same shots, compute the same bias field and run the same next round. The Ket runs use the settings of the Qiskit runs (seed 0, 1,024 shots per round, h_x = 0.25, 3 Trotter steps). The transferred-angle runs use the same angle file.
+These runs depend only on the simulated probabilities and the fixed seeds. Each BF-DCQO round draws its shots from P with a fixed seed. Since the two versions' P agree to 10⁻¹⁵, they draw the same shots, compute the same bias field and run the same next round. The Ket runs use the settings of the current Qiskit runs: seed 0, 1,024 shots per round and 3 Trotter steps. Site selection uses h_x = 0.25. The route uses the tuned h_x = 0.5 and A = 1.0 × the longest tour (`src/quantum/qiskit/route_tuning.py`). The transferred-angle runs use the same angle file.
 
 | Run | Tier | Final P(opt), Qiskit = Ket | Largest gap over all rounds or depths | Answer in both versions |
 |---|---|---|---|---|
 | Site BF-DCQO | small | 0.902 | 2 × 10⁻¹⁵ | S* (SA026 + SA054 + SA149), first seen in round 1, stops in round 4 |
 | Site BF-DCQO | medium | 0.774 | 3 × 10⁻¹⁵ | S* (SA003 + SA013 + SA026 + SA149), round 2, stops in round 6 |
+| Site BF-DCQO, with the 3-body terms (HUBO) | medium | 0.774 | 2 × 10⁻¹⁵ | S*, round 2, stops in round 6 |
 | Site BF-DCQO, no CD | small | 0.0002 | 5 × 10⁻²⁰ | S*, round 2, stops in round 7 |
 | Site BF-DCQO, no CD | medium | 0.043 | 1 × 10⁻¹⁷ | S*, round 4, stops in round 10 |
-| Route BF-DCQO, route through S* | small | 0.962 | 2 × 10⁻¹⁵ | optimal tour, 135.6 km, round 1, stops in round 5 |
-| Route BF-DCQO, route through S* | medium | 0.903 | 1 × 10⁻¹⁵ | optimal tour, 131.6 km, round 1, stops in round 10 |
-| Route BF-DCQO, knee-set route | medium | 0.908 | 9 × 10⁻¹⁵ | optimal tour, 65.4 km, round 1, stops in round 13 |
-| Route BF-DCQO, no CD, route through S* | small | 5 × 10⁻⁸ | 5 × 10⁻²³ | optimal tour, round 1, stops in round 8 |
-| Route BF-DCQO, no CD, route through S* | medium | 4 × 10⁻⁸ | 4 × 10⁻²⁰ | 137.2 km (optimum 131.6), round 9, stops in round 19 |
-| Route BF-DCQO, no CD, knee-set route | medium | 8 × 10⁻⁸ | 4 × 10⁻²⁰ | 69.5 km (optimum 65.4), round 9, stops in round 14 |
+| Route BF-DCQO, route through S* | small | 0.872 | 1 × 10⁻¹⁵ | optimal tour, 135.6 km, round 1, stops in round 4 |
+| Route BF-DCQO, route through S* | medium | 0.688 | 4 × 10⁻¹⁵ | optimal tour, 131.6 km, round 1, stops in round 7 |
+| Route BF-DCQO, knee-set route | medium | 0.691 | 5 × 10⁻¹⁵ | optimal tour, 65.4 km, round 1, stops in round 6 |
+| Route BF-DCQO, no CD, route through S* | small | 6 × 10⁻⁶ | 9 × 10⁻¹⁹ | optimal tour, round 1, stops in round 9 |
+| Route BF-DCQO, no CD, route through S* | medium | 4 × 10⁻⁶ | 9 × 10⁻¹⁹ | optimal tour, round 4, stops in round 9 |
+| Route BF-DCQO, no CD, knee-set route | medium | 3 × 10⁻⁸ | 1 × 10⁻¹⁹ | 69.5 km (optimum 65.4), round 3, stops in round 10 |
 | Site QAOA, X mixer, small-tier angles transferred, depths 1–5 | medium | 0.0050 | 7 × 10⁻¹⁷ | S* is the best shot |
 | Site QAOA, XY mixer, small-tier angles transferred, depths 1–5 | medium | 0.0127 | 6 × 10⁻¹⁶ | S* is the best shot |
 | Multi-objective QAOA (hypervolume share) | small | 1.000 | 0 | all 7 front points |
 | Multi-objective QAOA, same angles (hypervolume share) | medium | 0.9965 | 0 | 11 of the 14 front points, same 13 non-dominated sets |
 
-Ket reproduces the wrong answers too. On the medium tier, both versions of the no-CD route ablation end on the same suboptimal tours, in the same rounds.
+Ket reproduces a wrong answer too. On the knee-set route, both versions of the no-CD ablation end on the same 69.5 km tour (the optimum is 65.4 km), in the same round. The 3-body run is listed for the medium tier only: the small tier has no 3-body terms, so its 3-body run is the plain run.
 
 **Multi-objective QAOA, medium tier.** The Ket script transfers its angles from the Ket small-tier XY run, and that run's depth-3 angles differ from the Qiskit ones (one angle by about π). The two angle sets give the same P(opt) on the small tier but not the same medium-tier distribution. As committed, the Ket run therefore reaches a hypervolume share of 0.9997, with 12 of the 14 front points and 14 non-dominated sets, against 0.9965 and 11 of 14 for Qiskit. With the Qiskit angles, Ket reproduces the Qiskit run exactly; this was checked with a copy of the script that reads the Qiskit angle file. The gap comes from the angles, not from the SDK.
 
@@ -149,7 +150,7 @@ COBYLA's path depends on the scipy build and on floating-point details. For a va
 ## Reproduce
 
 ```bash
-python -m src.quantum.check            # Qiskit == Ket for every method, small tier (7 s)
+python -m src.quantum.check            # Qiskit == Ket for every method, small tier, plus 3-body BF-DCQO on medium (~25 s)
 python -m src.quantum.qiskit_vs_ket    # timing, gate counts, medium-tier check, side-by-side results (~10 min)
 python -m src.quantum.ket.bfdcqo --tier medium                  # any Ket run: same options as the Qiskit script
 python -m src.quantum.ket.qaoa --tier medium --mixer xy --depth 5 \

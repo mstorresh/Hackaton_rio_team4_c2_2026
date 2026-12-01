@@ -206,7 +206,8 @@ def summary(a, b):
     key = "round_results" if "round_results" in a else "depths"
     sa, sb = a[key], b[key]
     if key == "round_results":
-        method = ("route " if "stops" in a else "site ") + ("BF-DCQO" if a["cd"] else "BF-DCQO without CD")
+        method = (("route " if "stops" in a else "site ") + ("BF-DCQO" if a["cd"] else "BF-DCQO without CD")
+                  + (" with 3-body terms" if a.get("three_body") else ""))
         steps = f"{len(sa)} vs {len(sb)} rounds"
     else:
         kind = "transferred angles" if a.get("angles_from") and not a.get("refine") else "COBYLA angles"
