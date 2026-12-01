@@ -25,6 +25,7 @@ python -m src.quantum.tsp_qaoa --mixer perm                    # route QAOA, swa
 | `tsp_qaoa.py` | QAOA for the delivery route (TSP) through the open CRAS, penalty (`--mixer x`) or swap mixer (`--mixer perm`), against the exact Held-Karp tour → `results/quantum/<tier>/<variant>/tsp_qaoa[_perm][_A<s>].json` |
 | `bfdcqo.py` | BF-DCQO for site selection, no classical optimiser, plus a no-CD ablation → `results/quantum/<tier>/<variant>/bfdcqo[_nocd].json` |
 | `tsp_bfdcqo.py` | BF-DCQO for the route (TSP), same loop and stopping rule as `bfdcqo.py`, plus a no-CD ablation → `results/quantum/<tier>/<variant>/tsp_bfdcqo[_nocd][_<sites>].json` |
+| `pareto.py` | multi-objective QAOA after Kotil et al. 2025: random weights, transferred angles, non-dominated samples, hypervolume against the exact front → `results/quantum/<tier>/<variant>/pareto_qaoa.json`, `figures/quantum/pareto.png` |
 | `tradeoff_figure.py` | BF-DCQO picks at each β on the exact coverage vs route front → `figures/quantum/tradeoff.png` |
 
 ## Method
@@ -214,6 +215,30 @@ Figure: `figures/quantum/tradeoff.png` (`python -m src.quantum.tradeoff_figure`)
 
 - **The full plan, sites and route, can be produced by quantum methods** at the trade-off point, without the classical answer: BF-DCQO returns the knee set as its lowest-energy sample, and swap-mixer QAOA returns its route as the shortest sampled tour. The exact classical results only grade them.
 - **BF-DCQO concentrates well for small β only.** Its h_x = 0.25 was tuned at β = 0. At β = 1.4 the answer is still right (found in round 4), but the loop does not converge in 10 rounds and the final distribution sits on a near-optimal set.
+
+### Sampling the whole front: multi-objective QAOA (`pareto.py`)
+
+Following Kotil et al. 2025 ([docs/papers/README.md](../../docs/papers/README.md), item 14). A weighted sum of coverage and distance (our β sweep) can only reach **supported** front points, the ones on the convex hull. On the medium tier that is 4 of the 14 front points; plans C and D of `figures/route/tradeoff_medium.png` are non-supported. The paper's recipe uses QAOA samples instead of weighted-sum optima:
+
+1. Draw 60 random weights c ~ U(0, 1) and form the QUBO (1 − c) coverage + c distance (β = c / (1 − c)).
+2. Run XY-mixer QAOA at depth 3 with the **small tier's angles, transferred without re-optimisation**, 200 shots per weight (12,000 samples, seed 0).
+3. Keep the non-dominated samples and score them with the true objective and the exact route km. Quality = hypervolume (HV) against the reference point (min F, max km), as a share of the exact front's HV.
+
+```bash
+python -m src.quantum.pareto            # small and medium, ~5 s and a few minutes
+```
+
+| Medium tier (4,845 sets) | Front points found (of 14) | Non-supported found (of 10) | HV at 100 samples | at 1,000 | at 12,000 |
+|---|---|---|---|---|---|
+| **QAOA, random weights, transferred angles** | 11 | 8 (including plans C and D) | 0.88 | 0.99 | 0.997 |
+| Random valid sets (mean of 5 seeds) | – | – | 0.68 | 0.93 | 0.9997 |
+| Weighted sum solved exactly (best case) | 4 | 0 | 0.97 (constant) | | |
+
+- **QAOA reaches the frontier points a weighted sum cannot reach.** 8 of its 11 front points are non-supported, as the paper argues: a sample that is not optimal for its weight can still be Pareto optimal.
+- **It is ahead of random sampling up to about 4,500 samples**, and above the exact weighted-sum line after about 300.
+- **At 12,000 samples random sampling catches up and ends slightly ahead.** By then it has drawn most of the 4,845 sets, while QAOA misses 3 front points. On the small tier (120 sets) both reach the full front within ~250 samples.
+- **Context:** the instance is small enough to enumerate exactly in under a second, so this shows the mechanism, not a speed-up. The sample budget would matter on instances too large to enumerate.
+- **Side note:** the β-sweep optimum at β = 0.225 (SA008 + SA026 + SA013 + SA003) is a non-supported point in the true objectives. The QUBO's distance term is a proxy (Σ d₀ⱼ + Σ dⱼₖ, not a tour), so its weighted sum is not a weighted sum of the true objectives.
 
 ## Still to do
 
