@@ -52,6 +52,16 @@ The two folders hold the same six scripts. The Ket copies change only the quantu
 - **Gate counts.** Ket decomposes gates its own way, so its counts are not the transpiler's. The X-mixer QAOA and BF-DCQO have the same CNOT count in both, e.g. 540 CNOT per BF-DCQO round in the small tier and 2,280 in medium. The XY mixer costs 4 CNOT per ring edge in Ket (RXX and RYY separately), against 2 CX for Qiskit's fused XX+YY gate. The swap mixer applies its 8 commuting Pauli strings one by one: 608 against 256 CNOT on the small route. Ket also counts the initial states that the Qiskit version loads exactly: the Dicke state costs 126 CNOT (small) and 382 (medium).
 - **Speed.** `ket.dump` returns the state as a Python dictionary, which takes about 4 s for a full 20-qubit state (penalty QAOA, medium tier). The XY mixer stays in the C(N, p) feasible states and is fast. A BF-DCQO round on the medium tier takes about 14 s in Ket and 2 s in Aer. Optimising angles on the medium tier is therefore slower with Ket.
 
+**Ket runs, small tier** (`results/quantum/ket/small/cutoff30_income/`, `figures/quantum/ket/pareto.png`, same settings as the Qiskit runs; medium tier and scaling not run yet):
+
+| Run | Ket compared with Qiskit |
+|---|---|
+| BF-DCQO with and without CD, sites and route | identical: same P(opt) in every round (to 1e-15), same answer, same stopping round |
+| Multi-objective QAOA (`pareto.py`, transferred angles) | identical: same non-dominated sets, all 7 front points, HV share 1.000 |
+| Variational QAOA: sites (X, XY; depths 1–5), route (X, depth 8; swap, depth 6) | the same at depth 1. At greater depth COBYLA's path drifts with 1e-16 rounding differences, so the angles found differ a little: P(opt) within 0.01 of a Qiskit run in the same environment |
+
+**The variational runs depend on the environment.** Re-running the Qiskit QAOA here (Python 3.11, qiskit 2.6.2, scipy 1.17.1) gives P(opt) at depth 5 of 0.305 (X mixer) and 0.430 (XY), against 0.162 and 0.471 in the committed Qiskit results: COBYLA lands on other angles. Ket gives 0.304 and 0.430. The sensitive part is the optimiser, not the simulator, so the scipy version should be recorded with each variational result.
+
 ## Method
 
 | | Penalty QAOA (`--mixer x`) | XY-mixer QAOA (`--mixer xy`) |
