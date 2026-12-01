@@ -127,7 +127,9 @@ def qaoa_rows(variant):
                              runs_99=r["shots_99"], mean_ratio=r["expected_ratio_feasible"], p_valid=r["p_feasible"],
                              ms_per_run=np.nan,
                              params=f"h_x {run['hx']}, n_trot {run['n_trot']}, {run['rounds']} rounds x "
-                                    f"{run['shots']} shots, optimum first seen in round {run['first_round_opt_in_shots']}"))
+                                    f"{run['shots']} shots, optimum first seen in round {run['first_round_opt_in_shots']}; "
+                                    f"run's answer (lowest-energy shot) = optimum: {run['answer']['is_target']}, "
+                                    f"found in round {run['answer']['found_in_round']}; p_opt is the last round only"))
     folder = RESULTS / "quantum" / "all47" / variant          # all47: two-stage decomposition (src.quantum.decompose)
     for label, key, pattern in [("decomp_bfdcqo", "bfdcqo", "decompose.json decompose_s*.json"),
                                 ("decomp_bfdcqo_nocd", "bfdcqo", "decompose_nocd.json"),

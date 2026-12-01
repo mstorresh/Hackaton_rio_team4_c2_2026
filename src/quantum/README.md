@@ -82,7 +82,7 @@ The default weights are now the income-adjusted food-insecure residents (`docs/q
 **Scaling (N = 6–22, p = 3, depth 3, small-tier angles reused with no re-optimisation, `scaling_cutoff30_income.csv`):**
 - **XY QAOA** keeps a steady advantage once the optimum stops changing: P(opt) is 17–20× random from N = 16 to 22. Shots to 99 % grow from 14 at N = 10 to 377 at N = 22, against 550 and 7,090 for random valid sets. It dips at N = 7, 9, 11 and 15 (0.2–4× random), around the sizes where the optimum set changes (N = 7, 9, 11, 14), so angles tuned for n10 fit less well there.
 - **Penalty QAOA** collapses away from N = 10. The share of valid samples drops from 55 % to 1–2 % (≈ 0 at N = 19–21), because λ and the spectrum change with N and the transferred angles no longer balance them. Without per-instance tuning, the XY mixer is the one that scales.
-- **Re-optimising the angles rescues penalty QAOA** (`python -m src.quantum.qaoa --tier n20 --mixer x --depth 3 --refine --maxiter 120 --angles results/quantum/small/cutoff30_income/qaoa_x_gibbs.json --tag _reopt`, also n12 and n16; COBYLA from the transferred and padded angles, 242 circuit evaluations; `results/quantum/<tier>/cutoff30_income/qaoa_x_gibbs_reopt.json`):
+- **Re-optimising the angles rescues penalty QAOA** (`python -m src.quantum.qaoa --tier n20 --mixer x --depth 3 --refine --maxiter 120 --angles results/quantum/small/cutoff30_income/qaoa_x_gibbs.json --tag _reopt`, also n12 and n16; depths 1 to 3 in turn, COBYLA from the transferred and padded angles, about 600 circuit evaluations in all at N = 20; `results/quantum/<tier>/cutoff30_income/qaoa_x_gibbs_reopt.json`):
 
   | N (p = 3, depth 3) | P(opt), transferred | P(opt), re-optimised | Valid samples, transferred → re-optimised | Random valid set |
   |---|---|---|---|---|
@@ -90,7 +90,7 @@ The default weights are now the income-adjusted food-insecure residents (`docs/q
   | 16 | 0.0068 | 0.050 | 1.7 % → 7.1 % | 0.0018 |
   | 20 | 6 × 10⁻⁷ | 0.020 | 0.015 % → 3.2 % | 0.00088 |
 
-  The collapse is an angle-transfer problem, not a limit of the penalty encoding at this size. The cost is a classical optimisation loop per instance (2.5 min of simulation at N = 20), which the XY mixer and BF-DCQO do without.
+  The collapse is an angle-transfer problem, not a limit of the penalty encoding at this size. The cost is a classical optimisation loop per instance (about 600 evaluations, 4.7 min of simulation at N = 20), which the XY mixer and BF-DCQO do without.
 - **N = 23 and 24 are not run.** N = 22 already peaks at 1.4 GB, and this machine has 3 GB. Run them with `--max-n 24` on a larger machine.
 
 ## Comparison with classical methods (`compare.py`, `results/quantum/compare_cutoff30_income.csv`)
@@ -218,7 +218,7 @@ For comparison at depth 4 (Gibbs, optimised angles): medium penalty QAOA P(opt) 
 | all-47, AP2 | **no** (picks the true second-best, ratio 0.994) | **yes**: BF-DCQO now picks the true best set SA054 + SA027 + SA013 + SA096 | 180 → 216 |
 | all-47, decomposition | final plan optimal | final plan optimal, and now **every** stage picks its exact optimum (30,720 shots) | pool 2,280 → 2,448 |
 
-- **The three-body terms fix the one case where the pairwise approximation is wrong,** for 6–20 % more CX gates. Elsewhere they change nothing.
+- **The three-body terms fix the one case where the pairwise approximation is wrong,** for 0–30 % more CX gates (AP2 +20 %, medium +6 %). Elsewhere they do not change the answer.
 - With p = 4 the terms are still only exact up to 3 sites (a 4th-order term remains), so this is a better approximation, not the exact objective.
 
 ## Coverage vs route trade-off
