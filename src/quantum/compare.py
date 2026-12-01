@@ -20,7 +20,8 @@ interchange, simulated annealing, ILP on this model) belong to the classical wor
     random       a uniformly random valid set
 
 Quantum rows: QAOA at depth QAOA_DEPTH (from summary_<variant>.csv and the scaling run), and the
-last round of BF-DCQO and of its no-CD ablation (src.quantum.bfdcqo), small and medium.
+last round of BF-DCQO and of its no-CD ablation (src.quantum.bfdcqo), small and medium; on all47,
+the two-stage decomposition (src.quantum.decompose) with BF-DCQO and with exact sub-solves.
 
 Writes results/quantum/compare_<variant>.csv.
 """
@@ -127,6 +128,20 @@ def qaoa_rows(variant):
                              ms_per_run=np.nan,
                              params=f"h_x {run['hx']}, n_trot {run['n_trot']}, {run['rounds']} rounds x "
                                     f"{run['shots']} shots, optimum first seen in round {run['first_round_opt_in_shots']}"))
+    for name in ["decompose", "decompose_nocd"]:            # all47: two-stage decomposition (src.quantum.decompose)
+        path = RESULTS / "quantum" / "all47" / variant / f"{name}.json"
+        if not path.exists():
+            continue
+        run = json.loads(path.read_text())
+        for key, label in [("bfdcqo", name.replace("decompose", "decomp_bfdcqo")), ("exact_control", "decomp_exact")]:
+            if key == "exact_control" and name != "decompose":
+                continue
+            r = run[key]
+            rows.append(dict(tier="all47", n=run["n"], p=run["p"], method=label, p_opt=float(r["is_optimum"]),
+                             runs_99=1.0 if r["is_optimum"] else np.inf, mean_ratio=r["ratio"], p_valid=1.0,
+                             ms_per_run=np.nan,
+                             params=f"by Planning Area, pool of {r['pool_size']}, at most {r['max_qubits']} qubits, "
+                                    f"{r['shots_total']} shots in all; one deterministic answer"))
     return rows
 
 

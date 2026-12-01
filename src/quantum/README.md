@@ -13,6 +13,7 @@ python -m src.quantum.figures                                  # figures/quantum
 python -m src.quantum.compare                                  # QAOA vs classical references
 python -m src.quantum.bfdcqo                                   # BF-DCQO, plus --no-cd ablation
 python -m src.quantum.tsp_qaoa --mixer perm                    # route QAOA, swap mixer
+python -m src.quantum.decompose                                # all 47 CRAS: BF-DCQO by Planning Area, then a pooled stage
 ```
 
 | File | Content |
@@ -26,6 +27,7 @@ python -m src.quantum.tsp_qaoa --mixer perm                    # route QAOA, swa
 | `bfdcqo.py` | BF-DCQO for site selection, no classical optimiser, plus a no-CD ablation → `results/quantum/<tier>/<variant>/bfdcqo[_nocd].json` |
 | `tsp_bfdcqo.py` | BF-DCQO for the route (TSP), same loop and stopping rule as `bfdcqo.py`, plus a no-CD ablation → `results/quantum/<tier>/<variant>/tsp_bfdcqo[_nocd][_<sites>].json` |
 | `pareto.py` | multi-objective QAOA after Kotil et al. 2025: random weights, transferred angles, non-dominated samples, hypervolume against the exact front → `results/quantum/<tier>/<variant>/pareto_qaoa.json`, `figures/quantum/pareto.png` |
+| `decompose.py` | all 47 CRAS (47 qubits) split by Planning Area into sub-QUBOs of 5–17 qubits, then a 20-qubit pooled stage, all with BF-DCQO; exact sub-solves as a control → `results/quantum/all47/<variant>/decompose[_nocd][_s<seed>].json` |
 | `tradeoff_figure.py` | BF-DCQO picks at each β on the exact coverage vs route front → `figures/quantum/tradeoff.png` |
 
 ## Method
@@ -240,9 +242,32 @@ python -m src.quantum.pareto            # small and medium, ~5 s and a few minut
 - **Context:** the instance is small enough to enumerate exactly in under a second, so this shows the mechanism, not a speed-up. The sample budget would matter on instances too large to enumerate.
 - **Side note:** the β-sweep optimum at β = 0.225 (SA008 + SA026 + SA013 + SA003) is a non-supported point in the true objectives. The QUBO's distance term is a proxy (Σ d₀ⱼ + Σ dⱼₖ, not a tour), so its weighted sum is not a weighted sum of the true objectives.
 
+## All 47 CRAS: decomposition by Planning Area (`decompose.py`)
+
+47 qubits cannot be simulated (a 2 PB statevector), so the instance is split. Sub-instances are column slices of the loaded `all47` instance (same hexagons, weights and gains), never a rebuilt model.
+
+1. **By Planning Area**, with p = 4 sites kept per area: AP1 5 qubits, AP2 6, AP3 17, AP4 5, AP5 14.
+2. **Pooled stage:** the 5 × 4 = 20 picks form one 20-qubit instance with p = 4 (the size of the medium tier).
+3. The answer is repaired to exactly 4 sites if needed (never needed in these runs) and scored with `true_objective` on all 47 sites.
+
+Every stage uses BF-DCQO with the `bfdcqo.py` defaults (h_x 0.25, 3 Trotter steps, α 0.1, 1,024 shots per round, at most 10 rounds, stop when the bias field repeats, answer = lowest-energy shot, λ = 1.05 λ_min of each sub-QUBO). The exact optimum is used only to score the result. A control runs the same two stages with exact enumeration of each sub-problem, so a miss can be traced to the decomposition or to the solver.
+
+| Run | Plan | F / F(S*) | Max qubits | Shots, all stages |
+|---|---|---|---|---|
+| Exact optimum (enumeration of 178,365 sets) | SA149 + SA026 + SA013 + SA003 | 1 | – | – |
+| Decomposition, exact sub-solves (control) | same | 1 | – | – |
+| Decomposition, BF-DCQO, seeds 0–4 | same, all 5 seeds | 1 | 20 | 27,648–33,792 |
+| Decomposition, BF-DCQO without CD (ablation, seed 0) | same | 1 | 20 | 41,984 |
+| Greedy / SA, 20 sweeps (`compare.py`) | same / – | 1 / 0.94 mean, P(opt) 0.32 | – | – |
+
+- **BF-DCQO recovers the global optimum on all 47 CRAS** (78,709 food-insecure residents newly within 30 min), from sub-problems of at most 20 qubits, on all 5 seeds.
+- **The decomposition loses nothing here:** the exact control also lands on S*. The CD term only saves shots (about 30k against 42k without it); the decomposition makes each piece easy.
+- **Pairwise approximation, first case:** in AP2 the QUBO's lowest-energy set (SA027 + SA013 + SA001 + SA096) is the true second-best set (ratio 0.994 against SA054 + SA027 + SA013 + SA096). BF-DCQO correctly finds the QUBO optimum on every seed. The miss is harmless, since SA054 is not in S*, but it is the first instance where QUBO optimum ≠ true optimum, and a reason to run the three-body (HUBO) version.
+- **Caveat:** S* is also the medium-tier optimum, all four sites lie in the medium tier, and greedy finds it too. This shows that the workflow scales past the simulation limit with no loss, not that the problem is hard.
+
 ## Still to do
 
 - BF-DCQO: HUBO version with the `--three-body` terms; h_x tuned for the route.
 - A warm start from the greedy solution, and noise-model runs.
-- Decomposition of `all47` (47 qubits cannot be simulated): sub-QUBOs by Planning Area, then merge and repair.
+- Decomposition with QAOA (XY mixer) per Planning Area, beside BF-DCQO; an instance whose optimum lies outside the medium tier (e.g. larger p).
 - Re-optimised (rather than transferred) angles along the scaling series, at least for penalty QAOA.
