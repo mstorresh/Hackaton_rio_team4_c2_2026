@@ -11,7 +11,7 @@ import pytest
 
 from src.core.instance import (energy, hubo3, ising, lambda_min, load, newly_served, pauli_terms, qubo,
                                 true_objective)
-from src.core.paths import RESULTS
+from src.core.paths import DATA, RESULTS
 
 REF = pd.read_csv(RESULTS / "network" / "reference_optima.csv").set_index(["tier", "variant"])
 
@@ -105,3 +105,40 @@ def test_default_penalty_makes_the_minimum_feasible():
 def test_scaling_tier_n10_equals_small():
     a, b = load("small"), load("n10")
     assert a.sites == b.sites and np.allclose(a.v, b.v)
+
+
+needs_data = pytest.mark.skipif(not (DATA / "hexagons.csv").exists(), reason="needs the organiser data in data/")
+
+
+@needs_data
+def test_default_weights_match_the_committed_instance():
+    from src.core import build
+    D = build.load_data()
+    p_h, beta = build.estimate_food_insecurity(D["hexes"], D["fi"].reset_index(), D["basket"])
+    assert np.isclose(beta, -1.2814, atol=1e-4)
+    w = D["hexes"].population_2022.to_numpy() * p_h
+    assert np.allclose(w, load("medium").w, rtol=1e-12, atol=0)
+
+
+@needs_data
+def test_calibration_survives_survey_error():
+    from src.classical.sensitivity import perturbed
+    from src.core import build
+    D = build.load_data()
+    rng = np.random.default_rng(0)
+    for _ in range(50):  # each draw used to raise in brentq about 1 time in 6 before the slope was bounded
+        p_h, beta = build.estimate_food_insecurity(D["hexes"], perturbed(D["fi"], rng).reset_index(), D["basket"])
+        assert build.BETA_BOUNDS[0] <= beta <= build.BETA_BOUNDS[1]
+        assert np.isfinite(p_h).all() and (p_h > 0).all() and (p_h < 1).all()
+
+
+def test_sensitivity_tables_contain_the_default_plan():
+    out = RESULTS / "classical"
+    T = pd.read_csv(out / "sensitivity_T.csv")
+    row = T[(T.tier == "medium") & (T.T_min == 30)].iloc[0]
+    assert row.opt == REF.loc[("medium", "cutoff30_income")].opt and np.isclose(row.default_ratio, 1)
+    S = pd.read_csv(out / "sensitivity_survey.csv")
+    for tier in ("small", "medium"):
+        s = S[S.tier == tier]
+        assert np.isclose(s.share.sum(), 1) and s.is_default.any()
+        assert s.loc[s.is_default, "plan"].iloc[0] == REF.loc[(tier, "cutoff30_income")].opt

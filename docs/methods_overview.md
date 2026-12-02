@@ -82,10 +82,10 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 | Greedy | classical heuristic | `src/quantum/analysis/compare.py` | 1 | 100 % | 1.4 ms | exact on every tier, including all 47 CRAS at p = 4; about 1 % short at p = 7–8 under two sensitivity weightings |
 | Simulated annealing, 20 / 5 / 1 sweeps | classical heuristic | `src/quantum/analysis/compare.py` | 0.48 / 0.14 / 0.020 | 100 % | 10 / 3 / 1 ms per run | |
 | Random valid set | baseline | | 0.0002 | 100 % | | 22,310 draws for a 99 % chance |
-| **BF-DCQO** | quantum, no optimiser | `src/quantum/qiskit/bfdcqo.py` | **0.77** | 79 % | 2,280 CX; ~6 rounds × 1,024 shots | answer = optimum, found in round 2 |
-| BF-DCQO without the CD step | ablation (product states) | `src/quantum/qiskit/bfdcqo.py --no-cd` | 0.043 | 26 % | 10 rounds × 1,024 shots | answer also = optimum (round 4): the CD step adds speed and concentration |
-| Penalty QAOA, depth 4 | quantum, variational | `src/quantum/qiskit/qaoa.py --mixer x` | 0.027 | 11 % | 1,520 CX; ~480 circuit runs to tune 8 angles | |
-| XY-mixer QAOA, depth 4 | quantum, variational | `src/quantum/qiskit/qaoa.py --mixer xy` | 0.020 | 100 % | 296 CX + Dicke state | angles from the small tier, refined |
+| **BF-DCQO** | quantum, no optimiser | `src/quantum/qiskit/bfdcqo.py` | **0.77** in the last round (see notes) | 79 % | 2,280 CX; median 6 rounds × 1,024 shots (6,144, 1.3× the 4,845 valid sets) | **answer = optimum in 10 of 10 seeds**, S* first sampled after 2,048 shots in every seed (`bfdcqo_seeds.py`). The last-round P(opt) is measured after the bias field has locked onto the incumbent, and it is unstable (one seed ends at 0.0003 with the right answer). Random valid sets would see S* within the same 6,144 shots with probability 0.72, random bitstrings 0.006 |
+| BF-DCQO without the CD step | ablation (product states) | `src/quantum/qiskit/bfdcqo.py --no-cd` | 0.043 (seed 0; median 0.0002) | 26 % | median 10 rounds (10,240 shots) | answer also = optimum in 10 of 10 seeds, but S* first sampled after a median 4,096 shots: **the CD step halves the shots**, consistently over 10 seeds |
+| Penalty QAOA, depth 4 | quantum, variational | `src/quantum/qiskit/qaoa.py --mixer x` | 0.027 | 11 % | 1,520 CX; 3,077 statevector evaluations to tune 8 angles (848 on medium + 2,229 on small) | each evaluation would need ~10³ shots on hardware |
+| XY-mixer QAOA, depth 4 | quantum, variational | `src/quantum/qiskit/qaoa.py --mixer xy` | 0.020 | 100 % | 296 CX + Dicke state; 2,595 evaluations (766 + 1,829) | angles from the small tier, refined |
 | Three-body (HUBO) BF-DCQO | quantum, no optimiser | `src/quantum/qiskit/bfdcqo.py --three-body` | 0.77 | 79 % | 2,424 CX | same answer; matters only where the pairwise QUBO ranks wrongly (all-47 AP2) |
 
 ### Delivery route: CEASA-RJ → the 4 open CRAS → CEASA-RJ
@@ -126,6 +126,7 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 | Re-optimised penalty-QAOA angles, N = 12, 16, 20 | `src/quantum/qiskit/qaoa.py --refine` | P(opt) at N = 20: 6 × 10⁻⁷ with transferred angles → 0.020 (22× a random valid set) |
 | Route BF-DCQO tuning, h_x × A × 3 seeds, 7 instances | `src/quantum/qiskit/route_tuning.py` | h_x 0.5, A 1.0: 21 of 21 optimal, fewest shots (old settings: 19 of 21) |
 | Compiled for IBM heavy-hex | `src/quantum/qiskit/hardware.py` | XY-QAOA depth 1 (medium): 123 CX; BF-DCQO round (medium): 5,715 CX, 2.5× routing overhead |
+| Penalty QAOA on IBM noise models and the real `ibm_fez` QPU (small tier, depth 1–5, 4,096 shots) | `src/quantum/qiskit/ibm_qaoa.py`, `ibm_compare.py` | QPU best at depth 1: P(opt) 0.042, 5× a random valid set but **below 1-sweep SA (0.06)**; noise makes depth 1–2 best; the most likely valid sample is S* on every backend and depth. Angles from the noiseless run, not re-tuned on hardware ([results/ibm/comparison_cutoff30_income.md](../results/ibm/comparison_cutoff30_income.md)) |
 
 ### Coverage vs delivery-route trade-off
 
@@ -143,11 +144,12 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 | Quantum annealing (D-Wave) | no hardware access; simulating it classically would repeat the simulated-annealing baseline; BF-DCQO is the gate-model counterpart |
 | XY QAOA re-optimised to depth 6 (medium) | stopped: ~5 h of simulation for an expected P(opt) of 0.03–0.04 |
 | All 47 qubits in one circuit (tensor-network simulator) | not tried; the decomposition by Planning Area covers all 47 CRAS within 20 qubits |
-| Noise-model runs | done separately by a teammate |
+| QAOA angles tuned on hardware, and the medium tier on hardware | not tried; the IBM runs (Tuning and hardware, above) reuse the noiseless small-tier angles |
 
 ### Summary
 
 - **Classical methods solve every instance exactly in milliseconds to seconds**, including all 47 CRAS (an ILP, 0.1 s at p = 8). They are the reference every other result is graded against. The simple heuristics do fail: greedy and SA miss the optimum on all 47 CRAS at p = 7–8.
-- **Best quantum methods:** BF-DCQO for site selection (P(opt) 0.77, no optimiser), swap-mixer QAOA and BF-DCQO for the route (0.93 with tuned angles; 0.69 with no optimiser and every answer optimal), multi-objective QAOA for the trade-off (non-supported front points that no weighted sum reaches), and the decomposition with BF-DCQO for all 47 CRAS (the exact optimum at p = 4 and at p = 7–8, where greedy and SA miss it).
-- **On hardware the ranking flips:** XY-QAOA is the most hardware-ready (tens to hundreds of CX), BF-DCQO the least (thousands of CX per round on heavy-hex).
+- **Best quantum methods:** BF-DCQO for site selection (right answer in 10 of 10 seeds after about 6 k shots, no optimiser; at that budget blind sampling of valid sets would also find S* 72 % of the time), swap-mixer QAOA and BF-DCQO for the route (0.93 with tuned angles; 0.69 with no optimiser and every answer optimal), multi-objective QAOA for the trade-off (non-supported front points that no weighted sum reaches), and the decomposition with BF-DCQO for all 47 CRAS (the exact optimum at p = 4 and at p = 7–8, where greedy and SA miss it).
+- **On hardware the ranking flips:** XY-QAOA is the most hardware-ready (tens to hundreds of CX), BF-DCQO the least (thousands of CX per round on heavy-hex). The one real-QPU run (penalty QAOA, small tier) reaches P(opt) 0.042, below 1-sweep simulated annealing.
+- **The cost columns leave out QAOA training:** 2,600–3,100 statevector evaluations for the medium depth-4 angles, each worth ~10³ shots on hardware.
 - **None of this is a quantum advantage.** It is a complete quantum workflow on the real instance, verified against exact classical answers; the instances are small enough to enumerate.

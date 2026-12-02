@@ -1,0 +1,5 @@
+tier,cd,seeds,feasible_sets,answer_is_opt,opt_seen,shots_until_seen_median,shots_until_seen_p25,shots_until_seen_p75,shots_used_median,shots_used_over_feasible_sets,p_opt_last_round_median,p_random_valid_same_shots,p_random_bits_same_shots
+small,True,10,120,10,10,1024.0,1024.0,1024.0,4096.0,34.13333,0.90211,1.0,0.98172
+small,False,10,120,10,10,1024.0,1024.0,2048.0,4096.0,34.13333,0.86035,1.0,0.98172
+medium,True,10,4845,10,10,2048.0,2048.0,2048.0,6144.0,1.26811,0.77358,0.71867,0.00584
+medium,False,10,4845,10,10,4096.0,4096.0,5120.0,10240.0,2.11352,0.00018,0.87921,0.00972

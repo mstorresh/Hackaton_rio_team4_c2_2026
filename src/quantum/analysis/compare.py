@@ -9,6 +9,13 @@ the exact optimum S*, with the same metrics as the QAOA runs:
     runs_99      runs (or shots) needed to see S* at least once with 99 % probability
     mean_ratio   mean F / F(S*) (QAOA: over valid samples only; see p_valid)
     ms_per_run   wall time of one classical run (QAOA: not comparable, see the README)
+    training_evals  statevector evaluations spent tuning QAOA angles (up to this depth, plus the tier they
+                 were transferred from); 0 for methods with nothing to tune. Each one would cost ~10^3
+                 shots on hardware, which runs_99 does not include.
+    BF-DCQO over seeds (if src.quantum.qiskit.bfdcqo_seeds has been run): seeds, seeds_answer_opt
+                 (runs whose answer is S*), shots_until_seen_median, shots_used_median and
+                 p_random_valid_same_shots (random valid sets with the same shots). The p_opt of a
+                 BF-DCQO row is its last round, after the bias field has converged on the incumbent.
 
 Classical references, the solvers of src.classical.site_selection:
     exhaustive   every C(N, p) set (exact)
@@ -71,8 +78,31 @@ def classical_rows(inst, rng):
     return rows
 
 
+def training_evals(tier, mixer, depth, variant):
+    """Statevector evaluations spent tuning the angles up to `depth` (each depth starts from the one below),
+    plus those of the tier the angles were transferred from. On hardware each one costs ~10^3 shots."""
+    path = RESULTS / "quantum" / tier / variant / f"qaoa_{mixer}_gibbs.json"
+    if not path.exists():
+        return np.nan
+    run = json.loads(path.read_text())
+    n = sum(d["evaluations"] for d in run["depths"] if d["depth"] <= depth)
+    src = run.get("angles_from")
+    if src:
+        n += training_evals(src.split("/")[2], mixer, depth, variant)
+    return n
+
+
+def bfdcqo_seed_stats(variant):
+    """{(tier, cd): row} from src.quantum.qiskit.bfdcqo_seeds, if it has been run."""
+    path = RESULTS / "quantum" / f"bfdcqo_seeds_summary_{variant}.csv"
+    if not path.exists():
+        return {}
+    return {(r.tier, bool(r.cd)): r for r in pd.read_csv(path).itertuples()}
+
+
 def qaoa_rows(variant):
     rows = []
+    seeds = bfdcqo_seed_stats(variant)
     summ = RESULTS / "quantum" / f"summary_{variant}.csv"
     if summ.exists():
         s = pd.read_csv(summ)
@@ -80,7 +110,8 @@ def qaoa_rows(variant):
         for r in s.itertuples():
             rows.append(dict(tier=r.tier, n=r.n, p=r.p, method=f"qaoa_{r.mixer}_d{r.depth}", p_opt=r.p_opt,
                              runs_99=r.shots_99, mean_ratio=r.expected_ratio_feasible, p_valid=r.p_feasible,
-                             ms_per_run=np.nan, params=f"{r.objective}, eta {r.eta}, {r.angles}"))
+                             ms_per_run=np.nan, training_evals=training_evals(r.tier, r.mixer, r.depth, variant),
+                             params=f"{r.objective}, eta {r.eta}, {r.angles}"))
     sc = RESULTS / "quantum" / f"scaling_{variant}.csv"
     if sc.exists():
         s = pd.read_csv(sc)
@@ -88,7 +119,8 @@ def qaoa_rows(variant):
         for r in s.itertuples():
             rows.append(dict(tier="n22", n=22, p=r.p, method=f"qaoa_{r.mixer}_d{r.depth}", p_opt=r.p_opt,
                              runs_99=r.shots_99, mean_ratio=r.expected_ratio_feasible, p_valid=r.p_feasible,
-                             ms_per_run=np.nan, params=f"angles transferred from {r.angles_from}"))
+                             ms_per_run=np.nan, training_evals=training_evals("small", r.mixer, r.depth, variant),
+                             params=f"angles transferred from {r.angles_from}"))
     for tier in ["small", "medium", "n22"]:                # BF-DCQO and its no-CD ablation: last round
         for name in ["bfdcqo", "bfdcqo_nocd"]:
             path = RESULTS / "quantum" / tier / variant / f"{name}.json"
@@ -96,9 +128,13 @@ def qaoa_rows(variant):
                 continue
             run = json.loads(path.read_text())
             r = run["round_results"][-1]
+            s = seeds.get((tier, name == "bfdcqo"))
+            extra = {} if s is None else dict(
+                seeds=s.seeds, seeds_answer_opt=s.answer_is_opt, shots_until_seen_median=s.shots_until_seen_median,
+                shots_used_median=s.shots_used_median, p_random_valid_same_shots=s.p_random_valid_same_shots)
             rows.append(dict(tier=tier, n=run["n"], p=run["p"], method=f"{name}_r{r['round']}", p_opt=r["p_opt"],
                              runs_99=r["shots_99"], mean_ratio=r["expected_ratio_feasible"], p_valid=r["p_feasible"],
-                             ms_per_run=np.nan,
+                             ms_per_run=np.nan, training_evals=0, **extra,
                              params=f"h_x {run['hx']}, n_trot {run['n_trot']}, {run['rounds']} rounds x "
                                     f"{run['shots']} shots, optimum first seen in round {run['first_round_opt_in_shots']}; "
                                     f"run's answer (lowest-energy shot) = optimum: {run['answer']['is_target']}, "
@@ -129,6 +165,8 @@ def main(variant=DEFAULT_VARIANT):
         rows += classical_rows(load(tier, variant), rng)
     rows += qaoa_rows(variant)
     df = pd.DataFrame(rows)
+    df["training_evals"] = df.training_evals.fillna(0)  # classical rows and BF-DCQO tune nothing
+    df = df[[c for c in df.columns if c != "params"] + ["params"]]
     df["tier"] = pd.Categorical(df.tier, TIERS, ordered=True)
     df = df.sort_values(["tier", "p_opt"], ascending=[True, False])
     df.to_csv(RESULTS / "quantum" / f"compare_{variant}.csv", index=False)

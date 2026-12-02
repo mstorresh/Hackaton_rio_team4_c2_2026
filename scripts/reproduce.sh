@@ -33,6 +33,7 @@ run src.classical.report 10000
 run src.classical.tsp                                 # exact delivery route
 run src.classical.route_map                           # final plan maps
 run src.classical.robustness                          # every weighting's plan under every other
+run src.classical.sensitivity                         # optimum under cutoff T, income slope, survey error (~3 min)
 run src.classical.tradeoff --tier small medium all47  # coverage vs route Pareto front
 run src.classical.vrp                                 # fleet routing, OR-Tools (~5 min, deterministic)
 run src.quantum.qiskit.decompose                      # all 47 CRAS by Planning Area (~30 s)
@@ -58,6 +59,7 @@ run src.quantum.qiskit.bfdcqo                         # small, medium
 run src.quantum.qiskit.bfdcqo --no-cd
 run src.quantum.qiskit.bfdcqo --three-body
 run src.quantum.qiskit.bfdcqo --tier n22
+run src.quantum.qiskit.bfdcqo_seeds                   # 10 seeds, CD and no CD, shots vs random sampling (~6 min)
 run src.quantum.qiskit.decompose --no-cd
 run src.quantum.qiskit.decompose --three-body
 for s in 1 2 3 4; do run src.quantum.qiskit.decompose --seed $s --tag _s$s; done

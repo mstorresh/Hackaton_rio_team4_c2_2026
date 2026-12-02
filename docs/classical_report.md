@@ -508,7 +508,7 @@ With λ = 10 k:
 **Why λ = 10,000?**
 - It is a round, explainable bar: a new facility must bring at least ten thousand food-insecure people that nothing else serves.
 - It sits well inside the stable ranges (8.6–13.3 k and 9.5–13.3 k), so a small change in λ does not change the answer.
-- The resulting numbers, 3 and 4, are the ones the challenge suggests for each tier. Here they come out of the optimisation instead of being imposed.
+- The resulting numbers, 3 and 4, are the ones the challenge suggests for each tier. To be clear about the order of things: λ was picked inside both ranges so that the optimisation gives those numbers; it is not derived from an independent cost per CRAS. The value of the λ formulation is the curve in this section (how much each extra CRAS adds), not the choice of 10 k itself.
 
 ## 13. Which CRAS
 
@@ -569,16 +569,17 @@ The medium plan puts most of its effort in AP3, the Planning Area with the highe
 
 | If the goal is… | Take | Why |
 |---|---|---|
-| **The recommended plan for Rio** | **Medium: SA026, SA013, SA003, SA149** | most food-insecure residents (78.7 k) with 4 CRAS; best targeting (16.5%) |
+| **The recommended plan for Rio** | **Medium: SA026, SA013, SA003, SA149** | most food-insecure residents (78.7 k) with 4 CRAS; best targeting (16.5%); optimal in 59 % of survey-error draws (free slope fit) |
+| The same with half the delivery route | Medium: SA026, SA013, SA003, **SA027** | 74.9 k food-insecure (−4.8 %) for a 65 km route instead of 132 km; optimal in 36 % of survey-error draws ([classical.md](classical.md#two-plans-to-present-medium-tier)) |
 | A smaller plan (3 CRAS) | Small: SA026, SA054, SA149 | 53.9 k food-insecure; more residents in total (564 k), but fewer of them in need |
 | A plan with more CRAS | lower λ (see the curves in Sec. 12) | e.g. λ = 5 k opens 7 (small) or 9 (medium) CRAS and reaches about 90% of the reachable food-insecure residents |
 
 ## 15. Limits
 
-- **The weights are estimates.** Food insecurity per hexagon comes from a model with only 5 data points (the APs). The survey reports households, and we apply it to residents. A sensitivity check with β = −0.5 and −1.0 is pending.
+- **The weights are estimates.** Food insecurity per hexagon comes from a model with only 5 data points (the APs). The survey reports households, and we apply it to residents. The medium plan holds for β from −1 to −3; at β = −0.5 SA054 replaces SA013. Under ±3.5-point survey error it is optimal in 59 % of draws, and the SA027 plan in 36 % (draws with a free slope fit; 66 % and 28 % over all draws) (`python -m src.classical.sensitivity`).
 - **Income is a proxy:** household-head income turned into a per-capita value (challenge statement, Sec. 2.5).
 - **λ is a policy choice.** The plans hold for λ between about 9.5 k and 13.3 k; outside that range the number of CRAS changes.
-- **Access is binary.** A resident at 31 minutes counts as not served.
+- **Access is binary.** A resident at 31 minutes counts as not served. The cutoff matters: the medium optimum changes at T = 20, 25, 35 and 45 min (the T = 30 plan keeps at least 91 % of each, `results/classical/sensitivity_T.csv`).
 - **Travel times for metro, VLT, SuperVia and ferry are approximate;** the bus and BRT timetables are real.
 - **The delivery route is solved exactly** for these plans (`python -m src.classical.tsp`, Held–Karp on 1.35 × straight-line km): 136 km (small) and 132 km (medium), as straight-line estimates of road length.
 - **Many food-insecure residents who are not yet served cannot be reached by any candidate:** 203 k in the small tier, 161 k in the medium tier. Helping them needs other sites.
@@ -606,7 +607,7 @@ Each variant's exact optimum is scored under every variant: ratio = F_b(S\*_a) /
 | medium | × affordability × food env. (cutoff30_plan) | SA149 SA043 SA026 SA003 | 64.0 k | 27.7 k | 381 k | 109 km | 0.55 |
 | medium | every resident (cutoff30_pop) | SA008 SA027 SA026 SA013 | 64.1 k | 25.2 k | 690 k | 70 km | 0.70 |
 
-- **The default reaches the most food-insecure residents and the most of the poorest** in both tiers.
-- **Robust to the access function:** decaying access picks exactly the same sites.
+- **The default reaches the most food-insecure residents and the most of the poorest** in both tiers. The first holds by construction (the people columns use this report's estimate, which the default maximises), so the worst-ratio column is the real robustness test.
+- **Same sites under decaying access, but not under every cutoff:** see Sec. 15 and `src/classical/sensitivity.py`.
 - **Sensitive to the weights in the medium tier:** under resident weights it keeps 69 % of that optimum, because counting everyone favours the dense North (SA008, SA027) over the poor West Zone (SA149). That is a different target, not a weakness of the plan.
 - **SA026 is chosen in every variant** of both tiers.

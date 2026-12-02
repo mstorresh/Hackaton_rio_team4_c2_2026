@@ -43,6 +43,7 @@ DETOUR = 1.35        # road km per straight-line km (stated assumption, no road 
 FOOD_RADIUS_KM = 1.0  # outlets counted for the food environment
 K_IMPUTE = 6          # neighbours used to fill missing income (one H3 ring)
 SCALE_N = range(6, 25)  # sizes of the scaling series
+BETA_BOUNDS = (-5.0, 0.0)  # allowed income slope of the food-insecurity estimate (fallback fit only)
 DEFAULT_VARIANT = "cutoff30_income"  # keep in step with src/core/instance.py
 
 
@@ -103,8 +104,14 @@ def estimate_food_insecurity(hexes, fi, basket, beta=None):
         return (p * pop).groupby(ap).sum() / pop.groupby(ap).sum()
 
     if beta is None:  # one intercept and one slope for the whole city, fitted on the 5 APs
-        fit = least_squares(lambda q: ap_mean(sigmoid(q[0] + q[1] * r)) - target, [-1.5, -1.0])
-        beta = fit.x[1]
+        resid = lambda q: ap_mean(sigmoid(q[0] + q[1] * r)) - target
+        beta = least_squares(resid, [-1.5, -1.0]).x[1]
+        if not BETA_BOUNDS[0] <= beta <= BETA_BOUNDS[1]:
+            # Five points can make the free fit run off to a step function (slopes of -100s when
+            # one AP's rate is perturbed by a few points, see src/classical/sensitivity.py); refit
+            # with the slope bounded. The fallback never triggers on the survey itself, so the
+            # default weights are unchanged.
+            beta = least_squares(resid, [-1.5, -1.0], bounds=([-10, BETA_BOUNDS[0]], [10, BETA_BOUNDS[1]])).x[1]
     alpha = {}
     for k, t in target.items():  # calibrate each AP so it matches the survey exactly
         m = (ap == k).to_numpy()

@@ -61,11 +61,15 @@ def encoding_row(inst, beta=0.0):
     q, q3 = eq.argmin(), e3.argmin()
     name = lambda r: "+".join(inst.sites[j] for j in sets[r])
     rank = lambda r: int((true > true[r] + 1e-9).sum()) + 1
+    # how much the pairwise overlap term matters: sum of pair overlaps / sum of site values of a set
+    num, den = np.einsum("ri,ij,rj->r", X, inst.overlap, X) / 2, X @ inst.v
+    share = np.divide(num, den, out=np.zeros_like(num), where=den > 0)  # a set that reaches nobody: 0
     return dict(tier=inst.tier, variant=inst.variant, beta=beta, feasible_sets=len(sets),
                 true_opt=name(best), qubo_opt=name(q), qubo_ratio=true[q] / true[best], qubo_rank=rank(q),
                 hubo3_opt=name(q3), hubo3_ratio=true[q3] / true[best],
                 newly_served_opt=newly_served(inst, sets[best])[0],
-                insecure_served_opt=newly_served(inst, sets[best])[1])
+                insecure_served_opt=newly_served(inst, sets[best])[1],
+                overlap_share_opt=share[best], overlap_share_mean=share.mean())
 
 
 def check_penalty(inst):

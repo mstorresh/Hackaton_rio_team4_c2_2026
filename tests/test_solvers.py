@@ -134,3 +134,19 @@ def test_bfdcqo_round_returns_a_distribution():
     m = BFDCQO(load("small"), None, 0.25, 3)
     P, angles, gates = m.run_round(np.zeros(m.n))
     assert np.isclose(P.sum(), 1) and len(angles) == 3 and gates["cx"] > 0
+
+
+def test_qaoa_training_cost_adds_the_transfer_source():
+    from src.quantum.analysis.compare import training_evals
+    small, medium = training_evals("small", "x", 4, "cutoff30_income"), training_evals("medium", "x", 4, "cutoff30_income")
+    assert small > 0 and medium > small     # medium angles start from small's, so they include its cost
+
+
+def test_bfdcqo_seed_runs_are_consistent():
+    df = pd.read_csv(RESULTS / "quantum" / "bfdcqo_seeds_cutoff30_income.csv")
+    one = json.loads((RESULTS / "quantum" / "medium" / "cutoff30_income" / "bfdcqo.json").read_text())
+    s0 = df[(df.tier == "medium") & df.cd & (df.seed == 0)].iloc[0]
+    assert s0.first_round == one["first_round_opt_in_shots"] and s0.stop_round == one["answer"]["stop_round"]
+    seen = df.shots_until_seen.dropna()     # the loop stops at stop_round, so S* is seen by then or never
+    assert (seen <= df.loc[seen.index, "shots_used"]).all()
+    assert df.p_random_valid.between(0, 1).all()

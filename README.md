@@ -6,16 +6,18 @@ Rio has 47 social-assistance centres (CRAS) that could also serve food. Which on
 
 ## The answer
 
-Open 4 of the 20 medium-tier candidates:
+Two plans for the medium tier (open 4 of 20 candidates). Both open SA026 (Engenho de Dentro), SA013 (Rocinha) and SA003 (Ramos); they differ in the fourth site:
 
-| CRAS to open | Food-insecure residents newly within 30 min | All residents newly within 30 min | City coverage within 30 min | Delivery loop from CEASA-RJ |
-|---|---|---|---|---|
-| **SA026** Engenho de Dentro, **SA013** Rocinha, **SA003** Ramos, **SA149** Paciência | **78,709** | 477 k | 63.7 % → 71.4 % | 131.6 km |
+| Plan | Fourth CRAS | Food-insecure residents newly within 30 min | All residents newly within 30 min | City coverage within 30 min (today 63.7 %) | Delivery loop from CEASA-RJ |
+|---|---|---|---|---|---|
+| **A: the optimum** | SA149 Paciência | **78,709** | 477 k | 71.4 % | 131.6 km |
+| **B: the short route** | SA027 Botafogo | 74,908 (−4.8 %) | 647 k | 74.1 % | **65.4 km** (−50 %) |
 
-![The recommended plan and its delivery route](figures/route/final_medium.png)
+![Plan A and its delivery route](figures/route/final_medium.png)
 
-- **Classical methods find this optimum exactly**, in milliseconds to seconds, including for all 47 CRAS.
-- **Every quantum method finds it too.** BF-DCQO puts 77 % of its samples on it with no classical optimiser. A decomposition reaches all 47 CRAS within 20 qubits, and it finds the optimum even where greedy and simulated annealing miss it.
+- **Plan A is the exact optimum of our model.** Plan B gives up 4.8 % of the food-insecure residents to halve the delivery route.
+- **The survey cannot separate them.** The survey's own margin is about ±3.5 points per Planning Area. Within it, A is the optimum in 59 % of the draws and B in 36 %, so the choice is a policy one: how much route length 3.8 k food-insecure residents are worth.
+- **Classical methods find the optimum exactly**, in milliseconds to seconds, including for all 47 CRAS. Every quantum method finds it too: BF-DCQO with no classical optimiser, and a decomposition that reaches all 47 CRAS within 20 qubits, even where greedy and simulated annealing miss.
 - **This is not a quantum advantage**: these instances are classically easy. It is a complete, verified quantum workflow on the real data.
 
 ## Read
@@ -71,7 +73,7 @@ docker run --rm cras-team4 python main.py --tier medium --sdk ket
 docker run --rm -p 8888:8888 cras-team4 jupyter lab --ip 0.0.0.0 --no-browser --allow-root   # the notebook
 ```
 
-**5. Tests:** `python -m pytest` runs 33 tests in about 10 seconds.
+**5. Tests:** `python -m pytest` runs 38 tests in about 30 seconds (3 need the challenge data and are skipped without it).
 
 **Data.** The model built from the challenge data is already in `results/network/`, so all of the above runs without the raw data. To rebuild the model, redo the EDA, or draw the maps, place the challenge data in `data/` (see [data/read-data.md](data/read-data.md)). With Docker, mount it: `-v "$PWD/data:/app/data"`.
 
