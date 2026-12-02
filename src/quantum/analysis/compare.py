@@ -33,7 +33,6 @@ Writes results/quantum/compare_<variant>.csv.
 """
 import json
 import time
-from math import comb
 
 import numpy as np
 import pandas as pd

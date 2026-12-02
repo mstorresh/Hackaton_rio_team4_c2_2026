@@ -117,7 +117,8 @@ def test_default_weights_match_the_committed_instance():
     p_h, beta = build.estimate_food_insecurity(D["hexes"], D["fi"].reset_index(), D["basket"])
     assert np.isclose(beta, -1.2814, atol=1e-4)
     w = D["hexes"].population_2022.to_numpy() * p_h
-    assert np.allclose(w, load("medium").w, rtol=1e-12, atol=0)
+    # the slope fit (scipy least_squares) differs by ~1e-8 between machines and scipy builds
+    assert np.allclose(w, load("medium").w, rtol=1e-6, atol=0)
 
 
 @needs_data

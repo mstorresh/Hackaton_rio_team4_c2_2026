@@ -31,7 +31,6 @@ the no-error probabilities, and the compile settings.
 """
 import json
 import time
-from itertools import permutations
 
 import numpy as np
 import pandas as pd
@@ -41,7 +40,6 @@ from qiskit.transpiler import CouplingMap
 
 from src.core.instance import DEFAULT_VARIANT, load, optimum_sites, pauli_terms
 from src.core.paths import RESULTS
-from src.core.routes import tour_length
 from src.quantum.qiskit.bfdcqo import BFDCQO
 from src.quantum.qiskit.decompose import subinstance
 from src.quantum.qiskit.qaoa import BASIS, qaoa_body

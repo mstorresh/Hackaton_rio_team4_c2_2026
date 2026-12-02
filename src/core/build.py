@@ -89,7 +89,9 @@ def food_environment(hexes, outlets):
 
 
 def sigmoid(z):
-    return 1.0 / (1.0 + np.exp(-z))
+    """Logistic function. For very negative z, exp(-z) overflows to inf and the result is 0, as it should be."""
+    with np.errstate(over="ignore"):
+        return 1.0 / (1.0 + np.exp(-z))
 
 
 def estimate_food_insecurity(hexes, fi, basket, beta=None):
