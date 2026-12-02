@@ -233,3 +233,6 @@ docs/papers/*.pdf
 # Challenge data is distributed by the organisers: add it locally to data/ (see data/read-data.md)
 data/*
 !data/read-data.md
+
+# Local assistant instructions
+CLAUDE.md
