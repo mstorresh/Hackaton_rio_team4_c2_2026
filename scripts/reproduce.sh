@@ -59,6 +59,7 @@ run src.quantum.qiskit.bfdcqo                          # small, medium
 run src.quantum.qiskit.bfdcqo --no-cd
 run src.quantum.qiskit.bfdcqo --three-body
 run src.quantum.qiskit.bfdcqo --tier n22
+run src.quantum.qiskit.bfdcqo_seeds                    # 10 seeds, CD and no CD, shots vs random sampling (~6 min)
 run src.quantum.qiskit.decompose --no-cd
 run src.quantum.qiskit.decompose --three-body
 for s in 1 2 3 4; do run src.quantum.qiskit.decompose --seed $s --tag _s$s; done

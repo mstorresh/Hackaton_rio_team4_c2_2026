@@ -144,14 +144,15 @@ Same instances, same true objective, same metrics. The classical rows are quick 
 | Greedy | 1 | 1 | 1.000 | 100 % | 2.0 ms |
 | SA, 20 sweeps | 0.48 | 7 | 0.96 | 100 % | 18 ms |
 | SA, 5 sweeps | 0.14 | 31 | 0.88 | 100 % | 4 ms |
-| **Penalty QAOA, depth 4** | 0.027 | 170 | 0.91 | 11 % | angles: ~480 circuit runs, then shots |
+| **Penalty QAOA, depth 4** | 0.027 | 170 | 0.91 | 11 % | angles: 3,077 statevector evaluations (848 here + 2,229 on small), then shots |
 | SA, 1 sweep | 0.020 | 228 | 0.68 | 100 % | 1.3 ms |
-| **XY QAOA, depth 4** | 0.020 | 229 | 0.68 | 100 % | as above |
+| **XY QAOA, depth 4** | 0.020 | 229 | 0.68 | 100 % | angles: 2,595 evaluations (766 + 1,829), then shots |
 | Random valid set | 0.0002 | 22,310 | 0.41 | 100 % | |
 
 - **Greedy finds the exact optimum on every instance in this table** (small, medium, n22, all47 at p = 4). Coverage has diminishing returns, the case greedy is built for. It does miss at larger p: see [where greedy fails](#where-greedy-fails-all-47-cras-at-p--7-and-8).
 - **One depth-4 QAOA shot is worth roughly one short SA run:** on the medium tier both QAOA versions match SA with 1 sweep. On the small tier XY QAOA (P(opt) 0.39) sits between SA with 5 sweeps (0.29) and 20 sweeps (0.68). n22 shows the same ordering as the medium tier.
-- **Classical wins on total cost:** QAOA also has to tune its angles (hundreds of circuit runs), which SA and greedy don't need.
+- **Classical wins on total cost:** QAOA also has to tune its angles, 2,600–3,100 exact statevector evaluations for the medium depth-4 runs (`training_evals` in the CSV), which SA and greedy don't need. On hardware each evaluation would itself take ~10³ shots, so "runs to 99 %" understates QAOA's cost by orders of magnitude.
+- **These tiers barely exercise the quadratic (overlap) term.** The sites of the optimum share no coverage (overlap 0 at S* for small, medium and n22; `overlap_share_opt` in `results/network/encoding_report.csv`), the best plans are nested, and greedy is exact. The all-47 runs at p = 7–8 are where the interactions matter and greedy misses.
 
 **What this shows, and what it does not.** The exact optimum takes milliseconds classically: C(20, 4) = 4,845 sets, or an ILP for all 47 CRAS. These runs show a complete, verified quantum workflow on the real instance, scored on the true objective. They do not show a quantum advantage. Also, the objective (Gibbs, η = 5) was chosen on the small tier (under the previous weighting) and the small-tier numbers come from those same settings; the medium tier and the scaling series are the out-of-sample evidence.
 
@@ -255,9 +256,22 @@ python -m src.quantum.qiskit.bfdcqo --no-cd    # ablation
 
 For comparison at depth 4 (Gibbs, optimised angles): medium penalty QAOA P(opt) 0.027 (1,520 CX), XY QAOA 0.020 (296 CX). Random bit strings: 2⁻²⁰.
 
+**Over 10 seeds** (`python -m src.quantum.qiskit.bfdcqo_seeds`, `results/quantum/bfdcqo_seeds_summary_cutoff30_income.csv`; same defaults, `--stop`, seed s draws round r with seed s + r):
+
+| Tier | Method | Answer = S* | S* first sampled after (median shots) | Shots used (median) | … / valid sets | Random valid sets, same shots | Random bit strings, same shots |
+|---|---|---|---|---|---|---|---|
+| small | BF-DCQO | 10 / 10 | 1,024 | 4,096 | 34× | 1.00 | 0.98 |
+| | no CD | 10 / 10 | 1,024 | 4,096 | 34× | 1.00 | 0.98 |
+| medium | **BF-DCQO** | **10 / 10** | **2,048** (every seed) | 6,144 | 1.3× | 0.72 | 0.006 |
+| | no CD | 10 / 10 | 4,096 | 10,240 | 2.1× | 0.88 | 0.010 |
+
+- **The counterdiabatic step halves the shots on the medium tier**, consistently over 10 seeds: S* is sampled after 2,048 shots instead of a median 4,096, and the loop stops after 6,144 instead of 10,240.
+- **The last-round P(opt) is not a stable figure:** with CD it is 0.77 for 9 seeds and 0.0003 for the tenth (seed 7, which still answers S*); without CD the median is 0.0002. Report the answer and the shots, not P(opt) at the stop.
+- **The shot budgets are not small next to the search space:** on the small tier 34× the number of valid sets, on medium 1.3×. Blind sampling of valid sets would also find S* within the same shots most of the time; blind bit strings, which is what the penalty encoding samples from, would not.
+
 - **BF-DCQO is the strongest quantum method here.** On the medium tier it samples the optimum in round 2 and holds 77 % of its probability on it from round 6, without any angle optimisation.
 - **Every run's answer is the optimum**, with and without the counterdiabatic evolution: on these sizes, the lowest-energy shot over a few thousand samples is the optimum either way.
-- **What the counterdiabatic evolution adds is speed and concentration:** it finds the optimum sooner (round 2 against 4 on medium), the loop converges and stops sooner (6 rounds against the 10-round cap), and the final distribution holds the optimum (P 0.77 against 0.043; on small 0.90 against 0.0002, where the ablation settles on the second-best set). Without it, the answer depends on having kept the single best shot.
+- **What the counterdiabatic evolution adds is speed and concentration:** it finds the optimum sooner (round 2 against 4 on medium; 2,048 against a median 4,096 shots over 10 seeds), the loop converges and stops sooner (6 rounds against the 10-round cap), and the final distribution holds the optimum (P 0.77 against 0.043; on small 0.90 against 0.0002, where the ablation settles on the second-best set). Without it, the answer depends on having kept the single best shot.
 - **Caveats:**
   - Once the bias locks onto one bit string, P(opt) mostly reflects how far h_x lets the product state tilt toward it. The fair figures are the round the optimum is found and the total shots, 1,024 per round.
   - The answer is the best sample, not a proof of optimality; certifying the optimum still takes an exact method.
@@ -432,7 +446,8 @@ python -m src.quantum.qiskit.ibm_compare                                        
 ```
 
 - **Small tier real-hardware & noisy simulation results** (`results/ibm/small/cutoff30_income/`, `results/ibm/comparison_cutoff30_income.md`, `figures/quantum/ibm/qaoa_x_small_ibm_backends.png`, 4,096 shots, depths 1–5):
-  - **Real IBM QPU (`ibm_fez`, Heron r2, XY4 DD + Pauli twirling, job `dc7ir55hdvas73bu7lq0`):** peaks at depth 1 (`174 CZ`, `d2q = 93`) with `P(opt) = 0.0425 ± 0.0032` (5.1× random valid sets, ~106 shots to 99 % vs 550, `feas = 28.1 %`, `E[F/F*|feas] = 0.793`), tracking below `ibm_fez live-sim` due to coherent/crosstalk errors beyond the local Markovian noise model.
+  - **Real IBM QPU (`ibm_fez`, Heron r2, XY4 DD + Pauli twirling, job `dc7ir55hdvas73bu7lq0`):** peaks at depth 1 (`174 CZ`, `d2q = 93`) with `P(opt) = 0.0425 ± 0.0032` (5.1× random valid sets, ~106 shots to 99 % vs 550, `feas = 28.1 %`, `E[F/F*|feas] = 0.793`), tracking below `ibm_fez live-sim` due to coherent/crosstalk errors beyond the local Markovian noise model. That is **below 1-sweep simulated annealing** (`sa_1`, `0.0600`), the weakest classical baseline.
+  - **How much this shows:** 4,096 shots on 120 valid sets (1,024 bitstrings), with the angles tuned on the noiseless statevector and never re-tuned on hardware. It checks that the hardware path works and S* survives the noise; it is not evidence of a speed-up.
   - **Noisy Aer simulations:** under live `ibm_fez` calibration (`live-sim`), Penalty QAOA peaks at depth 2 (`316 CZ`, `d2q = 138`) with `P(opt) = 0.0735 ± 0.0041` (8.8× random valid sets, ~60 shots to 99 %, ahead of `sa_1` at `0.0600`). Static fake backends peak at depth 1: `FakeFez` `0.0588`, `FakeTorino` `0.0435`, `FakeBrisbane` (`166 ECR`) `0.0334`.
   - Deeper layers decay as heavy-hex SWAP overhead grows (`174 → 951 CZ`), while S* (`SA149 + SA054 + SA026`) remains the single most probable feasible bitstring across every backend (including real `ibm_fez`) and every depth 1–5.
 
