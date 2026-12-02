@@ -88,6 +88,8 @@ newly_served(inst, [1, 5, 8])        # (residents, food-insecure residents) newl
 | small (10 sites, p = 3) | SA149 + SA054 + SA026 | 53,924 | 50,415 |
 | medium (20 sites, p = 4) | SA149 + SA026 + SA013 + SA003 | 78,709 | 75,200 |
 
+**S\* is one of two plans to present.** Within the survey's own error (±3.5 points per Planning Area) S\* is optimal in 66 % of draws, and SA027 + SA026 + SA013 + SA003 in 28 %: 74.9 k food-insecure residents (−4.8 %) for half the delivery route (65 vs 132 km). The optimum also changes with the access cutoff T (at 20, 25, 35 and 45 min). See [docs/classical.md](docs/classical.md#two-plans-to-present-medium-tier) and `python -m src.classical.sensitivity`.
+
 **Default weights changed on 2026-11-30** from `cutoff30_plan` (Planning Area food insecurity × affordability × food environment) to `cutoff30_income`: each hexagon's estimated food-insecure residents, spread by income within its Planning Area and calibrated to the survey, the same estimate as the classical report. The objective is now the headline number, and the classical report, the exact baselines and QAOA share one model. `cutoff30_plan` and `cutoff30_insecure` are kept as sensitivity variants; the QAOA results in `results/quantum/` were re-run on `cutoff30_income` (the earlier `cutoff30_plan` runs are kept next to them). Why: [docs/qubo_design.md](docs/qubo_design.md), decision 6.
 
 Report the approximation ratio F(S)/F(S*), **and** the probability of sampling S*, the share of feasible samples and the rank of the returned set: the second-best set is within 2 % of the optimum, so a ratio of 0.98 alone can hide a miss. Definitions, the other variants and the QUBO are in [docs/qubo_design.md](docs/qubo_design.md).
@@ -137,7 +139,7 @@ python -m src.quantum.qiskit_vs_ket               # Qiskit vs Ket: timing, gate 
 **Reproduce and check everything** with one command (seeds are fixed, so the committed results should come back unchanged; check with `git status`):
 
 ```bash
-python -m pytest                    # 23 tests of the model, encodings, solvers and committed results (~10 s, no data needed)
+python -m pytest                    # 30 tests of the model, encodings, solvers and committed results (~15 s; 2 need data/, else skipped)
 bash scripts/reproduce.sh            # quick: tests + quantum consistency checks
 bash scripts/reproduce.sh results    # + rebuild the model and every table and figure that takes minutes (needs data/)
 bash scripts/reproduce.sh full       # + the main QAOA and BF-DCQO experiments (hours)

@@ -38,7 +38,9 @@ $$p_h = \sigma\big(\alpha_{AP} + \beta \,\ln(\text{income}_h / \text{food basket
 
 So the model never contradicts the survey; it only adds within-AP variation. For example, in AP3 the hexagon values range from 9% to 36% (10th–90th percentile).
 
-**Limits.** This is a model estimate, not a measurement. β comes from only 5 points. The survey reports households, and we apply the rates to people.
+**Limits.** This is a model estimate, not a measurement. β comes from only 5 points, and they are area averages: AP5 is the poorest area (mean ln(income / basket) 0.12) but less insecure (16.3 %) than AP3 (0.32, 22.4 %) and AP1 (0.40, 18.1 %), so the slope rests mostly on the richer AP2 and AP4. Shifting the survey rates by a few points can send a free fit to slopes of −100s, so the fit is bounded to [−5, 0] when it leaves that range (it never does on the survey itself, so β = −1.28 is unchanged). The survey reports households, and we apply the rates to people.
+
+**Does the plan depend on β?** (`results/classical/sensitivity_beta.csv`) For β from −1 to −3 the medium optimum stays SA149 + SA026 + SA013 + SA003; at β = −0.5 SA054 replaces SA013 (the default keeps 93 % of that optimum), and at β = 0 (the same share in every hexagon of an area) the optimum is SA043 + SA054 + SA026 + SA003 (85 %).
 
 ## 3. Methods
 
@@ -84,6 +86,21 @@ Brute force grows as $2^N$ (47 CRAS would mean $1.4 \times 10^{14}$ subsets). Th
 
 "Reachable" means the food-insecure people that opening all candidates of the tier would reach: 92.8 k (small) and 134.6 k (medium).
 
+**Why λ = 10 k.** The small tier opens exactly 3 CRAS for λ between 8.6 k and 13.3 k, and the medium tier exactly 4 for λ between 9.5 k and 13.3 k (the marginal gains of the 3rd/4th and 4th/5th CRAS, [classical_report.md](classical_report.md) Sec. 12). λ = 10 k was chosen inside both ranges so that the plans match the challenge tiers (p = 3 and 4). It is not derived from a cost per CRAS: read it as "open a CRAS only if it newly reaches at least 10 k food-insecure residents".
+
+### Two plans to present (medium tier)
+
+| Plan | Food-insecure newly served | Delivery route from CEASA-RJ | Optimal in … of 500 survey-error draws |
+|---|---|---|---|
+| **S\*** = SA149 + SA026 + SA013 + SA003 | **78.7 k** | 131.6 km | 66 % |
+| **Knee** = SA027 + SA026 + SA013 + SA003 | 74.9 k (−4.8 %) | **65.4 km** (−50 %) | 28 % |
+
+The two plans share SA026, SA013 and SA003 and differ in the fourth site: SA149 (West Zone, far from CEASA) or SA027 (North Zone, near it). Within the survey's own margin (each area's rate shifted by up to ±3.5 points, the slope refitted), S* is optimal in two thirds of the draws and the knee set in most of the rest. Coverage alone cannot separate them: the choice is how much delivery distance one extra 3.8 k food-insecure residents is worth. S* keeps on average 98.6 % of each draw's optimum (worst 86.5 %), the knee set 92.9 % (worst 77.8 %). Sources: `python -m src.classical.sensitivity` (`results/classical/sensitivity_survey.csv`, `figures/classical/sensitivity.png`), the Pareto front in `src/classical/tradeoff.py` (`figures/route/tradeoff_medium.png`).
+
+![Sensitivity of the plan](../figures/classical/sensitivity.png)
+
+**Access cutoff.** At other cutoffs the fourth site changes too: the optimum differs at T = 20, 25, 35 and 45 min, often by under 1 % (`results/classical/sensitivity_T.csv`, right panel above). The T = 30 plan keeps at least 91 % of every T's optimum.
+
 What the plans show:
 - **The kitchens and restaurants already shape the answer.** CRAS whose area is already served by existing facilities are not worth opening: SA073 is never opened, SA007 and SA010 only at λ = 0, and SA056 only up to λ = 1 k.
 - **SA026 (Engenho de Dentro, North Zone) is always first.** It reaches the largest group of food-insecure people who have no kitchen within 30 min.
@@ -105,6 +122,6 @@ What the plans show:
 
 ## 6. Next steps
 
-- Delivery route (TSP) from CEASA-RJ through the opened CRAS.
-- Choose the reference λ with the team.
-- Sensitivity to β (−0.5, −1.0, −1.28) and to the threshold T.
+- ~~Delivery route (TSP) from CEASA-RJ through the opened CRAS.~~ Done: `src/classical/tsp.py`.
+- ~~Choose the reference λ with the team.~~ λ = 10 k, chosen to match the tiers (section 4).
+- ~~Sensitivity to β and to the threshold T.~~ Done: `src/classical/sensitivity.py` (sections 2 and 4), also survey error.
