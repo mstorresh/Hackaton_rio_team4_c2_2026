@@ -42,10 +42,7 @@
   \nointerlineskip\vskip0.8em%
   \centering{\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\titlefont\insertframetitle\par}%
   \vskip0.1em}
-\setbeamercolor{page number in head/foot}{fg=cohepGray}
-\setbeamertemplate{footline}{%
-  \hfill{\usebeamercolor[fg]{page number in head/foot}\scriptsize\insertframenumber\,/\,\inserttotalframenumber}%
-  \hspace*{1.1em}\vskip0.7em}
+\setbeamertemplate{footline}{}
 \setbeamercolor{itemize item}{fg=black}
 \setbeamertemplate{itemize item}{\small\textbullet}
 % Translucent circles in the corner, like the deck's slides (12.5 % opacity).
@@ -73,7 +70,10 @@
 \newcommand{\refChurch}{\href{https://doi.org/10.1111/j.1435-5597.1974.tb00902.x}{Church \& ReVelle 1974}}
 \newcommand{\refHeldKarp}{\href{https://doi.org/10.1137/0110015}{Held \& Karp 1962}}
 \newcommand{\refFarhi}{\href{https://arxiv.org/abs/1411.4028}{Farhi et al.\ 2014}}
+\newcommand{\refHadfield}{\href{https://doi.org/10.3390/a12020034}{Hadfield et al.\ 2019}}
 \newcommand{\refCadavid}{\href{https://doi.org/10.1103/PhysRevResearch.7.L022010}{Cadavid et al.\ 2025}}
+\newcommand{\refRomero}{\href{https://doi.org/10.1038/s42005-025-02270-3}{Romero et al.\ 2025}}
+\newcommand{\refKotil}{\href{https://doi.org/10.1038/s43588-025-00873-y}{Kotil et al.\ 2025}}
 \newcommand{\refNemhauser}{\href{https://doi.org/10.1007/BF01588971}{Nemhauser et al.\ 1978}}
 \newcommand{\refKirkpatrick}{\href{https://doi.org/10.1126/science.220.4598.671}{Kirkpatrick et al.\ 1983}}
 
@@ -85,69 +85,101 @@
 
 % ---------------------------------------------------------------------------
 \begin{frame}{QUBO formulation and solvers}
-\small
-{\titlefont\large QUBO}, Quadratic Unconstrained Binary Optimization {\footnotesize(\refLucas; \refGlover)}:
+\footnotesize
+{\titlefont\normalsize QUBO}, Quadratic Unconstrained Binary Optimization {\scriptsize(\refLucas; \refGlover)}:
 \begin{tcolorbox}[enhanced, sharp corners, boxrule=0pt, frame hidden, colback=cohepSage!12.5!white,
-  left=2pt, right=2pt, top=0pt, bottom=1pt, before skip=3pt, after skip=5pt]
-\fontsize{9.5pt}{11pt}\selectfont
+  left=2pt, right=2pt, top=2pt, bottom=2pt, before skip=2pt, after skip=4pt]
+\fontsize{8.8pt}{10pt}\selectfont
 \setlength{\abovedisplayskip}{0pt}\setlength{\belowdisplayskip}{0pt}
 \begin{equation*}
-\min_{x \in \{0,1\}^N} \left\{ -\sum_j v_j x_j + \sum_{j<k} \mathrm{overlap}_{jk}\, x_j x_k
-+ \beta \Big( \sum_j d_{0j} x_j + \sum_{j<k} d_{jk}\, x_j x_k \Big)
-+ \lambda \Big( \sum_j x_j - p \Big)^2 \right\}
+\min_{x \in \{0,1\}^N} \Bigl\{\,
+  \underbrace{-\frac{1}{C}\Bigl(\sum_j v_j x_j - \sum_{j<k} \mathrm{overlap}_{jk}\, x_j x_k\Bigr)}_{\text{coverage (maximise)}}
+  + \underbrace{\frac{\beta}{D}\Bigl(\sum_j d_{0j} x_j + \sum_{j<k} d_{jk}\, x_j x_k\Bigr)}_{\text{delivery distance proxy}}
+  + \underbrace{\lambda \Bigl(\sum_j x_j - p\Bigr)^2}_{\text{open } p \text{ CRAS}}
+\,\Bigr\}
 \end{equation*}
 \end{tcolorbox}
 
-\footnotesize
-\renewcommand{\arraystretch}{1.0}
+\scriptsize
+\renewcommand{\arraystretch}{1.05}
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}l >{\raggedright}p{0.48\textwidth} l >{\raggedright}p{0.14\textwidth}@{}}
+\begin{tabular}{@{}p{0.15\textwidth} >{\raggedright}p{0.39\textwidth} >{\raggedright}p{0.22\textwidth} >{\raggedright}p{0.20\textwidth}@{}}
 \toprule
-Method & Full name & Ref & Complexity {\scriptsize(worst case)} \tabularnewline
+Method & Full name & Ref & Scaling \tabularnewline
 \midrule
-\multicolumn{4}{@{}l}{\cohepTag{cohepTeal}{Classical} exact} \tabularnewline
-\cl{ILP} & Integer Linear Programming & \refChurch & $O(2^N)$ \tabularnewline
-\cl{TSP} & Travelling Salesman Problem (Held--Karp) & \refHeldKarp & $O(2^p p^2)$ \tabularnewline
-\multicolumn{4}{@{}l}{\cohepTag{cohepRed}{Quantum} on the QUBO} \tabularnewline
-\qu{QAOA} & Quantum Approximate Optimization Algorithm & \refFarhi & $O(d\,N^2)$ \tabularnewline
-\qu{BF-DCQO} & Bias-Field Digitized Counterdiabatic Quantum Optimization & \refCadavid & $O(n_{\text{trot}}\,N^2)$ \tabularnewline
+\multicolumn{4}{@{}l}{\cohepTag{cohepTeal}{Classical} exact \& heuristic baselines} \tabularnewline
+\cl{MCLP (ILP)} & Maximal Covering Location Problem (ILP) & \refChurch & $O(2^N)$ time \tabularnewline
+\cl{Held--Karp} & Exact Dynamic Programming for TSP & \refHeldKarp & $O(2^p p^2)$ time \tabularnewline
+\cl{Greedy / SA} & Submodular Greedy / Swap Sim.\ Annealing & \refNemhauser; \refKirkpatrick & $O(p N M)$ / $O(S N p^2)$ time \tabularnewline
+\multicolumn{4}{@{}l}{\cohepTag{cohepRed}{Quantum} site QUBO ($N$ qubits) \& TSP route QUBO ($p^2$ qubits, $O(p^3)$ 2Q gates)} \tabularnewline
+\qu{QAOA} & Quantum Approximate Optimization Algorithm & \refFarhi; \refHadfield & $O(d\,N^2)$ 2Q gates/shot$^{\dagger}$ \tabularnewline
+\qu{BF-DCQO} & Bias-Field Digitized Counterdiabatic Quantum Opt. & \refCadavid & $O(n_{\text{trot}}\,N^2)$ 2Q gates/shot \tabularnewline
 \bottomrule
 \end{tabular}
 
 \vfill
-{\scriptsize\color{cohepGray} $x_j = 1$: CRAS $j$ opens. $N$ CRAS, $p$ open, $p$ route stops, $d$ QAOA depth, $n_{\text{trot}}$ Trotter steps}
+{\fontsize{6.5pt}{8pt}\selectfont\color{cohepGray} $x_j \in \{0,1\}$: open CRAS $j$ (of $N$). $p$: open sites (= route stops); $M$: hexagons; $S$: SA sweeps; $v_j, \mathrm{overlap}_{jk}$: newly served food-insecure residents (scale $C$); $d_{0j}, d_{jk}$: km (scale $D$); $d$: QAOA depth; $n_{\text{trot}}$: Trotter steps. $^{\dagger}$XY-mixer QAOA drops $\lambda$: $O(Np + dN)$ 2Q gates/shot.}
 \end{frame}
 
 % ---------------------------------------------------------------------------
-\begin{frame}{QAOA vs BF-DCQO}
-\begin{columns}[T]
-\begin{column}{0.48\textwidth}
-\begin{cohepBox}[equal height group=qaoa-vs-bfdcqo, coltitle=black]{cohepOrange}{QAOA: learns its angles}
-\small
-\vspace{4pt}\centerline{$|\gamma, \beta\rangle = \prod\nolimits_{l=1}^{d} e^{-i\beta_l H_M}\, e^{-i\gamma_l H_C}\, |{+}\rangle^{\otimes N}$}
-\vspace{6pt}
-\begin{itemize}
-  \item Alternates the cost $H_C$ (the QUBO) and a mixer $H_M$, $d$ times.
-  \item A classical optimiser tunes the $2d$ angles: many circuit runs.
-\end{itemize}
-\end{cohepBox}
-\end{column}
-\begin{column}{0.48\textwidth}
-\begin{cohepBox}[equal height group=qaoa-vs-bfdcqo]{cohepRed}{BF-DCQO: no angles to learn}
-\small
-\vspace{4pt}\centerline{$H(\lambda) = (1 - \lambda) H_i + \lambda H_C + \dot\lambda A_\lambda$}
-\vspace{6pt}
-\begin{itemize}
-  \item A fixed, fast sweep from $H_i$ to $H_C$; the counterdiabatic term $A_\lambda$ keeps the state near the ground state.
-  \item After each round, $\langle Z_j \rangle$ of the best shots sets the bias field of $H_i$ for the next round.
-\end{itemize}
-\end{cohepBox}
-\end{column}
-\end{columns}
+%\begin{frame}{QAOA vs BF-DCQO}
+%\begin{columns}[T]
+%\begin{column}{0.48\textwidth}
+%\begin{cohepBox}[equal height group=qaoa-vs-bfdcqo, coltitle=black]{cohepOrange}{QAOA: learns its angles}
+%\footnotesize
+%\vspace{2pt}\centerline{\small $|\gamma, \beta\rangle = \prod\nolimits_{l=1}^{d} e^{-i\beta_l H_M}\, e^{-i\gamma_l H_C}\, |\psi_0\rangle$}
+%\vspace{3pt}
+%\begin{itemize}\setlength{\itemsep}{3pt}
+%  \item Alternates cost $H_C$ and mixer $H_M$, $d$ times; COBYLA tunes the $2d$ angles over many circuit runs.
+%  \item \textbf{Soft penalty} ($|\psi_0\rangle = |{+}\rangle^{\otimes N}$, $X$ mixer) vs \textbf{hard constraint-preserving} (\refHadfield): Dicke $|D_p^N\rangle + XY$ mixer (sites, $O(Np + dN)$ gates) and swap mixer (TSP, $P(\text{opt}) = 0.93$) $\to$ 100\% valid samples.
+%\end{itemize}
+%\end{cohepBox}
+%\end{column}
+%\begin{column}{0.48\textwidth}
+%\begin{cohepBox}[equal height group=qaoa-vs-bfdcqo]{cohepRed}{BF-DCQO: no angles to learn}
+%\footnotesize
+%\vspace{2pt}\centerline{\small $H(s) = (1 - s) H_i + s H_C + \dot{s} A_s,\; s(t) \in [0,1]$}
+%\vspace{3pt}
+%\begin{itemize}\setlength{\itemsep}{3pt}
+%  \item \textbf{Impulse-regime} sweep from $H_i$ to $H_C$: evolves only the counterdiabatic term $A_s = \alpha(s)\, i[H_i, H_C]$ in $n_{\text{trot}}$ Trotter steps.
+%  \item After each round, $\langle Z_j \rangle$ of the lowest-energy 10\% shots (CVaR) updates the longitudinal bias of $H_i$ and initial $R_y$ product state.
+%\end{itemize}
+%\end{cohepBox}
+%\end{column}
+%\end{columns}
+%
+%\vfill
+%\small In short: QAOA \textbf{optimises parameters}, BF-DCQO \textbf{feeds back measurements}. \newline
+%{\scriptsize\color{cohepGray} Medium tier ($N=20, p=4$): QAOA needs $\sim$800 statevector evals ($\sim$3{,}000 incl.\ small-tier warm-start) to tune 8 angles ($P(\text{opt}) \le 0.027$); BF-DCQO needs 0 tuning and $\sim$6 $\times$ 1{,}024 shots, finding $S^*$ in 10/10 seeds.}
+%\end{frame}
 
-\vfill
-\small In short: QAOA \textbf{optimises parameters}, BF-DCQO \textbf{feeds back measurements}. \newline
-{\footnotesize\color{cohepGray} Medium tier: QAOA, $\sim$480 circuit runs to tune 8 angles; BF-DCQO, $\sim$6 rounds of 1{,}024 shots.}
-\end{frame}
+% ---------------------------------------------------------------------------
+%\begin{frame}{Scoring, scaling and hardware trade-offs}
+%\begin{columns}[T]
+%\begin{column}{0.48\textwidth}
+%\begin{cohepBox}[equal height group=scale-hw]{cohepTeal}{Scoring \& full-city scaling}
+%\scriptsize
+%\begin{itemize}\setlength{\itemsep}{4pt}
+%  \item \textbf{True objective $F(S)$:} all solvers scored on exact union coverage $\sum_i w_i \max_{j \in S} G_{ij}$ (0 QUBO gap at $p = 3, 4$; 3-body HUBO via \refRomero{} fixes triple overlaps).
+%  \item \textbf{All 47 CRAS (47 qubits):} 2-stage Planning-Area split + BF-DCQO ($\le 20$ qubits/circuit) finds the exact optimum at $p = 4$ and $p = 7, 8$ (where Greedy and SA miss).
+%  \item \textbf{Pareto \& 62-stop fleet:} multi-objective QAOA (\refKotil) finds 11/14 Pareto points (8 non-supported); OR-Tools VRP + 16q BF-DCQO windows solve all 5 truck tours.
+%\end{itemize}
+%\end{cohepBox}
+%\end{column}
+%\begin{column}{0.48\textwidth}
+%\begin{cohepBox}[equal height group=scale-hw, coltitle=black]{cohepOrange}{Noiseless vs IBM QPU (ibm\_fez)}
+%\scriptsize
+%\begin{itemize}\setlength{\itemsep}{4pt}
+%  \item \textbf{Noiseless:} BF-DCQO wins with zero training (sites $S^*$ in 10/10 seeds; route $P(\text{opt}) = 0.69$), alongside tuned swap-mixer QAOA ($0.93$).
+%  \item \textbf{Small noisy / QPU ($N=10$, 9q TSP):} trimming $n_{\text{trot}} = 3 \to 1$ cuts 2Q gates $3\times$ and boosts noisy $P(\text{opt})$ up to $25\times$ ($0.289$ sites, $0.397$ TSP on \texttt{FakeFez}; $0.042$ Penalty QAOA on \texttt{ibm\_fez}).
+%  \item \textbf{Heavy-hex depth wall ($N=20$):} dense $O(N^2)$ BF-DCQO hits $1{,}788$ CZ ($119\,\mu\text{s} > T_2 \approx 88\,\mu\text{s}$) on real \texttt{ibm\_fez}; sparse $O(Np + dN)$ XY-QAOA stays below $T_2$ up to $N = 47$.
+%\end{itemize}
+%\end{cohepBox}
+%\end{column}
+%\end{columns}
+%
+%\vfill
+%\small In short: \textbf{BF-DCQO + decomposition} leads noiseless \& shallow; \textbf{sparse XY-QAOA} scales best in hardware depth.
+%\end{frame}
 
 \end{document}
