@@ -1,0 +1,1274 @@
+{
+ "tier": "small",
+ "variant": "cutoff30_income",
+ "n": 10,
+ "p": 3,
+ "sites": [
+  "SA146",
+  "SA149",
+  "SA043",
+  "SA066",
+  "SA015",
+  "SA054",
+  "SA008",
+  "SA027",
+  "SA026",
+  "SA056"
+ ],
+ "F_opt": 53924.10737046475,
+ "opt_set": [
+  "SA149",
+  "SA054",
+  "SA026"
+ ],
+ "opt_set_F": 53924.10737046475,
+ "method": "BF-DCQO, impulse regime, first-order nested commutator",
+ "cd": true,
+ "lam": 1.150367920232319,
+ "beta_distance": 0.0,
+ "three_body": false,
+ "hamiltonian_scale": 2.2450757167360202,
+ "hx": 0.25,
+ "n_trot": 3,
+ "rounds": 10,
+ "completed_rounds": 10,
+ "alpha_cvar": 0.1,
+ "shots": 1024,
+ "seed": 0,
+ "mode": "fake",
+ "backend": "fake_fez",
+ "noise_source": "AerSimulator.from_backend(FakeFez)",
+ "ideal_reference": "results/quantum/small/cutoff30_income/bfdcqo.json",
+ "ideal_shots": 1024,
+ "job_ids": [],
+ "dynamical_decoupling": false,
+ "twirling": false,
+ "sim_method": "density_matrix",
+ "precision": "double",
+ "optimization_level": 3,
+ "first_round_opt_in_shots": 1,
+ "shots_until_opt_seen": 1024,
+ "answer": {
+  "sites": [
+   "SA149",
+   "SA054",
+   "SA026"
+  ],
+  "energy": -2.3016504057986427,
+  "feasible": true,
+  "F": 53924.10737046475,
+  "route_km": 135.56681694114735,
+  "found_in_round": 1,
+  "stop_round": 10,
+  "shots_used": 10240,
+  "is_target": true
+ },
+ "_best_state": 290,
+ "_best_round": 1,
+ "_stop_round": 10,
+ "qiskit": "2.5.1",
+ "qiskit_aer": "0.17.2",
+ "qiskit_ibm_runtime": "0.51.0",
+ "round_results": [
+  {
+   "round": 1,
+   "bias": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bias_next": [
+    0.39215686274509803,
+    0.11764705882352941,
+    0.5490196078431373,
+    0.5882352941176471,
+    0.6274509803921569,
+    -0.13725490196078433,
+    0.5490196078431373,
+    0.47058823529411764,
+    -0.23529411764705882,
+    0.6862745098039216
+   ],
+   "cd_angles": [
+    -0.4614064838968447,
+    -0.14383710699757804,
+    -0.021505896214775562
+   ],
+   "transpile_seconds": 0.05,
+   "exec_seconds": 9.72,
+   "total_seconds": 9.83,
+   "isa_gates": {
+    "num_qubits": 156,
+    "active_qubits": 10,
+    "depth": 2650,
+    "depth_2q": 912,
+    "two_qubit_gate": "cz",
+    "two_qubit_count": 1231,
+    "total": 4741,
+    "ops": {
+     "sx": 2216,
+     "rz": 1266,
+     "cz": 1231,
+     "x": 17,
+     "measure": 10,
+     "barrier": 1
+    },
+    "optimization_level": 3
+   },
+   "ideal": {
+    "p_opt": 0.003660560397519081,
+    "p_feasible": 0.3456725087117558,
+    "expected_ratio_feasible": 0.5935193006308439,
+    "shots_99": 1255.7466024984997,
+    "energy": -0.553818658141456,
+    "cx": 540,
+    "depth": 699,
+    "best_ratio": 1.0,
+    "best_so_far_ratio": 1.0
+   },
+   "lowest_energy_shot": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far_ratio": 1.0,
+   "energy": 2.952485206000006,
+   "p_opt": 0.001953125,
+   "p_opt_stderr": 0.001379718573664223,
+   "p_opt_random": 0.0009765625,
+   "p_opt_random_valid": 0.008333333333333333,
+   "shots_99": 2355.543799860611,
+   "shots_99_random": 550.314625794834,
+   "p_feasible": 0.1572265625,
+   "p_feasible_stderr": 0.011375445155456486,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.5658241761131405,
+   "shots": 1024,
+   "unique_bitstrings": 627,
+   "shots_feasible": 161,
+   "shots_opt": 2,
+   "best_set": [
+    "SA149",
+    "SA054",
+    "SA026"
+   ],
+   "best_F": 53924.10737046475,
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "best_newly_served_residents": 563988.3400000001,
+   "best_newly_served_insecure": 53924.10737046476,
+   "most_likely_set": [
+    "SA149",
+    "SA015",
+    "SA026"
+   ],
+   "most_likely_ratio": 0.76503348431132,
+   "most_likely_count": 4,
+   "most_likely_rank": 20
+  },
+  {
+   "round": 2,
+   "bias": [
+    0.39215686274509803,
+    0.11764705882352941,
+    0.5490196078431373,
+    0.5882352941176471,
+    0.6274509803921569,
+    -0.13725490196078433,
+    0.5490196078431373,
+    0.47058823529411764,
+    -0.23529411764705882,
+    0.6862745098039216
+   ],
+   "bias_next": [
+    0.6274509803921569,
+    0.39215686274509803,
+    0.7843137254901961,
+    0.6274509803921569,
+    0.6666666666666666,
+    -0.17647058823529413,
+    0.5294117647058824,
+    0.6666666666666666,
+    -1.0,
+    0.8823529411764706
+   ],
+   "cd_angles": [
+    -0.1483417967579597,
+    -0.09970250294799236,
+    -0.02091187149449251
+   ],
+   "transpile_seconds": 0.11,
+   "exec_seconds": 15.3,
+   "total_seconds": 15.5,
+   "isa_gates": {
+    "num_qubits": 156,
+    "active_qubits": 10,
+    "depth": 2666,
+    "depth_2q": 912,
+    "two_qubit_gate": "cz",
+    "two_qubit_count": 1231,
+    "total": 4766,
+    "ops": {
+     "sx": 2217,
+     "rz": 1292,
+     "cz": 1231,
+     "x": 15,
+     "measure": 10,
+     "barrier": 1
+    },
+    "optimization_level": 3
+   },
+   "ideal": {
+    "p_opt": 0.045797746688465014,
+    "p_feasible": 0.20675576618463531,
+    "expected_ratio_feasible": 0.863338665302749,
+    "shots_99": 98.23393940057254,
+    "energy": 0.28264143302339056,
+    "cx": 540,
+    "depth": 700,
+    "best_ratio": 1.0,
+    "best_so_far_ratio": 1.0
+   },
+   "lowest_energy_shot": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far_ratio": 1.0,
+   "energy": 2.049623924764437,
+   "p_opt": 0.0068359375,
+   "p_opt_stderr": 0.002574895222856183,
+   "p_opt_random": 0.0009765625,
+   "p_opt_random_valid": 0.008333333333333333,
+   "shots_99": 671.3653925779174,
+   "shots_99_random": 550.314625794834,
+   "p_feasible": 0.2265625,
+   "p_feasible_stderr": 0.013081472973260561,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.6970717858354458,
+   "shots": 1024,
+   "unique_bitstrings": 520,
+   "shots_feasible": 232,
+   "shots_opt": 7,
+   "best_set": [
+    "SA149",
+    "SA054",
+    "SA026"
+   ],
+   "best_F": 53924.10737046475,
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "best_newly_served_residents": 563988.3400000001,
+   "best_newly_served_insecure": 53924.10737046476,
+   "most_likely_set": [
+    "SA054",
+    "SA008",
+    "SA026"
+   ],
+   "most_likely_ratio": 0.9137190301712305,
+   "most_likely_count": 10,
+   "most_likely_rank": 4
+  },
+  {
+   "round": 3,
+   "bias": [
+    0.6274509803921569,
+    0.39215686274509803,
+    0.7843137254901961,
+    0.6274509803921569,
+    0.6666666666666666,
+    -0.17647058823529413,
+    0.5294117647058824,
+    0.6666666666666666,
+    -1.0,
+    0.8823529411764706
+   ],
+   "bias_next": [
+    0.7058823529411765,
+    0.47058823529411764,
+    0.6862745098039216,
+    0.6078431372549019,
+    0.8627450980392157,
+    -0.5686274509803921,
+    0.7254901960784313,
+    0.5882352941176471,
+    -1.0,
+    0.9215686274509803
+   ],
+   "cd_angles": [
+    -0.10054969755573226,
+    -0.09207585914532458,
+    -0.020818201215657698
+   ],
+   "transpile_seconds": 0.06,
+   "exec_seconds": 15.22,
+   "total_seconds": 15.37,
+   "isa_gates": {
+    "num_qubits": 156,
+    "active_qubits": 10,
+    "depth": 2669,
+    "depth_2q": 912,
+    "two_qubit_gate": "cz",
+    "two_qubit_count": 1231,
+    "total": 4772,
+    "ops": {
+     "sx": 2219,
+     "rz": 1299,
+     "cz": 1231,
+     "x": 12,
+     "measure": 10,
+     "barrier": 1
+    },
+    "optimization_level": 3
+   },
+   "ideal": {
+    "p_opt": 0.5681020890055485,
+    "p_feasible": 0.6457903389274449,
+    "expected_ratio_feasible": 0.9849759054810662,
+    "shots_99": 5.4851792349570045,
+    "energy": -1.719421695449494,
+    "cx": 540,
+    "depth": 700,
+    "best_ratio": 1.0,
+    "best_so_far_ratio": 1.0
+   },
+   "lowest_energy_shot": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far_ratio": 1.0,
+   "energy": 1.5557234054805966,
+   "p_opt": 0.0126953125,
+   "p_opt_stderr": 0.0034986243865512676,
+   "p_opt_random": 0.0009765625,
+   "p_opt_random_valid": 0.008333333333333333,
+   "shots_99": 360.43822483572393,
+   "shots_99_random": 550.314625794834,
+   "p_feasible": 0.2373046875,
+   "p_feasible_stderr": 0.01329470541900983,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.7220284229756357,
+   "shots": 1024,
+   "unique_bitstrings": 481,
+   "shots_feasible": 243,
+   "shots_opt": 13,
+   "best_set": [
+    "SA149",
+    "SA054",
+    "SA026"
+   ],
+   "best_F": 53924.10737046475,
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "best_newly_served_residents": 563988.3400000001,
+   "best_newly_served_insecure": 53924.10737046476,
+   "most_likely_set": [
+    "SA149",
+    "SA054",
+    "SA026"
+   ],
+   "most_likely_ratio": 1.0,
+   "most_likely_count": 13,
+   "most_likely_rank": 1
+  },
+  {
+   "round": 4,
+   "bias": [
+    0.7058823529411765,
+    0.47058823529411764,
+    0.6862745098039216,
+    0.6078431372549019,
+    0.8627450980392157,
+    -0.5686274509803921,
+    0.7254901960784313,
+    0.5882352941176471,
+    -1.0,
+    0.9215686274509803
+   ],
+   "bias_next": [
+    0.7843137254901961,
+    0.5294117647058824,
+    0.7058823529411765,
+    0.6862745098039216,
+    0.8235294117647058,
+    -0.6078431372549019,
+    0.6862745098039216,
+    0.6078431372549019,
+    -1.0,
+    0.7843137254901961
+   ],
+   "cd_angles": [
+    -0.09015333341377299,
+    -0.09053012503093792,
+    -0.0208108218525508
+   ],
+   "transpile_seconds": 0.07,
+   "exec_seconds": 15.51,
+   "total_seconds": 15.68,
+   "isa_gates": {
+    "num_qubits": 156,
+    "active_qubits": 10,
+    "depth": 2653,
+    "depth_2q": 912,
+    "two_qubit_gate": "cz",
+    "two_qubit_count": 1231,
+    "total": 4717,
+    "ops": {
+     "sx": 2204,
+     "rz": 1253,
+     "cz": 1231,
+     "x": 18,
+     "measure": 10,
+     "barrier": 1
+    },
+    "optimization_level": 3
+   },
+   "ideal": {
+    "p_opt": 0.9021103177373806,
+    "p_feasible": 0.9086359475083577,
+    "expected_ratio_feasible": 0.9984821564261572,
+    "shots_99": 1.981643871994434,
+    "energy": -2.196173256139722,
+    "cx": 540,
+    "depth": 700,
+    "best_ratio": 1.0,
+    "best_so_far_ratio": 1.0
+   },
+   "lowest_energy_shot": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far_ratio": 1.0,
+   "energy": 1.7224299509321097,
+   "p_opt": 0.01171875,
+   "p_opt_stderr": 0.003363031570790017,
+   "p_opt_random": 0.0009765625,
+   "p_opt_random_valid": 0.008333333333333333,
+   "shots_99": 390.66741365993454,
+   "shots_99_random": 550.314625794834,
+   "p_feasible": 0.2158203125,
+   "p_feasible_stderr": 0.012855944074978962,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.7186669736385912,
+   "shots": 1024,
+   "unique_bitstrings": 486,
+   "shots_feasible": 221,
+   "shots_opt": 12,
+   "best_set": [
+    "SA149",
+    "SA054",
+    "SA026"
+   ],
+   "best_F": 53924.10737046475,
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "best_newly_served_residents": 563988.3400000001,
+   "best_newly_served_insecure": 53924.10737046476,
+   "most_likely_set": [
+    "SA043",
+    "SA054",
+    "SA026"
+   ],
+   "most_likely_ratio": 0.900681364545716,
+   "most_likely_count": 14,
+   "most_likely_rank": 5
+  },
+  {
+   "round": 5,
+   "bias": [
+    0.7843137254901961,
+    0.5294117647058824,
+    0.7058823529411765,
+    0.6862745098039216,
+    0.8235294117647058,
+    -0.6078431372549019,
+    0.6862745098039216,
+    0.6078431372549019,
+    -1.0,
+    0.7843137254901961
+   ],
+   "bias_next": [
+    0.6274509803921569,
+    0.5490196078431373,
+    0.6470588235294118,
+    0.6666666666666666,
+    0.8431372549019608,
+    -0.5882352941176471,
+    0.7058823529411765,
+    0.6862745098039216,
+    -1.0,
+    0.8627450980392157
+   ],
+   "cd_angles": [
+    -0.0902323695369258,
+    -0.09061273302981716,
+    -0.02081285716751839
+   ],
+   "transpile_seconds": 0.06,
+   "exec_seconds": 16.82,
+   "total_seconds": 16.97,
+   "isa_gates": {
+    "num_qubits": 156,
+    "active_qubits": 10,
+    "depth": 2683,
+    "depth_2q": 912,
+    "two_qubit_gate": "cz",
+    "two_qubit_count": 1231,
+    "total": 4795,
+    "ops": {
+     "sx": 2218,
+     "rz": 1311,
+     "cz": 1231,
+     "x": 24,
+     "measure": 10,
+     "barrier": 1
+    },
+    "optimization_level": 3
+   },
+   "ideal": {
+    "p_opt": 0.9021103177373806,
+    "p_feasible": 0.9086359475083577,
+    "expected_ratio_feasible": 0.9984821564261572,
+    "shots_99": 1.981643871994434,
+    "energy": -2.196173256139722,
+    "cx": 540,
+    "depth": 700,
+    "best_ratio": 1.0,
+    "best_so_far_ratio": 1.0
+   },
+   "lowest_energy_shot": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far_ratio": 1.0,
+   "energy": 1.77094195564164,
+   "p_opt": 0.0107421875,
+   "p_opt_stderr": 0.0032214480360453243,
+   "p_opt_random": 0.0009765625,
+   "p_opt_random_valid": 0.008333333333333333,
+   "shots_99": 426.39274927823107,
+   "shots_99_random": 550.314625794834,
+   "p_feasible": 0.2294921875,
+   "p_feasible_stderr": 0.013140820947426723,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.6975148610497335,
+   "shots": 1024,
+   "unique_bitstrings": 492,
+   "shots_feasible": 235,
+   "shots_opt": 11,
+   "best_set": [
+    "SA149",
+    "SA054",
+    "SA026"
+   ],
+   "best_F": 53924.10737046475,
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "best_newly_served_residents": 563988.3400000001,
+   "best_newly_served_insecure": 53924.10737046476,
+   "most_likely_set": [
+    "SA043",
+    "SA054",
+    "SA026"
+   ],
+   "most_likely_ratio": 0.900681364545716,
+   "most_likely_count": 14,
+   "most_likely_rank": 5
+  },
+  {
+   "round": 6,
+   "bias": [
+    0.6274509803921569,
+    0.5490196078431373,
+    0.6470588235294118,
+    0.6666666666666666,
+    0.8431372549019608,
+    -0.5882352941176471,
+    0.7058823529411765,
+    0.6862745098039216,
+    -1.0,
+    0.8627450980392157
+   ],
+   "bias_next": [
+    0.6274509803921569,
+    0.5490196078431373,
+    0.803921568627451,
+    0.43137254901960786,
+    0.8235294117647058,
+    -0.6078431372549019,
+    0.7647058823529411,
+    0.7450980392156863,
+    -1.0,
+    0.8627450980392157
+   ],
+   "cd_angles": [
+    -0.0904825799496351,
+    -0.09059231267699056,
+    -0.020811326693970903
+   ],
+   "transpile_seconds": 0.06,
+   "exec_seconds": 17.26,
+   "total_seconds": 17.42,
+   "isa_gates": {
+    "num_qubits": 156,
+    "active_qubits": 10,
+    "depth": 2647,
+    "depth_2q": 912,
+    "two_qubit_gate": "cz",
+    "two_qubit_count": 1231,
+    "total": 4740,
+    "ops": {
+     "sx": 2197,
+     "rz": 1280,
+     "cz": 1231,
+     "x": 21,
+     "measure": 10,
+     "barrier": 1
+    },
+    "optimization_level": 3
+   },
+   "ideal": {
+    "p_opt": 0.9021103177373806,
+    "p_feasible": 0.9086359475083577,
+    "expected_ratio_feasible": 0.9984821564261572,
+    "shots_99": 1.981643871994434,
+    "energy": -2.196173256139722,
+    "cx": 540,
+    "depth": 700,
+    "best_ratio": 1.0,
+    "best_so_far_ratio": 1.0
+   },
+   "lowest_energy_shot": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far_ratio": 1.0,
+   "energy": 1.7807382867081647,
+   "p_opt": 0.0087890625,
+   "p_opt_stderr": 0.002916784482801634,
+   "p_opt_random": 0.0009765625,
+   "p_opt_random_valid": 0.008333333333333333,
+   "shots_99": 521.660057124363,
+   "shots_99_random": 550.314625794834,
+   "p_feasible": 0.220703125,
+   "p_feasible_stderr": 0.012960021747155841,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.7095186993058664,
+   "shots": 1024,
+   "unique_bitstrings": 490,
+   "shots_feasible": 226,
+   "shots_opt": 9,
+   "best_set": [
+    "SA149",
+    "SA054",
+    "SA026"
+   ],
+   "best_F": 53924.10737046475,
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "best_newly_served_residents": 563988.3400000001,
+   "best_newly_served_insecure": 53924.10737046476,
+   "most_likely_set": [
+    "SA066",
+    "SA054",
+    "SA026"
+   ],
+   "most_likely_ratio": 0.9225933356536935,
+   "most_likely_count": 23,
+   "most_likely_rank": 3
+  },
+  {
+   "round": 7,
+   "bias": [
+    0.6274509803921569,
+    0.5490196078431373,
+    0.803921568627451,
+    0.43137254901960786,
+    0.8235294117647058,
+    -0.6078431372549019,
+    0.7647058823529411,
+    0.7450980392156863,
+    -1.0,
+    0.8627450980392157
+   ],
+   "bias_next": [
+    0.5686274509803921,
+    0.49019607843137253,
+    0.6274509803921569,
+    0.6862745098039216,
+    0.803921568627451,
+    -0.5294117647058824,
+    0.7843137254901961,
+    0.6274509803921569,
+    -1.0,
+    0.9411764705882353
+   ],
+   "cd_angles": [
+    -0.08901197439052946,
+    -0.09037212455401009,
+    -0.020810762225100275
+   ],
+   "transpile_seconds": 0.06,
+   "exec_seconds": 18.89,
+   "total_seconds": 19.06,
+   "isa_gates": {
+    "num_qubits": 156,
+    "active_qubits": 10,
+    "depth": 2686,
+    "depth_2q": 912,
+    "two_qubit_gate": "cz",
+    "two_qubit_count": 1231,
+    "total": 4771,
+    "ops": {
+     "sx": 2220,
+     "rz": 1289,
+     "cz": 1231,
+     "x": 20,
+     "measure": 10,
+     "barrier": 1
+    },
+    "optimization_level": 3
+   },
+   "ideal": {
+    "p_opt": 0.9021103177373806,
+    "p_feasible": 0.9086359475083577,
+    "expected_ratio_feasible": 0.9984821564261572,
+    "shots_99": 1.981643871994434,
+    "energy": -2.196173256139722,
+    "cx": 540,
+    "depth": 700,
+    "best_ratio": 1.0,
+    "best_so_far_ratio": 1.0
+   },
+   "lowest_energy_shot": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far_ratio": 1.0,
+   "energy": 1.7391682710161585,
+   "p_opt": 0.0087890625,
+   "p_opt_stderr": 0.002916784482801634,
+   "p_opt_random": 0.0009765625,
+   "p_opt_random_valid": 0.008333333333333333,
+   "shots_99": 521.660057124363,
+   "shots_99_random": 550.314625794834,
+   "p_feasible": 0.21875,
+   "p_feasible_stderr": 0.012918707573557571,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.7307002322337179,
+   "shots": 1024,
+   "unique_bitstrings": 464,
+   "shots_feasible": 224,
+   "shots_opt": 9,
+   "best_set": [
+    "SA149",
+    "SA054",
+    "SA026"
+   ],
+   "best_F": 53924.10737046475,
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "best_newly_served_residents": 563988.3400000001,
+   "best_newly_served_insecure": 53924.10737046476,
+   "most_likely_set": [
+    "SA146",
+    "SA054",
+    "SA026"
+   ],
+   "most_likely_ratio": 0.9349225209779571,
+   "most_likely_count": 14,
+   "most_likely_rank": 2
+  },
+  {
+   "round": 8,
+   "bias": [
+    0.5686274509803921,
+    0.49019607843137253,
+    0.6274509803921569,
+    0.6862745098039216,
+    0.803921568627451,
+    -0.5294117647058824,
+    0.7843137254901961,
+    0.6274509803921569,
+    -1.0,
+    0.9411764705882353
+   ],
+   "bias_next": [
+    0.6078431372549019,
+    0.43137254901960786,
+    0.5882352941176471,
+    0.6078431372549019,
+    0.803921568627451,
+    -0.45098039215686275,
+    0.803921568627451,
+    0.6078431372549019,
+    -1.0,
+    1.0
+   ],
+   "cd_angles": [
+    -0.09129046458978238,
+    -0.09070563683968509,
+    -0.020811486316138942
+   ],
+   "transpile_seconds": 0.06,
+   "exec_seconds": 20.53,
+   "total_seconds": 20.73,
+   "isa_gates": {
+    "num_qubits": 156,
+    "active_qubits": 10,
+    "depth": 2667,
+    "depth_2q": 912,
+    "two_qubit_gate": "cz",
+    "two_qubit_count": 1231,
+    "total": 4748,
+    "ops": {
+     "sx": 2216,
+     "rz": 1268,
+     "cz": 1231,
+     "x": 22,
+     "measure": 10,
+     "barrier": 1
+    },
+    "optimization_level": 3
+   },
+   "ideal": {
+    "p_opt": 0.9021103177373806,
+    "p_feasible": 0.9086359475083577,
+    "expected_ratio_feasible": 0.9984821564261572,
+    "shots_99": 1.981643871994434,
+    "energy": -2.196173256139722,
+    "cx": 540,
+    "depth": 700,
+    "best_ratio": 1.0,
+    "best_so_far_ratio": 1.0
+   },
+   "lowest_energy_shot": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far_ratio": 1.0,
+   "energy": 1.7253011950025778,
+   "p_opt": 0.009765625,
+   "p_opt_stderr": 0.003073045867962428,
+   "p_opt_random": 0.0009765625,
+   "p_opt_random_valid": 0.008333333333333333,
+   "shots_99": 469.2630758418223,
+   "shots_99_random": 550.314625794834,
+   "p_feasible": 0.224609375,
+   "p_feasible_stderr": 0.013041400560379958,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.723806593566365,
+   "shots": 1024,
+   "unique_bitstrings": 503,
+   "shots_feasible": 230,
+   "shots_opt": 10,
+   "best_set": [
+    "SA149",
+    "SA054",
+    "SA026"
+   ],
+   "best_F": 53924.10737046475,
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "best_newly_served_residents": 563988.3400000001,
+   "best_newly_served_insecure": 53924.10737046476,
+   "most_likely_set": [
+    "SA043",
+    "SA054",
+    "SA026"
+   ],
+   "most_likely_ratio": 0.900681364545716,
+   "most_likely_count": 17,
+   "most_likely_rank": 5
+  },
+  {
+   "round": 9,
+   "bias": [
+    0.6078431372549019,
+    0.43137254901960786,
+    0.5882352941176471,
+    0.6078431372549019,
+    0.803921568627451,
+    -0.45098039215686275,
+    0.803921568627451,
+    0.6078431372549019,
+    -1.0,
+    1.0
+   ],
+   "bias_next": [
+    0.6078431372549019,
+    0.39215686274509803,
+    0.6666666666666666,
+    0.5490196078431373,
+    0.8627450980392157,
+    -0.45098039215686275,
+    0.803921568627451,
+    0.6862745098039216,
+    -1.0,
+    0.8823529411764706
+   ],
+   "cd_angles": [
+    -0.09249910656338409,
+    -0.09087604488802183,
+    -0.020811833827208845
+   ],
+   "transpile_seconds": 0.15,
+   "exec_seconds": 20.06,
+   "total_seconds": 20.37,
+   "isa_gates": {
+    "num_qubits": 156,
+    "active_qubits": 10,
+    "depth": 2676,
+    "depth_2q": 912,
+    "two_qubit_gate": "cz",
+    "two_qubit_count": 1231,
+    "total": 4752,
+    "ops": {
+     "sx": 2210,
+     "rz": 1282,
+     "cz": 1231,
+     "x": 18,
+     "measure": 10,
+     "barrier": 1
+    },
+    "optimization_level": 3
+   },
+   "ideal": {
+    "p_opt": 0.9021103177373806,
+    "p_feasible": 0.9086359475083577,
+    "expected_ratio_feasible": 0.9984821564261572,
+    "shots_99": 1.981643871994434,
+    "energy": -2.196173256139722,
+    "cx": 540,
+    "depth": 700,
+    "best_ratio": 1.0,
+    "best_so_far_ratio": 1.0
+   },
+   "lowest_energy_shot": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far_ratio": 1.0,
+   "energy": 1.8164614581550274,
+   "p_opt": 0.01171875,
+   "p_opt_stderr": 0.003363031570790017,
+   "p_opt_random": 0.0009765625,
+   "p_opt_random_valid": 0.008333333333333333,
+   "shots_99": 390.66741365993454,
+   "shots_99_random": 550.314625794834,
+   "p_feasible": 0.2275390625,
+   "p_feasible_stderr": 0.013101356588894011,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.7201362855143594,
+   "shots": 1024,
+   "unique_bitstrings": 479,
+   "shots_feasible": 233,
+   "shots_opt": 12,
+   "best_set": [
+    "SA149",
+    "SA054",
+    "SA026"
+   ],
+   "best_F": 53924.10737046475,
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "best_newly_served_residents": 563988.3400000001,
+   "best_newly_served_insecure": 53924.10737046476,
+   "most_likely_set": [
+    "SA066",
+    "SA054",
+    "SA026"
+   ],
+   "most_likely_ratio": 0.9225933356536935,
+   "most_likely_count": 14,
+   "most_likely_rank": 3
+  },
+  {
+   "round": 10,
+   "bias": [
+    0.6078431372549019,
+    0.39215686274509803,
+    0.6666666666666666,
+    0.5490196078431373,
+    0.8627450980392157,
+    -0.45098039215686275,
+    0.803921568627451,
+    0.6862745098039216,
+    -1.0,
+    0.8823529411764706
+   ],
+   "bias_next": [
+    0.7058823529411765,
+    0.5098039215686274,
+    0.6862745098039216,
+    0.6666666666666666,
+    0.8627450980392157,
+    -0.5882352941176471,
+    0.7058823529411765,
+    0.7058823529411765,
+    -1.0,
+    0.7450980392156863
+   ],
+   "cd_angles": [
+    -0.09287731289507072,
+    -0.09094200939295738,
+    -0.020812317502629185
+   ],
+   "transpile_seconds": 0.1,
+   "exec_seconds": 20.24,
+   "total_seconds": 20.5,
+   "isa_gates": {
+    "num_qubits": 156,
+    "active_qubits": 10,
+    "depth": 2655,
+    "depth_2q": 912,
+    "two_qubit_gate": "cz",
+    "two_qubit_count": 1231,
+    "total": 4753,
+    "ops": {
+     "sx": 2221,
+     "rz": 1267,
+     "cz": 1231,
+     "x": 23,
+     "measure": 10,
+     "barrier": 1
+    },
+    "optimization_level": 3
+   },
+   "ideal": {
+    "p_opt": 0.9021103177373806,
+    "p_feasible": 0.9086359475083577,
+    "expected_ratio_feasible": 0.9984821564261572,
+    "shots_99": 1.981643871994434,
+    "energy": -2.196173256139722,
+    "cx": 540,
+    "depth": 700,
+    "best_ratio": 1.0,
+    "best_so_far_ratio": 1.0
+   },
+   "lowest_energy_shot": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far": {
+    "sites": [
+     "SA149",
+     "SA054",
+     "SA026"
+    ],
+    "energy": -2.3016504057986427,
+    "feasible": true,
+    "F": 53924.10737046475,
+    "route_km": 135.56681694114735
+   },
+   "best_so_far_ratio": 1.0,
+   "energy": 1.7890782153401175,
+   "p_opt": 0.0126953125,
+   "p_opt_stderr": 0.0034986243865512676,
+   "p_opt_random": 0.0009765625,
+   "p_opt_random_valid": 0.008333333333333333,
+   "shots_99": 360.43822483572393,
+   "shots_99_random": 550.314625794834,
+   "p_feasible": 0.212890625,
+   "p_feasible_stderr": 0.012792217436415647,
+   "p_feasible_random": 0.1171875,
+   "expected_ratio_feasible": 0.722882248897416,
+   "shots": 1024,
+   "unique_bitstrings": 495,
+   "shots_feasible": 218,
+   "shots_opt": 13,
+   "best_set": [
+    "SA149",
+    "SA054",
+    "SA026"
+   ],
+   "best_F": 53924.10737046475,
+   "best_ratio": 1.0,
+   "best_rank": 1,
+   "best_newly_served_residents": 563988.3400000001,
+   "best_newly_served_insecure": 53924.10737046476,
+   "most_likely_set": [
+    "SA054",
+    "SA008",
+    "SA026"
+   ],
+   "most_likely_ratio": 0.9137190301712305,
+   "most_likely_count": 14,
+   "most_likely_rank": 4
+  }
+ ]
+}
