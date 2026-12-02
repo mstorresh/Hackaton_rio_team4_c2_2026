@@ -6,7 +6,8 @@ Rio has 47 social-assistance centres (CRAS) that could also serve food. Which on
 
 ## Slides
 
-(Link)[https://docs.google.com/presentation/d/1fEqC8lJ6g0PAQgsacToqzy7wjCcWt_ec/edit?usp=sharing&ouid=109327168018616112715&rtpof=true&sd=true]
+- **Web:** [Google Slides](https://docs.google.com/presentation/d/1fEqC8lJ6g0PAQgsacToqzy7wjCcWt_ec/edit?usp=sharing&ouid=109327168018616112715&rtpof=true&sd=true)
+- **Local:** [`slides/TEAM 4 - COHEP.pptx`](slides/TEAM%204%20-%20COHEP.pptx)
 
 ## The answer
 
