@@ -1,10 +1,5 @@
-*.aux
-*.log
-*.nav
-*.out
-*.snm
-*.toc
-*.fls
-*.fdb_latexmk
-*.synctex.gz
-*.vrb
+# Only the LaTeX source is versioned. The PDF, Makefile, README and
+# LaTeX aux files stay local; build the deck with `make` or `latexmk -pdf`.
+*
+!.gitignore
+!*.tex
