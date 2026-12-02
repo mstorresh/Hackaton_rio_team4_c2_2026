@@ -19,7 +19,7 @@ Writes:
     figures/quantum/evolution_time_scaling.png
 """
 import json
-from math import comb, factorial
+from math import comb
 
 import matplotlib.pyplot as plt
 import numpy as np
