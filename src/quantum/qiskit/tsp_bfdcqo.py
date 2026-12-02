@@ -123,6 +123,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--stop", action="store_true", help="stop at the stopping round instead of running all rounds")
     ap.add_argument("--no-cd", action="store_true", help="ablation: skip the CD evolution, keep the bias loop")
+    ap.add_argument("--tag", default="", help="optional suffix appended to the output filename (e.g. _ntrot1)")
     args = ap.parse_args()
     for tier in args.tier:
         inst = load(tier, args.variant)
@@ -132,7 +133,7 @@ def main():
         out = solve(args, inst, sites)
         folder = RESULTS / "quantum" / tier / args.variant
         folder.mkdir(parents=True, exist_ok=True)
-        name = f"tsp_bfdcqo{'_nocd' if args.no_cd else ''}" + ("_" + "-".join(args.sites) if args.sites else "")
+        name = f"tsp_bfdcqo{'_nocd' if args.no_cd else ''}" + ("_" + "-".join(args.sites) if args.sites else "") + args.tag
         (folder / f"{name}.json").write_text(json.dumps(out, indent=1))
         a = out["answer"]
         print(f"-> {folder / name}.json  answer: {' -> '.join(a['route'] or ['invalid'])} "

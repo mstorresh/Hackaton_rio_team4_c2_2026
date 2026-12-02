@@ -430,30 +430,52 @@ All results above are exact simulations with all-to-all connectivity. `python -m
 - **Penalty QAOA sits in between,** and its cost grows fastest with depth (every layer repeats all pairwise ZZ terms).
 - **What this means for the claims:** the simulated results show what each method does with perfect gates. On current devices, only shallow XY-QAOA on the small and medium tiers is plausible as is.
 
-## IBM Quantum noisy simulation and real hardware (`qiskit/ibm_qaoa.py`)
+## IBM Quantum noisy simulation and real hardware (`qiskit/ibm_qaoa.py`, `qiskit/ibm_bfdcqo.py`)
 
-Evaluates the saved Penalty QAOA circuits (`qaoa_x_gibbs.json`) transpiled to an IBM Quantum backend's ISA (`generate_preset_pass_manager`, `optimization_level=3`) via `SamplerV2`, scored on the true objective F(S).
+Evaluates both Penalty QAOA (`qaoa_x_gibbs.json`) and closed-loop BF-DCQO transpiled to an IBM Quantum backend's ISA (`generate_preset_pass_manager`, `optimization_level=3`) via `SamplerV2` / `AerSimulator.from_backend`, scored on the true objective F(S).
 
-**Credentials via `.env` (never commit `.env`):** copy [`.env.example`](../../.env.example) to `.env` (already in `.gitignore`) and set `QISKIT_IBM_TOKEN`, `QISKIT_IBM_CHANNEL`, `QISKIT_IBM_INSTANCE` (and optionally `QISKIT_IBM_URL`). `ibm_qaoa.py` auto-loads `<repo>/.env` or `<repo>/../.env` (or `--env-file`) without logging or writing any secret.
+**Credentials via `.env` (never commit `.env`):** copy [`.env.example`](../../.env.example) to `.env` (already in `.gitignore`) and set `QISKIT_IBM_TOKEN`, `QISKIT_IBM_CHANNEL`, `QISKIT_IBM_INSTANCE` (and optionally `QISKIT_IBM_URL`). Both scripts auto-load `<repo>/.env` or `<repo>/../.env` (or `--env-file`) without logging or writing any secret.
 
 ```bash
 python -m src.quantum.qiskit.ibm_qaoa --tier small --backend FakeFez --shots 4096 --plot                # local IBM noisy Aer (0 QPU min)
 python -m src.quantum.qiskit.ibm_qaoa --list-backends                                                   # list live IBM QPUs via .env
 python -m src.quantum.qiskit.ibm_qaoa --tier small --mode live-sim --depths 1 2 --plot                  # local Aer with live QPU noise model
-python -m src.quantum.qiskit.ibm_qaoa --tier small --real-hardware --depths 1 2 --dry-run               # ISA transpilation check (0 QPU min)
 python -m src.quantum.qiskit.ibm_qaoa --tier small --real-hardware --depths 1 2 --dd --twirling --plot  # real IBM QPU
-python -m src.quantum.qiskit.ibm_compare                                                                # compare results/ibm/ vs previous runs
+python -m src.quantum.qiskit.ibm_compare                                                                # compare Penalty QAOA results/ibm/ vs previous runs
+
+python -m src.quantum.qiskit.ibm_bfdcqo --tier small --backend FakeFez --n-trot 1 --plot                # local IBM noisy BF-DCQO (CRAS placement, small)
+python -m src.quantum.qiskit.ibm_bfdcqo --tier medium --backend FakeFez --n-trot 1 --shots 64 --rounds 5 --precision single --plot
+python -m src.quantum.qiskit.ibm_bfdcqo --tier medium --real-hardware --backend ibm_fez --n-trot 1 --rounds 5 --shots 1024 --dd --twirling --plot
+python -m src.quantum.qiskit.ibm_bfdcqo_compare                                                         # compare CRAS placement BF-DCQO ideal vs IBM noisy & real QPU
+
+python -m src.quantum.qiskit.ibm_tsp_bfdcqo --tier small --backend FakeFez --n-trot 1 --plot            # local IBM noisy BF-DCQO (delivery route TSP, small 9q)
+python -m src.quantum.qiskit.ibm_tsp_bfdcqo --tier medium --backend FakeFez --n-trot 1 --shots 512 --rounds 10 --precision single --plot
+python -m src.quantum.qiskit.ibm_tsp_compare                                                            # compare route BF-DCQO ideal vs IBM noisy sims
+python -m src.quantum.qiskit.evolution_scaling                                                          # theoretical & IBM hardware evolution-time scaling vs N, p
 ```
 
-- **Small tier real-hardware & noisy simulation results** (`results/ibm/small/cutoff30_income/`, `results/ibm/comparison_cutoff30_income.md`, `figures/quantum/ibm/qaoa_x_small_ibm_backends.png`, 4,096 shots, depths 1–5):
+- **Penalty QAOA — small tier real-hardware & noisy simulation** (`results/ibm/small/cutoff30_income/`, `results/ibm/comparison_cutoff30_income.md`, `figures/quantum/ibm/qaoa_x_small_ibm_backends.png`, 4,096 shots, depths 1–5):
   - **Real IBM QPU (`ibm_fez`, Heron r2, XY4 DD + Pauli twirling, job `dc7ir55hdvas73bu7lq0`):** peaks at depth 1 (`174 CZ`, `d2q = 93`) with `P(opt) = 0.0425 ± 0.0032` (5.1× random valid sets, ~106 shots to 99 % vs 550, `feas = 28.1 %`, `E[F/F*|feas] = 0.793`), tracking below `ibm_fez live-sim` due to coherent/crosstalk errors beyond the local Markovian noise model. That is **below 1-sweep simulated annealing** (`sa_1`, `0.0600`), the weakest classical baseline.
   - **How much this shows:** 4,096 shots on 120 valid sets (1,024 bitstrings), with the angles tuned on the noiseless statevector and never re-tuned on hardware. It checks that the hardware path works and S* survives the noise; it is not evidence of a speed-up.
   - **Noisy Aer simulations:** under live `ibm_fez` calibration (`live-sim`), Penalty QAOA peaks at depth 2 (`316 CZ`, `d2q = 138`) with `P(opt) = 0.0735 ± 0.0041` (8.8× random valid sets, ~60 shots to 99 %, ahead of `sa_1` at `0.0600`). Static fake backends peak at depth 1: `FakeFez` `0.0588`, `FakeTorino` `0.0435`, `FakeBrisbane` (`166 ECR`) `0.0334`.
   - Deeper layers decay as heavy-hex SWAP overhead grows (`174 → 951 CZ`), while S* (`SA149 + SA054 + SA026`) remains the single most probable feasible bitstring across every backend (including real `ibm_fez`) and every depth 1–5.
 
+- **BF-DCQO (CRAS site placement) — small & medium noisy simulation + real `ibm_fez` QPU** (`results/ibm/{small,medium}/cutoff30_income/`, `results/ibm/bfdcqo_comparison_cutoff30_income.md`, `figures/quantum/ibm/bfdcqo_ideal_vs_noisy_summary.png`, `bfdcqo_small_ideal_vs_noisy.png`, `bfdcqo_medium_ideal_vs_noisy.png`):
+  - **Small tier (`N = 10, p = 3`, 10 rounds × 1,024 shots, exact `density_matrix` noise):** noise flips the optimal Trotter count from `n_trot = 3` to `1`. At `n_trot = 3` (`1,094–1,244` ISA 2Q gates), peak `P(opt)` drops from `0.902` (ideal) to `0.0127` (`FakeFez`), `0.0088` (`FakeTorino`), and `0.0049` (`FakeBrisbane`). Cutting to **`n_trot = 1`** (`381–392` ISA 2Q) boosts peak `P(opt)` up to **22.8×**: **`0.2891`** on `FakeFez` (34.7× random valid, 14 shots to 99 %, 4.9× above `FakeFez` Penalty QAOA), **`0.1992`** on `FakeTorino`, and **`0.0312`** on `FakeBrisbane`. All 6 noisy `small` runs still recover the exact optimum `S*`.
+  - **Medium tier (`N = 20, p = 4`) — noisy simulation vs real `ibm_fez` QPU:**
+    - **Noisy `FakeFez` simulator:** `n_trot = 3` (`6,045 CZ`, 3 × 32 shots) completely thermalizes (`0 %` feasible vs `30 %` ideal by round 3, 0 `S*` hits); `n_trot = 1` (`1,788 CZ`, 5 × 64 shots) lifts feasibility to `10.9 %` (23.7× random bitstrings, best `F/F* = 0.692`) with 0 `S*` hits.
+    - **Real IBM QPU (`ibm_fez`, Heron r2, `n_trot = 1`, `1,788 CZ`, `d2q = 1,422`, XY4 DD + Pauli twirling, 5 × 1,024 = 5,120 shots, jobs `dc7tfcsqtr3c73bd83og`..`dc7tga5pv6mc73bt49tg`):** real hardware coherent/crosstalk errors beyond the local Markovian noise model hold feasibility at `0.3–0.9 %` (near the `0.46 %` uniform bitstring floor), yielding 0 exact `S*` hits across 5,120 shots while the best feasible sample (`SA066 + SA027 + SA026 + SA003`) reaches **`0.7869 F*`** (`61,935` food-insecure residents, rank 63 of 4,845 valid sets, top 1.3 %).
+
+- **BF-DCQO (Delivery route / TSP) — small & medium noisy simulation** (`results/ibm/route/{small,medium}/cutoff30_income/`, `results/ibm/route/tsp_bfdcqo_comparison_cutoff30_income.md`, `figures/quantum/ibm/route/tsp_bfdcqo_ideal_vs_noisy_summary.png`, `tsp_bfdcqo_small_ideal_vs_noisy.png`, `tsp_bfdcqo_medium_ideal_vs_noisy.png`):
+  - **Small route (`p = 3` stops, 9 qubits, 10 rounds × 1,024 shots, exact `density_matrix` noise):** cutting `n_trot = 3 → 1` reduces heavy-hex 2Q gates from `770–800` to `250–255` and boosts peak `P(opt tour)` up to **25.4×**: **`0.3965`** (`FakeFez`, 44.4 % of ideal `0.8938`), **`0.2998`** (`FakeTorino`), and **`0.1562`** (`FakeBrisbane`) vs `0.0156 / 0.0098 / 0.0117` at `n_trot = 3`. All 6 noisy runs recover the exact `135.6 km` Held-Karp tour.
+  - **Medium route (`p = 4` stops, 16 qubits, `FakeFez` parallel `statevector`):** `n_trot = 3` (`3,107 CZ`, `d2q = 1,849`, 5 × 128 shots) produces `0.0 %` valid tours; `n_trot = 1` (`952 CZ`, `d2q = 584`, 10 × 512 = 5,120 shots) lifts valid tours to `1.6 %` (43× uniform random `0.037 %`) and finds a `143.0 km` valid tour (`1.087×` of the `131.6 km` optimum) with 0 exact hits.
+
+- **Evolution-time scaling vs. N and p** (`src/quantum/qiskit/evolution_scaling.py`, `results/quantum/evolution_time_scaling.md`, `figures/quantum/evolution_time_scaling.png`):
+  - Analytical 2Q gate, 2Q depth, and single-shot coherent duration (`T_evol = D_2Q × τ_CZ`) formulas calibrated to `ibm_fez` (`τ_CZ = 84 ns`, median `T_2 = 88 μs`) and overlaid with 12 empirical transpilation points across site placement and delivery routing.
+
 ## Still to do
 
-- Noise-model and real-QPU runs for XY-QAOA, BF-DCQO, and the medium tier (20 qubits).
+- Noise-model and real-QPU runs for XY-QAOA (small and medium), plus real-QPU `small` BF-DCQO (`n_trot = 1`, site placement and 9-qubit delivery route).
 - Decomposition with QAOA (XY mixer) per Planning Area, beside BF-DCQO.
 - Re-optimised angles for the XY mixer along the scaling series, and for penalty QAOA beyond N = 12, 16, 20.
 
