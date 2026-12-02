@@ -4,6 +4,10 @@
 
 Rio has 47 social-assistance centres (CRAS) that could also serve food. Which ones should open, so that the most food-insecure residents reach food within 30 minutes by public transport, and how should a truck from the CEASA-RJ wholesale market supply them? We answer this question exactly with classical methods, then solve it with a full quantum workflow (QAOA and BF-DCQO, in Qiskit and in Ket) and grade every quantum answer against the exact one.
 
+## Slides
+
+(Link)[https://docs.google.com/presentation/d/1fEqC8lJ6g0PAQgsacToqzy7wjCcWt_ec/edit?usp=sharing&ouid=109327168018616112715&rtpof=true&sd=true]
+
 ## The answer
 
 Two plans for the medium tier (open 4 of 20 candidates). Both open SA026 (Engenho de Dentro), SA013 (Rocinha) and SA003 (Ramos); they differ in the fourth site:
