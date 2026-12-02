@@ -49,7 +49,7 @@ Every document in the repository, in suggested reading order.
 | [CLAUDE.md](CLAUDE.md) | team rules for parallel work: who owns which folder, code conventions, how to score results, git |
 | [scripts/reproduce.sh](scripts/reproduce.sh), [tests/](tests/) | one-command reproduction (`quick`, `results`, `full`) and the test suite |
 
-Outputs: figures in [`figures/`](figures/) (`eda/`, `network/`, `classical/`, `route/`, `quantum/`) and tables in [`results/`](results/) (`network/`, `classical/`, `quantum/`).
+Outputs: figures in [`figures/`](figures/) (`eda/`, `network/`, `classical/`, `route/`, `quantum/`) and tables in [`results/`](results/) (`network/`, `classical/`, `quantum/`, `ibm/`).
 
 ## Status
 
@@ -67,6 +67,7 @@ Outputs: figures in [`figures/`](figures/) (`eda/`, `network/`, `classical/`, `r
 - [x] Vehicle-routing extension: OR-Tools fleet routes from CEASA-RJ to all 62 food sites (`src/classical/vrp.py`, map `figures/route/vrp.png`), BF-DCQO on 16-qubit windows of each route (`src/quantum/qiskit/vrp_bfdcqo.py`); three-body (HUBO) BF-DCQO; BF-DCQO on n22
 - [x] Coverage vs delivery-route trade-off: exact Pareto front, QUBO β sweep, BF-DCQO and route QAOA on the front (`src/classical/tradeoff.py`, [src/quantum/README.md](src/quantum/README.md#coverage-vs-route-trade-off))
 - [x] all-47 decomposition by Planning Area with BF-DCQO (max 20 qubits), recovers the exact optimum; benchmarked against exhaustive, greedy and SA; at p = 7–8, where greedy and SA miss the optimum, the decomposition still finds it (`src/quantum/qiskit/decompose.py`, [src/quantum/README.md](src/quantum/README.md#all-47-cras-decomposition-by-planning-area-decomposepy))
+- [x] IBM Quantum noisy simulator (`FakeFez`, `FakeTorino`, `FakeBrisbane`, live-sim) and real IBM QPU (`ibm_fez`) experiments for Penalty QAOA (`small`) and closed-loop BF-DCQO (`small` & `medium`), compared against ideal statevector (`src/quantum/qiskit/ibm_qaoa.py`, `ibm_bfdcqo.py`, `results/ibm/`, `figures/quantum/ibm/`)
 
 ## Scoring solutions: the true objective
 
