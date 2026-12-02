@@ -29,6 +29,7 @@ Two plans for the medium tier (open 4 of 20 candidates). Both open SA026 (Engenh
 | [docs/algorithms.md](docs/algorithms.md) | The model (weights, true objective, QUBO, route encoding) and every classical and quantum algorithm |
 | [docs/results.md](docs/results.md) | Every result with its source file: the plan, classical vs quantum, scaling, all 47 CRAS, route, trade-off, hardware |
 | [docs/limitations.md](docs/limitations.md) | Every limitation and assumption |
+| [How to read the code](#how-to-read-the-code) | Where to start in the code, a map of the modules and where each method lives |
 
 ## Run
 
@@ -110,20 +111,67 @@ python -m src.quantum.analysis.compare         # quantum vs classical table
 
 </details>
 
-## Repository layout
+## How to read the code
+
+**Start at [`main.py`](main.py), then [`src/pipeline.py`](src/pipeline.py).** The pipeline is one short class whose methods are the five stages; each method calls the solvers below. Follow it in this order:
+
+1. **The model**, [`src/core/instance.py`](src/core/instance.py): `load()` reads an instance, `true_objective()` scores any answer, `qubo()` and `pauli_terms()` build the Hamiltonian every quantum solver uses. The instance itself is built once from the data by [`src/core/build.py`](src/core/build.py).
+2. **Classical**, [`src/classical/site_selection.py`](src/classical/site_selection.py): `Exhaustive`, `Greedy`, `SimulatedAnnealing`, all with the same `solve(inst)` interface.
+3. **Quantum**, [`src/quantum/qiskit/qaoa.py`](src/quantum/qiskit/qaoa.py) and [`bfdcqo.py`](src/quantum/qiskit/bfdcqo.py): the `QAOA` and `BFDCQO` classes and their `solve()` loops. [`src/quantum/ket/`](src/quantum/ket/) has the same files in Ket.
+4. **Route**, [`src/classical/tsp.py`](src/classical/tsp.py) (`ExactRoute`, exact Held-Karp) and [`src/quantum/qiskit/tsp_bfdcqo.py`](src/quantum/qiskit/tsp_bfdcqo.py) (BF-DCQO on the route).
+
+Every file starts with a docstring that says what it does, how to run it and what it writes.
+
+```mermaid
+flowchart TD
+    DATA[("data/<br/>challenge CSVs")] -->|"src/core/build.py"| NET[("results/network/<br/>instances: weights, gains, distances")]
+    MAIN["<b>main.py</b> / demo.ipynb"] --> PIPE["<b>src/pipeline.py</b><br/>class Pipeline"]
+    NET --> CORE
+    PIPE -->|"1. model"| CORE["<b>src/core/</b><br/>instance.py: load, true_objective, qubo<br/>routes.py, maps.py, solution.py"]
+    PIPE -->|"2. classical"| CL["<b>src/classical/site_selection.py</b><br/>Exhaustive, Greedy, SimulatedAnnealing"]
+    PIPE -->|"3. quantum"| Q["<b>src/quantum/qiskit/</b> or <b>ket/</b><br/>qaoa.py: QAOA · bfdcqo.py: BFDCQO"]
+    PIPE -->|"4. route"| R["<b>src/classical/tsp.py</b>: ExactRoute<br/><b>src/quantum/*/tsp_bfdcqo.py</b>: route BF-DCQO"]
+    PIPE -->|"5. summary"| OUT[("results/main/<br/>figures/main/")]
+    CL --> CORE
+    Q --> CORE
+    R --> CORE
+    EXP["experiment scripts<br/>src/classical/*.py · src/quantum/qiskit/*.py"] --> CORE
+    EXP --> RES[("results/classical/, results/quantum/<br/>figures/")]
+    AN["<b>src/quantum/analysis/</b><br/>check.py, compare.py, figures"] --> RES
+```
+
+**Where is what:**
+
+| You want to see | Open |
+|---|---|
+| How the data becomes the model (weights, gains, QUBO coefficients) | [`src/core/build.py`](src/core/build.py) |
+| The objective every answer is scored with | `true_objective()` in [`src/core/instance.py`](src/core/instance.py) |
+| The QUBO / Ising Hamiltonian | `qubo()`, `ising()`, `pauli_terms()` in [`src/core/instance.py`](src/core/instance.py) |
+| Classical baselines | [`src/classical/site_selection.py`](src/classical/site_selection.py) (exhaustive, greedy, SA); [`ilp.py`](src/classical/ilp.py), [`brute_force.py`](src/classical/brute_force.py) (how many CRAS) |
+| QAOA circuits (penalty and XY mixer) | [`src/quantum/qiskit/qaoa.py`](src/quantum/qiskit/qaoa.py) |
+| BF-DCQO | [`src/quantum/qiskit/bfdcqo.py`](src/quantum/qiskit/bfdcqo.py) |
+| All 47 CRAS within 20 qubits | [`src/quantum/qiskit/decompose.py`](src/quantum/qiskit/decompose.py) |
+| Delivery route | [`src/classical/tsp.py`](src/classical/tsp.py), [`src/quantum/qiskit/tsp_qaoa.py`](src/quantum/qiskit/tsp_qaoa.py), [`tsp_bfdcqo.py`](src/quantum/qiskit/tsp_bfdcqo.py) |
+| Coverage vs route trade-off | [`src/classical/tradeoff.py`](src/classical/tradeoff.py), [`src/quantum/qiskit/pareto.py`](src/quantum/qiskit/pareto.py) |
+| IBM hardware runs | [`src/quantum/qiskit/ibm_qaoa.py`](src/quantum/qiskit/ibm_qaoa.py), [`ibm_bfdcqo.py`](src/quantum/qiskit/ibm_bfdcqo.py), [`hardware.py`](src/quantum/qiskit/hardware.py) |
+| Qiskit and Ket give the same results | [`src/quantum/analysis/check.py`](src/quantum/analysis/check.py) |
+| Quantum vs classical table | [`src/quantum/analysis/compare.py`](src/quantum/analysis/compare.py) |
+| Tests | [`tests/`](tests/) |
+
+**Folders:**
 
 ```
 main.py              runs the whole workflow
 demo.ipynb           the same, cell by cell
 Dockerfile           the environment in a container
 src/
-  pipeline.py        the stages that main.py and the notebook call
+  pipeline.py        the five stages that main.py and the notebook call
   core/              the model and what every solver shares: data → instance, true objective, QUBO, routes, maps
   eda/               exploratory analysis
-  classical/         classical solvers (exhaustive, greedy, simulated annealing, ILP, Held-Karp, OR-Tools)
+  classical/         classical solvers, as classes (exhaustive, greedy, SA, ILP, Held-Karp, OR-Tools, trade-off, sensitivity)
   quantum/
-    qiskit/          quantum solvers in Qiskit
-    ket/             the same core solvers in Ket
+    qiskit/          quantum solvers in Qiskit, plus the decomposition, IBM hardware runs and hardware estimate
+    ket/             the core solvers again in Ket
     analysis/        checks, comparisons and figures
 tests/               test suite
 docs/                the report and the detailed notes
