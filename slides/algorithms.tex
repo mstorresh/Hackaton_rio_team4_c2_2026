@@ -1,5 +1,6 @@
 % Algorithms used for Challenge 2: CRAS placement and the delivery route.
 % Build from this directory:  latexmk -pdf algorithms.tex   (or pdflatex twice)
+% Convert PDF to PowerPoint:  make pptx   (or: python3 pdf_to_pptx.py algorithms.pdf algorithms.pptx)
 % Numbers come from docs/methods_overview.md, src/quantum/README.md and
 % results/ibm/bfdcqo_comparison_cutoff30_income.md.
 \documentclass[aspectratio=169,11pt]{beamer}
@@ -19,6 +20,7 @@
 \definecolor{cohepRed}{HTML}{CC222B}      % accent3
 \definecolor{cohepCoral}{HTML}{F15B4C}    % accent4
 \definecolor{cohepOrange}{HTML}{FAA41B}   % accent5
+\definecolor{cohepDarkOrange}{HTML}{D35400} % quantum methods (white text stays readable)
 \definecolor{cohepYellow}{HTML}{FFD45B}   % accent6
 \definecolor{cohepGray}{HTML}{666666}     % dk2: connectors and captions
 \definecolor{cohepBoxLine}{HTML}{0F766E}  % process boxes: border
@@ -61,7 +63,7 @@
   colback=#2!12.5!white, colbacktitle=#2, coltitle=white, title={#3},
   fonttitle=\titlefont\large, left=5pt, right=5pt, top=3pt, bottom=4pt, #1}
 \newcommand{\cl}[1]{\textcolor{cohepTeal}{\textbf{#1}}}
-\newcommand{\qu}[1]{\textcolor{cohepRed}{\textbf{#1}}}
+\newcommand{\qu}[1]{\textcolor{cohepDarkOrange}{\textbf{#1}}}
 \arrayrulecolor{cohepGray}
 \hypersetup{colorlinks=true, urlcolor=cohepTeal, linkcolor=.}
 % base papers (DOIs / arXiv ids as in docs/papers/README.md)
@@ -111,15 +113,15 @@ Method & Full name & Ref & Scaling \tabularnewline
 \cl{MCLP (ILP)} & Maximal Covering Location Problem (ILP) & \refChurch & $O(2^N)$ time \tabularnewline
 \cl{Held--Karp} & Exact Dynamic Programming for TSP & \refHeldKarp & $O(2^p p^2)$ time \tabularnewline
 %\cl{Greedy / SA} & Submodular Greedy / Swap Sim.\ Annealing & \refNemhauser; \refKirkpatrick & $O(p N M)$ / $O(S N p^2)$ time \tabularnewline
-
-\multicolumn{4}{@{}l}{\cohepTag{cohepRed}{Quantum} site QUBO ($N$ qubits) \& TSP route QUBO ($p^2$ qubits, $O(p^3)$ 2Q gates)} \tabularnewline
+\addlinespace[8pt]
+\multicolumn{4}{@{}l}{\cohepTag{cohepDarkOrange}{Quantum} site QUBO ($N$ qubits) \& TSP route QUBO ($p^2$ qubits, $O(p^3)$ 2Q gates)} \tabularnewline
 \qu{QAOA} & Quantum Approximate Optimization Algorithm & \refFarhi; \refHadfield & $O(d\,N^2)$ 2Q gates/shot$^{\dagger}$ \tabularnewline
 \qu{BF-DCQO} & Bias-Field Digitized Counterdiabatic Quantum Opt. & \refCadavid & $O(n_{\text{trot}}\,N^2)$ 2Q gates/shot \tabularnewline
 \bottomrule
 \end{tabular}
 
 \vfill
-{\fontsize{6.5pt}{8pt}\selectfont\color{cohepGray} $x_j \in \{0,1\}$: open CRAS $j$ (of $N$). $p$: open sites (= route stops); $M$: hexagons; $S$: SA sweeps; $v_j, \mathrm{overlap}_{jk}$: newly served food-insecure residents (scale $C$); $d_{0j}, d_{jk}$: km (scale $D$); $d$: QAOA depth; $n_{\text{trot}}$: Trotter steps. $^{\dagger}$XY-mixer QAOA drops $\lambda$: $O(Np + dN)$ 2Q gates/shot.}
+{\fontsize{6.5pt}{8pt}\selectfont\color{cohepGray} $x_j \in \{0,1\}$: open CRAS $j$ (of $N$). $p$: open sites (= route stops); $M$: hexagons; $S$: SA sweeps; $v_j, \mathrm{overlap}_{jk}$: newly served food-insecure residents (scale $C$); $d_{0j}, d_{jk}$: km (scale $D$); $d$: QAOA depth; $n_{\text{trot}}$: Trotter steps; 2Q: two-qubit gates. $^{\dagger}$XY-mixer QAOA drops $\lambda$: $O(Np + dN)$ 2Q gates/shot.}
 \end{frame}
 
 % ---------------------------------------------------------------------------
