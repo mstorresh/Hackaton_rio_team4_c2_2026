@@ -27,7 +27,6 @@ import pandas as pd
 
 from src.model.instance import DEFAULT_VARIANT
 from src.paths import FIGURES, RESULTS
-from src.quantum.qiskit.ibm_qaoa import save_multi_backend_plot
 from src.quantum.qiskit.qaoa import shots_to_99
 
 ORDER_HINT = [
@@ -297,9 +296,18 @@ def write_markdown_report(depth_df, lb_df, tier, variant, path):
 
     best_ibm = depth_df.loc[depth_df["p_opt"].idxmax()]
     d4_ideal = depth_df[depth_df["depth"] == 4]["ideal_p_opt"].iloc[0] if (depth_df["depth"] == 4).any() else np.nan
-    sa1_rows = lb_df[lb_df["method"] == "sa_1"]
-    sa1_p = float(sa1_rows["p_opt"].iloc[0]) if len(sa1_rows) else 0.06
-    sa1_cmp = "beats" if best_ibm["p_opt"] > sa1_p else "matches"
+    def lb(method, col, default=np.nan):
+        rows = lb_df[lb_df["method"] == method]
+        return float(rows[col].iloc[0]) if len(rows) else default
+
+    sa1_p, sa1_runs, sa1_ratio = lb("sa_1", "p_opt"), lb("sa_1", "runs_99"), lb("sa_1", "mean_ratio")
+
+    def versus_sa1(run):  # 2 standard errors of the IBM estimate decide "matches"
+        if abs(run["p_opt"] - sa1_p) <= 2 * run["p_opt_stderr"]:
+            return "matches"
+        return "beats" if run["p_opt"] > sa1_p else "falls below"
+
+    sa1_cmp = versus_sa1(best_ibm)
     qpu_df = depth_df[depth_df["mode"] == "qpu"]
     lines += [
         "",
@@ -314,11 +322,13 @@ def write_markdown_report(depth_df, lb_df, tier, variant, path):
             sim_p = float(same_bk_sim["p_opt"].iloc[0])
             sim_note = f" vs `{sim_p:.4f}` in `live-sim` Aer at the same depth (reflecting coherent/crosstalk errors beyond the local Markovian noise model)"
         lines.append(
-            f"- **Real IBM QPU (`{best_qpu['backend']}`, XY4 DD + Pauli twirling):** peaks at **depth {int(best_qpu['depth'])}** with `P(opt) = {best_qpu['p_opt']:.4f} ± {best_qpu['p_opt_stderr']:.4f}` ({best_qpu['p_opt_retention_pct']:.1f}% of ideal depth-{int(best_qpu['depth'])}, **{best_qpu['p_opt']*comb(n,p):.1f}× random valid sets**, `{best_qpu['shots_99']:.0f}` shots to 99% vs `{shots_to_99(1/comb(n,p)):.0f}` random valid, `E[F/F*|feas] = {best_qpu['mean_ratio']:.3f}`){sim_note}."
+            f"- **Real IBM QPU (`{best_qpu['backend']}`, XY4 DD + Pauli twirling):** peaks at **depth {int(best_qpu['depth'])}** with `P(opt) = {best_qpu['p_opt']:.4f} ± {best_qpu['p_opt_stderr']:.4f}` ({best_qpu['p_opt_retention_pct']:.1f}% of ideal depth-{int(best_qpu['depth'])}, **{best_qpu['p_opt']*comb(n,p):.1f}× random valid sets**, `{best_qpu['shots_99']:.0f}` shots to 99% vs `{shots_to_99(1/comb(n,p)):.0f}` random valid, `E[F/F*|feas] = {best_qpu['mean_ratio']:.3f}`){sim_note}. "
+            f"It **{versus_sa1(best_qpu)} 1-sweep simulated annealing** (`sa_1`: `P(opt) = {sa1_p:.4f}`), the weakest classical baseline in the table."
         )
     lines += [
         f"- **Strongest IBM noisy simulator:** `{best_ibm['backend']}` ({best_ibm['mode']}) at **depth {int(best_ibm['depth'])}** achieves `P(opt) = {best_ibm['p_opt']:.4f} ± {best_ibm['p_opt_stderr']:.4f}` ({best_ibm['p_opt_retention_pct']:.1f}% of ideal depth-{int(best_ibm['depth'])} statevector `P(opt) = {best_ibm['ideal_p_opt']:.4f}`, **{best_ibm['p_opt']*comb(n,p):.1f}× random valid sets**, `{best_ibm['shots_99']:.0f}` shots to 99% vs `{shots_to_99(1/comb(n,p)):.0f}` random valid).",
-        f"- **Where IBM runs sit on the previous leaderboard:** `{best_ibm['backend']}` ({best_ibm['mode']}, depth {int(best_ibm['depth'])}) **{sa1_cmp} 1-sweep Simulated Annealing** (`sa_1`: `P(opt) = {sa1_p:.4f}`, `74` runs to 99%) with higher mean feasible solution quality (`{best_ibm['mean_ratio']:.3f}` vs `0.748`), while remaining below ideal depth-4 Qiskit Penalty QAOA (`{d4_ideal:.4f}`), XY-QAOA (`0.3865`), and BF-DCQO (`0.9021`).",
+        f"- **Where IBM runs sit on the previous leaderboard:** `{best_ibm['backend']}` ({best_ibm['mode']}, depth {int(best_ibm['depth'])}) **{sa1_cmp} 1-sweep Simulated Annealing** (`sa_1`: `P(opt) = {sa1_p:.4f}`, `{sa1_runs:.0f}` runs to 99%; mean feasible solution quality `{best_ibm['mean_ratio']:.3f}` vs `{sa1_ratio:.3f}`), while remaining below ideal depth-4 Qiskit Penalty QAOA (`{d4_ideal:.4f}`), XY-QAOA (`{lb('qaoa_xy_d4', 'p_opt'):.4f}`), BF-DCQO (`{lb('bfdcqo_r10', 'p_opt'):.4f}`, its last round, after the bias field has converged) and 5-sweep SA (`{lb('sa_5', 'p_opt'):.4f}`).",
+        f"- **How much this shows:** small tier only ({comb(n, p)} valid sets, {2 ** n} bitstrings), so each 4,096-shot run draws about {4096 / comb(n, p):.0f}× as many shots as there are valid sets and S* shows up even from blind sampling; a QPU P(opt) above random is a sanity check of the hardware path, not evidence of a speed-up. The angles were optimised on the noiseless statevector and transferred, never re-tuned on hardware; hardware-in-the-loop tuning was not tried.",
         "- **Noise flips the optimal depth:** in the previous noiseless Aer & Ket runs, Penalty QAOA improved monotonically from depth 1 to 5 (`0.099 → 0.162`). Under IBM heavy-hex routing (`~1.8–2.1×` 2-qubit gate overhead per layer), **depth 1–2 is optimal** (depth 1 on real `ibm_fez` and fake backends; depth 2 on `ibm_fez live-sim`), and deeper layers decay due to decoherence.",
         "- **Exact optimum preserved as mode:** across every IBM backend (including real `ibm_fez` QPU) and every depth 1–5, the most likely feasible bitstring sampled is still the exact optimum `S* = SA149 + SA054 + SA026` (`F* = 53,924`).",
         "",
@@ -351,7 +361,11 @@ def main():
     write_markdown_report(depth_df, lb_df, args.tier, args.variant, md_path)
 
     fig_dir = FIGURES / "quantum" / "ibm"
-    save_multi_backend_plot([r["_path"] for r in runs], fig_dir / f"qaoa_x_{args.tier}_ibm_backends.png")
+    try:  # the plot helper lives next to the runner, which needs qiskit-ibm-runtime; the tables do not
+        from src.quantum.qiskit.ibm_qaoa import save_multi_backend_plot
+        save_multi_backend_plot([r["_path"] for r in runs], fig_dir / f"qaoa_x_{args.tier}_ibm_backends.png")
+    except ImportError as e:
+        print(f"skipped the per-backend depth plot ({e}); install qiskit-ibm-runtime to draw it")
     save_leaderboard_plot(lb_df, args.tier, fig_dir / f"ibm_vs_previous_{args.tier}.png")
 
     with pd.option_context("display.width", 200, "display.max_columns", 20):

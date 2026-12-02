@@ -1,0 +1,29 @@
+{
+ "variant": "cutoff30_income",
+ "tiers": [
+  "small",
+  "medium"
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "lam": null,
+ "beta": 0.0,
+ "hx": 0.25,
+ "n_trot": 3,
+ "rounds": 10,
+ "alpha": 0.1,
+ "shots": 1024,
+ "stop": true,
+ "three_body": false,
+ "note": "bfdcqo.py defaults with --stop; seed s draws round r's shots with seed s + r"
+}

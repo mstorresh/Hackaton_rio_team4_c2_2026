@@ -8,7 +8,9 @@ Five variants of the small and medium tiers (src/model/build.py, docs/qubo_desig
     cutoff30_pop       every resident counts the same                         -> weight sensitivity
 All share the sites, residents and the 30-min "newly served" mask; the weights w and gains G,
 and so true_objective, differ. People are always counted with the default variant's
-income-adjusted food-insecure residents, so the people columns compare like with like.
+income-adjusted food-insecure residents, so the people columns compare like with like; they
+also favour the default variant, which maximises exactly that count, so read the ratios first.
+Sensitivity to the cutoff T, the income slope and survey error: src/classical/sensitivity.py.
 
 For each tier, the exact optimum of every variant (results/network/reference_optima.csv) is
 scored under every variant: ratio = F_b(S*_a) / F_b(S*_b), using true_objective. It also gets
