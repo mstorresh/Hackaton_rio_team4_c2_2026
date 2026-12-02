@@ -39,7 +39,7 @@
 \textbf{QUBO}, Quadratic Unconstrained Binary Optimization {\footnotesize(\refLucas; \refGlover)}:
 \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}
 \begin{equation*}
-\min_{x \in \{0,1\}^N} \left\{ -\sum_j v_j x_j + \sum_{j<k} G_{jk}\, x_j x_k
+\min_{x \in \{0,1\}^N} \left\{ -\sum_j v_j x_j + \sum_{j<k} \mathrm{overlap}_{jk}\, x_j x_k
 + \beta \Big( \sum_j d_{0j} x_j + \sum_{j<k} d_{jk}\, x_j x_k \Big)
 + \lambda \Big( \sum_j x_j - p \Big)^2 \right\}
 \end{equation*}
