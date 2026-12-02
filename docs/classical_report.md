@@ -569,14 +569,14 @@ The medium plan puts most of its effort in AP3, the Planning Area with the highe
 
 | If the goal is… | Take | Why |
 |---|---|---|
-| **The recommended plan for Rio** | **Medium: SA026, SA013, SA003, SA149** | most food-insecure residents (78.7 k) with 4 CRAS; best targeting (16.5%); optimal in 66 % of survey-error draws |
-| The same with half the delivery route | Medium: SA026, SA013, SA003, **SA027** | 74.9 k food-insecure (−4.8 %) for a 65 km route instead of 132 km; optimal in 28 % of survey-error draws ([classical.md](classical.md#two-plans-to-present-medium-tier)) |
+| **The recommended plan for Rio** | **Medium: SA026, SA013, SA003, SA149** | most food-insecure residents (78.7 k) with 4 CRAS; best targeting (16.5%); optimal in 59 % of survey-error draws (free slope fit) |
+| The same with half the delivery route | Medium: SA026, SA013, SA003, **SA027** | 74.9 k food-insecure (−4.8 %) for a 65 km route instead of 132 km; optimal in 36 % of survey-error draws ([classical.md](classical.md#two-plans-to-present-medium-tier)) |
 | A smaller plan (3 CRAS) | Small: SA026, SA054, SA149 | 53.9 k food-insecure; more residents in total (564 k), but fewer of them in need |
 | A plan with more CRAS | lower λ (see the curves in Sec. 12) | e.g. λ = 5 k opens 7 (small) or 9 (medium) CRAS and reaches about 90% of the reachable food-insecure residents |
 
 ## 15. Limits
 
-- **The weights are estimates.** Food insecurity per hexagon comes from a model with only 5 data points (the APs). The survey reports households, and we apply it to residents. The medium plan holds for β from −1 to −3; at β = −0.5 SA054 replaces SA013. Under ±3.5-point survey error it is optimal in 66 % of draws, and the SA027 plan in 28 % (`python -m src.classical.sensitivity`).
+- **The weights are estimates.** Food insecurity per hexagon comes from a model with only 5 data points (the APs). The survey reports households, and we apply it to residents. The medium plan holds for β from −1 to −3; at β = −0.5 SA054 replaces SA013. Under ±3.5-point survey error it is optimal in 59 % of draws, and the SA027 plan in 36 % (draws with a free slope fit; 66 % and 28 % over all draws) (`python -m src.classical.sensitivity`).
 - **Income is a proxy:** household-head income turned into a per-capita value (challenge statement, Sec. 2.5).
 - **λ is a policy choice.** The plans hold for λ between about 9.5 k and 13.3 k; outside that range the number of CRAS changes.
 - **Access is binary.** A resident at 31 minutes counts as not served. The cutoff matters: the medium optimum changes at T = 20, 25, 35 and 45 min (the T = 30 plan keeps at least 91 % of each, `results/classical/sensitivity_T.csv`).

@@ -32,7 +32,8 @@
   "slope_median": -1.2880557354191526,
   "slope_p05": -4.999999999999999,
   "slope_p95": -0.698127981599896,
-  "slope_at_bound": 111
+  "slope_at_bound": 111,
+  "draws_free_fit": 389
  },
  "detour_factor": 1.35
 }

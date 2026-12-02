@@ -113,43 +113,54 @@ def sweep_beta(D, tiers):
 def sweep_survey(D, tiers):
     rng = np.random.default_rng(SEED)
     wins = {name: {} for name in tiers}
+    wins_free = {name: {} for name in tiers}            # draws where the slope fit is not pinned at its bound
     ratios = {name: [] for name in tiers}
     betas = []
     for _ in range(DRAWS):
         w, beta = weights(D, fi=perturbed(D["fi"], rng))
         betas.append(beta)
+        pinned = np.isclose(beta, B.BETA_BOUNDS[0]) or np.isclose(beta, B.BETA_BOUNDS[1])
         for name, t in tiers.items():
             F = t.scores(w)
             k = int(F.argmax())
             wins[name][k] = wins[name].get(k, 0) + 1
+            if not pinned:
+                wins_free[name][k] = wins_free[name].get(k, 0) + 1
             ratios[name].append(F / F[k])               # every set's ratio in this draw
     rows = []
+    betas = np.array(betas)
+    n_free = int(sum(wins_free[next(iter(tiers))].values()))
     for name, t in tiers.items():
         R = np.array(ratios[name])
         star = t.index(optimum_sites(name, DEFAULT_VARIANT))
         for k, c in sorted(wins[name].items(), key=lambda kv: -kv[1]):
-            rows.append(dict(tier=name, plan=t.label(k), wins=c, share=c / DRAWS, is_default=k == star,
+            cf = wins_free[name].get(k, 0)
+            rows.append(dict(tier=name, plan=t.label(k), wins=c, share=c / DRAWS, wins_free_fit=cf,
+                             share_free_fit=cf / n_free, is_default=k == star,
                              mean_ratio=R[:, k].mean(), worst_ratio=R[:, k].min(), route_km=t.km(k)))
-    betas = np.array(betas)
     stats = dict(slope_median=float(np.median(betas)), slope_p05=float(np.percentile(betas, 5)),
                  slope_p95=float(np.percentile(betas, 95)),
-                 slope_at_bound=int(np.isclose(betas, B.BETA_BOUNDS[0]).sum()))
+                 slope_at_bound=int(DRAWS - n_free), draws_free_fit=n_free)
     return pd.DataFrame(rows), stats
 
 
 def plot(dT, dS, path):
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.2), gridspec_kw=dict(width_ratios=[1.1, 1]))
     ax = axes[0]
-    med = dS[dS.tier == "medium"].head(6).iloc[::-1]
+    med = dS[dS.tier == "medium"].sort_values("share_free_fit", ascending=False).head(6).iloc[::-1]
+    n_free = int(round(med.wins_free_fit.sum() / med.share_free_fit.sum())) if med.share_free_fit.sum() else 0
     cols = [SITE_COLOURS[0] if d else "#b8b8b8" for d in med.is_default]
-    ax.barh(range(len(med)), 100 * med.share, color=cols)
+    ax.barh(range(len(med)), 100 * med.share_free_fit, color=cols)
+    ax.scatter(100 * med.share, range(len(med)), marker="|", s=160, color=INK, zorder=3,
+               label="all draws, incl. those with the slope at its bound")
     ax.set_yticks(range(len(med)), [f"{p}\n{km:.0f} km route" for p, km in zip(med.plan, med.route_km)],
                   fontsize=7.5)
-    for y, s in enumerate(med.share):
-        ax.text(100 * s + 1, y, f"{100 * s:.0f}%", va="center", fontsize=8, color=INK)
+    for y, s in enumerate(med.share_free_fit):
+        ax.text(100 * s + 1, y + 0.28, f"{100 * s:.0f}%", va="center", fontsize=8, color=INK)
     ax.set_xlabel("share of survey-noise draws in which the plan is optimal (%)")
-    ax.set_title(f"Medium tier: winner under ±{NOISE_PTS} pts survey error ({DRAWS} draws)",
-                 fontsize=9.5, color=INK, loc="left")
+    ax.legend(fontsize=7, frameon=False, loc="lower right")
+    ax.set_title(f"Medium tier: winner under ±{NOISE_PTS} pts survey error\n"
+                 f"({n_free} of {DRAWS} draws with a free slope fit)", fontsize=9.5, color=INK, loc="left")
     ax.spines[["top", "right"]].set_visible(False)
     ax = axes[1]
     ax.axis("off")
