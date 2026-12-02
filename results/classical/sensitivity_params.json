@@ -1,0 +1,38 @@
+{
+ "variant": "cutoff30_income",
+ "tiers": [
+  "small",
+  "medium"
+ ],
+ "T_list": [
+  20,
+  25,
+  30,
+  35,
+  40,
+  45
+ ],
+ "beta_list": [
+  0.0,
+  -0.5,
+  -1.0,
+  -2.0,
+  -3.0
+ ],
+ "fitted_beta": -1.2814117066321276,
+ "beta_bounds_fallback": [
+  -5.0,
+  0.0
+ ],
+ "noise_pts": 3.5,
+ "noise": "uniform shift of each Planning Area's moderate + severe rate, split kept",
+ "draws": 500,
+ "seed": 0,
+ "survey_slope": {
+  "slope_median": -1.2880557354191526,
+  "slope_p05": -4.999999999999999,
+  "slope_p95": -0.698127981599896,
+  "slope_at_bound": 111
+ },
+ "detour_factor": 1.35
+}
