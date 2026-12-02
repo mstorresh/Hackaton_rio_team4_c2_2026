@@ -122,12 +122,13 @@ def test_default_weights_match_the_committed_instance():
 
 @needs_data
 def test_calibration_survives_survey_error():
-    from src.classical.sensitivity import perturbed
+    from src.classical.sensitivity import Sensitivity
     from src.core import build
     D = build.load_data()
     rng = np.random.default_rng(0)
     for _ in range(50):  # each draw used to raise in brentq about 1 time in 6 before the slope was bounded
-        p_h, beta = build.estimate_food_insecurity(D["hexes"], perturbed(D["fi"], rng).reset_index(), D["basket"])
+        rates = Sensitivity.perturbed(D["fi"], rng).reset_index()
+        p_h, beta = build.estimate_food_insecurity(D["hexes"], rates, D["basket"])
         assert build.BETA_BOUNDS[0] <= beta <= build.BETA_BOUNDS[1]
         assert np.isfinite(p_h).all() and (p_h > 0).all() and (p_h < 1).all()
 
