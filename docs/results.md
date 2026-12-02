@@ -18,7 +18,32 @@ Exact optimum of each tier (`results/network/reference_optima.csv`), confirmed b
 | medium | 4 of 20 | SA149 + SA026 + SA013 + SA003 | **78,709** | 75,200 | 477 k | 71.4 % | 131.6 km |
 | all 47 CRAS | 4 of 47 | SA149 + SA026 + SA013 + SA003 (the medium optimum) | 78,709 | 76,488 | 477 k | | 131.6 km |
 
-![The recommended plan](../figures/route/final_medium.png)
+**Two plans for the medium tier.** The survey's margin cannot separate the optimum (A) from the knee of the coverage vs route front (B):
+
+| Plan | Sites | Food-insecure reached | … below the food basket | Residents | Coverage ≤ 30 min | Route | Optimal under survey error* |
+|---|---|---|---|---|---|---|---|
+| **A: the optimum** | SA149 + SA026 + SA013 + SA003 | **78,709** | **42.4 k** | 477 k | 71.4 % | 131.6 km | 59 % |
+| **B: the short route** | SA027 + SA026 + SA013 + SA003 | 74,908 | 36.1 k | 647 k | 74.1 % | **65.4 km** | 36 % |
+
+\* Share of 389 draws: each Planning Area's rate shifted by up to ±3.5 points, the income slope refitted freely (`results/classical/sensitivity_survey.csv`). In the other 111 of 500 draws the slope hits its bound (−5) and A wins 90 %; over all 500, 66 % and 28 %. Over all draws A keeps on average 98.6 % of each draw's optimum (worst 86.5 %), B 92.9 % (worst 77.8 %).
+
+![Plan A](../figures/route/final_medium.png)
+
+**How the medium optimum moves with the other uncertain inputs** (`python -m src.classical.sensitivity`, exact enumeration):
+
+| Access cutoff T | Optimum | Lead over the 2nd best | Plan A's ratio |
+|---|---|---|---|
+| 20 min | SA008 + SA026 + SA013 + SA003 | 2.0 % | 0.914 |
+| 25 min | SA146 + SA026 + SA013 + SA003 | 0.5 % | 0.967 |
+| **30 min** | **SA149 + SA026 + SA013 + SA003 (A)** | 4.5 % | 1 |
+| 35 min | SA149 + SA054 + SA026 + SA003 | 0.9 % | 0.991 |
+| 40 min | SA149 + SA026 + SA013 + SA003 (A) | 5.0 % | 1 |
+| 45 min | SA146 + SA149 + SA043 + SA013 | 0.1 % | 0.942 |
+
+- **Income slope** (`sensitivity_beta.csv`): every slope from −1 to −3 keeps plan A; the fitted slope is −1.28. At −0.5 SA054 replaces SA013, and at 0 (an even share within each Planning Area) the optimum is SA043 + SA054 + SA026 + SA003.
+- **What is stable:** SA026 and SA003 are in the optimum for every T from 20 to 40 minutes, and SA013 in all but 35. Plan A keeps at least 91 % of every cutoff's optimum.
+
+![Sensitivity of the plan](../figures/classical/sensitivity.png)
 
 **How many CRAS** (formulation C, a cost λ per CRAS; `results/classical/<tier>_lambda_sweep.csv`): each extra CRAS adds less. At λ = 10,000 people the optimum opens exactly 3 (small) and 4 (medium), and it stays the same for λ between 8.6–13.3 k (small) and 9.5–13.3 k (medium). Brute force and the ILP agree on all 51 values of λ in both tiers.
 
@@ -53,7 +78,19 @@ SA026 is chosen under every weighting, and the access function does not change t
 | Random valid set | 0.0083 | 550 | 0.0002 | 22,310 | 100 % |
 
 - **BF-DCQO's answer** (its lowest-energy shot) is S\* in every run, with or without the counterdiabatic step. The CD step finds it sooner and makes the final distribution concentrate on it: 0.77 against 0.043 on medium. On small, the ablation settles on the second-best set.
-- **Depth-4 QAOA needs 100–130× fewer shots than random valid sets on medium**, but one QAOA shot is worth about one 1-sweep annealing run, and QAOA must also tune its angles (hundreds of circuit runs).
+- **Depth-4 QAOA needs 100–130× fewer shots than random valid sets on medium**, but one QAOA shot is worth about one 1-sweep annealing run. Its shot counts also leave out training: tuning the angles takes 2,595 (XY) and 3,077 (penalty) exact evaluations on medium, counting the small-tier tuning they start from. On hardware each evaluation would need about 10³ shots (`training_evals` in the CSV).
+
+**BF-DCQO over 10 seeds** (`results/quantum/bfdcqo_seeds_summary_cutoff30_income.csv`, `python -m src.quantum.qiskit.bfdcqo_seeds`). The last-round P(opt) is measured after the bias field has locked onto the best shot so far, so shots are the fair measure:
+
+| Tier | Method | Answer = S\* | S\* first sampled after (median shots) | Loop stops after (median shots) | Random valid sets, same shots: P(see S\*) | Random bit strings, same shots |
+|---|---|---|---|---|---|---|
+| small | BF-DCQO | 10 of 10 | 1,024 | 4,096 | 1.00 | 0.98 |
+| medium | **BF-DCQO** | **10 of 10** | **2,048** | **6,144** | 0.72 | 0.006 |
+| medium | without the CD step | 10 of 10 | 4,096 | 10,240 | 0.88 | 0.010 |
+
+- **The answer is right on every seed.** The last-round P(opt) is 0.77 for 9 of 10 medium seeds and 0.0003 for the tenth.
+- **The comparison that matters is with random bit strings,** because the penalty encoding samples from all 2²⁰ of them. Random valid sets would also find S\* with this many shots, because there are only 4,845 of them.
+- **The CD step halves the shots** needed to see S\* and to stop.
 - **Two-qubit gates (medium):** XY-QAOA 296 CX at depth 4 (+ the Dicke state), penalty QAOA 1,520, BF-DCQO 2,280 per round.
 - **Three-body (HUBO) BF-DCQO:** the same answer on small and medium, with 6 % more CX on medium.
 - **22 qubits (n22):** BF-DCQO finds the optimum in round 3 and returns it as its answer. The bias field, though, ends on a near-optimal set (P(opt) 0.0002 at round 10), so keeping the best shot is what saves the run.
@@ -167,9 +204,10 @@ QAOA finds plans that no weighted sum can reach, and it beats random sampling up
 **The best method in simulation (BF-DCQO) is the hardest to run.** Its counterdiabatic term couples many pairs, so routing on heavy-hex multiplies its CX count by 2.5. Only shallow XY-QAOA is plausible on today's devices without error mitigation.
 
 **Real IBM hardware** (`results/ibm/comparison_cutoff30_income.md`): the small-tier penalty-QAOA circuits ran on the `ibm_fez` device (Heron r2, dynamical decoupling and Pauli twirling, 4,096 shots).
-- At depth 1 (174 CZ), P(opt) = 0.0425 ± 0.003: 5.1× a random valid set, about 106 shots to 99 %.
+- At depth 1 (174 CZ), P(opt) = 0.0425 ± 0.003: 5.1× a random valid set, about 106 shots to 99 %, but below 1-sweep simulated annealing (0.06).
 - Deeper circuits lose to the noise.
 - S\* is the most probable valid answer at every depth 1–5, on the real device and on every noise model.
+- **How much this shows:** 4,096 shots against 120 valid sets, with angles tuned on the noiseless simulator and never re-tuned on hardware. It checks the hardware path, not a speed-up.
 
 ![IBM backends](../figures/quantum/ibm/qaoa_x_small_ibm_backends.png)
 

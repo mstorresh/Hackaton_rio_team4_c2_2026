@@ -13,6 +13,7 @@ $$p_i = \sigma\big(\alpha_{AP(i)} + \beta \ln(\text{income}_i / \text{food baske
 
 - The slope β = −1.28 is fitted on the five Planning Areas: when income doubles, the odds of food insecurity fall to 0.41×.
 - Each α_AP is calibrated so the area's population-weighted mean of pᵢ equals its survey rate exactly. The weights never contradict the survey; they only place the food-insecure residents inside each area.
+- With only five points, a perturbed survey can push the free fit to extreme slopes. The fit is then redone with β bounded to [−5, 0]. That never happens on the survey itself, so the default weights are unchanged.
 
 **Access and gain.** A trip of t minutes gives access A(t) = 1 if t ≤ 30 (default), or exp(−t/20) (sensitivity). A blank travel time gives A = 0. Candidate site j adds, for hexagon i, its gain over the 58 existing kitchens and restaurants:
 
@@ -58,6 +59,7 @@ All in `src/classical/` as classes ([src/classical/README.md](../src/classical/R
 | `SimulatedAnnealing` | p sites | the penalty-free QUBO with swap moves (one site out, one in, so always p open), sweeps × N steps, temperature linear from max \|Q\| to 0, Metropolis acceptance | 1–18 ms per run |
 | `ExactRoute` | route | Held-Karp dynamic programming, O(2^k k²), cross-checked by brute force over (k−1)!/2 orders up to 9 stops | under 1 ms for 4 stops |
 | `Tradeoff` | coverage vs route | F and the exact route km of every set (all orders at once), Pareto front, and the QUBO optimum for 81 values of β | seconds |
+| `Sensitivity` | stability of the plan | the exact optimum of every C(N, p) set again for 6 access cutoffs, 6 income slopes and 500 random shifts of the survey rates (±3.5 points per Planning Area, slope refitted) | about 2 min |
 | `FleetRouting` | 62-stop network | OR-Tools capacitated routing: cheapest-arc start, guided local search, stopped at 5,000 solutions so every run gives the same routes; 5 trucks of 14 drops | about 4 min for the joint, per-area and one-truck plans |
 
 Greedy works well here because coverage has diminishing returns, the case it is built for. It fails only on all 47 CRAS at p = 7–8 under two sensitivity weightings. There, sites in different areas pay off only together, and greedy commits too early.
@@ -152,6 +154,8 @@ Quality is the hypervolume against the exact front.
 | Ratio | F(S) / F(S\*) | quality of an answer; the second-best set is 0.5–8 % below the optimum depending on the instance, so a high ratio can still be a miss |
 | P(opt) | probability that one sample (or one classical run) is S\* | the main quantum figure |
 | Shots to 99 % | ln 0.01 / ln(1 − P(opt)) | time to solution in samples; compared with drawing random valid sets, 1 / C(N, p) |
+| Shots until S\* is seen, shots used | for BF-DCQO, over 10 seeds: the round S\* first appears and the round the loop stops, times 1,024 shots | the fair measure for BF-DCQO, whose last-round P(opt) is taken after the bias field has locked on; compared with random valid sets and random bit strings at the same budget |
+| Training evaluations | exact circuit evaluations spent tuning QAOA's angles, including those of the tier they were transferred from | QAOA's hidden cost; about 10³ shots each on hardware |
 | Valid share | samples with exactly p sites (or a valid tour) | the cost of a penalty |
 | Rank | position of the returned set among all C(N, p) sets | |
 | Gates | CX (Qiskit, transpiled to {CX, RZ, SX, X}) or CNOT (Ket), two-qubit depth, heavy-hex overhead | hardware cost |

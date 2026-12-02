@@ -609,5 +609,5 @@ Each variant's exact optimum is scored under every variant: ratio = F_b(S\*_a) /
 
 - **The default reaches the most food-insecure residents and the most of the poorest** in both tiers. The first holds by construction (the people columns use this report's estimate, which the default maximises), so the worst-ratio column is the real robustness test.
 - **Same sites under decaying access, but not under every cutoff:** see Sec. 15 and `src/classical/sensitivity.py`.
-- **Sensitive to the weights in the medium tier:** under resident weights it keeps 69 % of that optimum, because counting everyone favours the dense North (SA008, SA027) over the poor West Zone (SA149). That is a different target, not a weakness of the plan.
+- **Sensitive to the weights in the medium tier:** under resident weights it keeps 69 % of that optimum, because counting everyone favours denser areas (SA008 in Jacarepaguá, SA027 in Botafogo) over the poor West Zone (SA149). That is a different target, not a weakness of the plan.
 - **SA026 is chosen in every variant** of both tiers.

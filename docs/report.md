@@ -9,21 +9,25 @@ How to run everything: [README](../README.md#run).
 ## Summary
 
 - **The question.** Rio has 47 social-assistance centres (CRAS) that could also serve food. Which ones should open, so that the most food-insecure residents reach food within 30 minutes by public transport, and how should a truck from the CEASA-RJ wholesale market supply them?
-- **The answer** for the medium tier (open 4 of 20 candidates), exact and confirmed by every method:
+- **The answer: two plans** for the medium tier (open 4 of 20 candidates). Both open **SA026** Engenho de Dentro, **SA013** Rocinha and **SA003** Ramos; they differ in the fourth site.
 
-  | Open these CRAS | Food-insecure residents newly within 30 min | All residents newly within 30 min | Delivery loop from CEASA-RJ |
-  |---|---|---|---|
-  | **SA026** Engenho de Dentro, **SA013** Rocinha, **SA003** Ramos, **SA149** Paciência | **78,709** | 477 k | 131.6 km (road estimate) |
+  | Plan | Fourth CRAS | Food-insecure residents newly within 30 min | All residents newly within 30 min | City coverage within 30 min (today 63.7 %) | Delivery loop from CEASA-RJ |
+  |---|---|---|---|---|---|
+  | **A: the optimum** | SA149 Paciência | **78,709** | 477 k | 71.4 % | 131.6 km |
+  | **B: the short route** | SA027 Botafogo | 74,908 (−4.8 %) | 647 k | 74.1 % | **65.4 km** |
 
-  City coverage within 30 minutes goes from 63.7 % to 71.4 % of residents. One in six of the newly served residents is food-insecure (16.5 %), against one in ten for the small-tier plan. If delivery cost matters more, swapping SA149 for SA027 halves the route (65.4 km) and keeps 95 % of the food-insecure residents reached.
+  - **Plan A** is the exact optimum of our model, confirmed by every classical and quantum method. One in six of its newly served residents is food-insecure (16.5 %, against 11.6 % for plan B).
+  - **The survey cannot separate the two plans.** Within the survey's own margin (about ±3.5 points per Planning Area), A is the optimum in 59 % of the draws and B in 36 %.
+  - **So the final choice is a policy one:** how much delivery distance 3.8 k food-insecure residents are worth.
 - **The classical baseline is exact.** Exhaustive search and an integer program solve every instance, including all 47 CRAS, in seconds or less. Every quantum result below is scored against that exact optimum, on the true objective, never on the QUBO energy.
 - **The quantum workflow:** QAOA (penalty and constraint-preserving XY mixer), BF-DCQO (bias-field digitized counterdiabatic optimisation), a three-body (HUBO) version, a decomposition that reaches all 47 CRAS within 20 qubits, route QAOA with a swap mixer, route BF-DCQO, and multi-objective QAOA for the coverage vs route trade-off. The six core solvers exist in both Qiskit and Ket, which give the same output distributions to 10⁻¹⁴.
 - **Main findings:**
-  - **BF-DCQO is the strongest method for site selection.** It needs no classical optimiser and finds the medium-tier optimum in round 2. From round 6 it puts 77 % of its samples on the optimum, against 2–3 % for depth-4 QAOA.
+  - **BF-DCQO is the strongest method for site selection.** It needs no classical optimiser. On the medium tier it returns the optimum in 10 of 10 seeds. The optimum first appears after a median of 2,048 shots, and the loop stops after 6,144. For comparison, random bit strings, which is what the penalty encoding samples from, would find it with probability 0.006. Random valid sets with the same budget would find it with probability 0.72, so the gain is in searching the 2²⁰ bit strings, not the 4,845 valid sets.
+  - **QAOA finds the optimum too, but at a higher cost.** It needs 2,600–3,100 exact evaluations to tune its angles before sampling.
   - **The decomposition reaches all 47 CRAS within 20 qubits and recovers the exact optimum.** That includes three instances (p = 7–8) where greedy and simulated annealing miss it.
   - **For the route, the swap-mixer QAOA puts 93 % of its samples on the optimal tour, and BF-DCQO finds the optimal tour on every route instance.**
   - **Multi-objective QAOA finds 8 Pareto-optimal plans that no weighted-sum method can reach.**
-  - **On a real IBM quantum computer (ibm_fez)**, depth-1 QAOA samples the optimum 5× more often than random. The optimum is also the most probable valid answer.
+  - **On a real IBM quantum computer (ibm_fez)**, small-tier depth-1 QAOA samples the optimum 5× more often than random. The optimum is also the most probable valid answer. With only 120 valid sets this checks the hardware path; it is not evidence of a speed-up.
 - **What this is not:** a quantum advantage. These instances are classically easy. The value is a complete, honest quantum workflow on the real data, graded against exact answers, plus evidence of where simple classical heuristics fail and the quantum pipeline does not.
 
 ## 1. The problem and why it matters
@@ -81,6 +85,13 @@ Details and every decision: [algorithms.md](algorithms.md), [qubo_design.md](qub
 
 **How many CRAS?** We also solved a version where each CRAS has a cost λ, measured in people. The optimum then chooses the number of sites itself. Each extra CRAS adds less than the one before: in the medium tier the 4th adds 13.3 k food-insecure residents and the 5th 9.5 k. At λ = 10,000 (a new facility must bring at least ten thousand people that nothing else serves), the optimum opens exactly 3 CRAS in the small tier and 4 in the medium tier, the numbers the challenge suggests. Brute force over all 2^N subsets and the ILP agree on all 51 values of λ ([classical_report.md](classical_report.md)).
 
+**How stable is the plan?** We re-solved the tiers exactly while changing the uncertain inputs (`src/classical/sensitivity.py`):
+- **Survey error.** Shifting each Planning Area's food-insecurity rate within ±3.5 points (500 draws): plan A wins 59 % of the draws, plan B 36 %.
+- **Income slope of the weights.** Any slope from −1 to −3 keeps plan A. At −0.5, SA054 replaces SA013.
+- **Access cutoff T.** SA026 and SA003 are in every medium plan from 20 to 40 minutes; the fourth site changes with T. The 30-minute plan keeps at least 91 % of each cutoff's optimum.
+
+So the core of the plan, SA026, SA013 and SA003, is stable, while the fourth site depends on choices the data cannot settle.
+
 ## 5. Quantum workflow
 
 Details: [algorithms.md](algorithms.md); every number: [results.md](results.md).
@@ -104,18 +115,21 @@ Every number is in [results.md](results.md), with its source file.
 
 **Site selection, medium tier (20 qubits, 4,845 valid sets):**
 
-| Method | P(optimum) per sample or run | Valid samples | Two-qubit gates | Classical optimiser |
+| Method | P(optimum) per sample or run | Valid samples | Two-qubit gates | Tuning before sampling |
 |---|---|---|---|---|
-| **BF-DCQO** | **0.77** (answer = optimum, found in round 2, ~6,000 shots) | 79 % | 2,280 CX per round | none |
+| **BF-DCQO** | **0.77** at the last round (9 of 10 seeds; answer = optimum in 10 of 10) | 79 % | 2,280 CX per round | none |
 | BF-DCQO without the CD step | 0.043 | 26 % | 0 | none |
-| Penalty QAOA, depth 4 | 0.027 (170 shots to 99 %) | 11 % | 1,520 CX | COBYLA, ~480 circuit runs |
-| XY-mixer QAOA, depth 4 | 0.020 (229 shots to 99 %) | 100 % | 296 CX + Dicke state | COBYLA |
-| Simulated annealing, 20 sweeps | 0.48 per run | 100 % | | |
-| Greedy / exhaustive | 1 | 100 % | | |
+| Penalty QAOA, depth 4 | 0.027 (170 shots to 99 %) | 11 % | 1,520 CX | 3,077 exact evaluations |
+| XY-mixer QAOA, depth 4 | 0.020 (229 shots to 99 %) | 100 % | 296 CX + Dicke state | 2,595 exact evaluations |
+| Simulated annealing, 20 sweeps | 0.48 per run | 100 % | | none |
+| Greedy / exhaustive | 1 | 100 % | | none |
 | Random valid set | 0.0002 (22,310 draws to 99 %) | 100 % | | |
 
-- **Every quantum method finds the optimum, and BF-DCQO concentrates on it.** The counterdiabatic step is what makes the difference: without it the loop still finds the optimum by keeping its best shot, but it ends with only 4 % of the probability there.
-- **QAOA is 100–130× faster than random sampling** in shots to the optimum, but one depth-4 QAOA shot is worth about one short simulated-annealing run.
+- **Every quantum method finds the optimum, and BF-DCQO concentrates on it.**
+  - **It is consistent across seeds:** over 10 seeds its answer is always the optimum. The optimum first appears after a median of 2,048 shots, and the loop stops after 6,144.
+  - **The counterdiabatic step makes the difference.** Without it, the optimum appears later (median 4,096 shots), and the loop stops later (10,240). It ends with only 4 % of the probability on the optimum.
+  - **Its last-round P(opt) of 0.77 says little about the search.** It is measured after the bias field has locked onto the best shot so far, and one seed in ten ends at 0.0003, still with the right answer.
+- **QAOA's real cost is its training.** In shots it beats random valid sets by 100–130×, but its angles take 2,600–3,100 exact evaluations to tune; on hardware each one would need about 10³ shots. One depth-4 QAOA shot is worth about one short simulated-annealing run.
 - **Scaling (N = 6–22, angles transferred from N = 10).** XY-QAOA stays 17–20× better than random from N = 16 to 22. With transferred angles, penalty QAOA collapses away from N = 10; re-optimising its angles brings it back to 22× random at N = 20.
 
 **All 47 CRAS** (47 qubits, beyond simulation): the decomposition stays within 20 qubits and finds the exact optimum.
@@ -135,27 +149,36 @@ Every number is in [results.md](results.md), with its source file.
 
 **Hardware.**
 - **Compilation for IBM's heavy-hex layout:** a depth-1 XY-QAOA circuit on 20 qubits needs 123 CX, which is plausible on today's devices. One BF-DCQO round needs about 5,700 CX, which is not. The best method in simulation is the hardest to run.
-- **Real IBM quantum computer (ibm_fez):** on the small tier, depth-1 penalty QAOA samples the optimum with P = 0.0425. That is 5× a random valid set, and the optimum is still the most probable valid answer.
+- **Real IBM quantum computer (ibm_fez):** on the small tier, depth-1 penalty QAOA samples the optimum with P = 0.0425.
+  - That is 5× a random valid set, and the optimum is still the most probable valid answer.
+  - It is below 1-sweep simulated annealing (0.06).
+  - Its 4,096 shots are 34× the 120 valid sets, with angles tuned on the simulator. It checks that the hardware path works, not a speed-up.
 
 ## 7. Impact: what the plan means for Rio
 
-![The recommended plan and its delivery route](../figures/route/final_medium.png)
+![Plan A and its delivery route](../figures/route/final_medium.png)
 
-| | Recommended plan (medium tier) | Smaller plan (small tier) |
+| Medium tier | Plan A: the optimum | Plan B: the short route |
 |---|---|---|
-| CRAS | SA026, SA013, SA003, SA149 | SA026, SA054, SA149 |
-| Food-insecure residents newly within 30 min | **78.7 k** | 53.9 k |
-| … of whom with income below the food basket | 42.4 k | 16.9 k |
-| All residents newly within 30 min | 477 k | 564 k |
-| Share of new users who are food-insecure | **16.5 %** | 9.6 % |
-| City coverage within 30 min (today 63.7 %) | 71.4 % | 72.8 % |
-| Delivery loop from CEASA-RJ | 131.6 km | 135.6 km |
+| CRAS | SA026, SA013, SA003, **SA149** (Paciência) | SA026, SA013, SA003, **SA027** (Botafogo) |
+| Food-insecure residents newly within 30 min | **78.7 k** | 74.9 k |
+| … of whom with income below the food basket | **42.4 k** | 36.1 k |
+| All residents newly within 30 min | 477 k | 647 k |
+| Share of new users who are food-insecure | **16.5 %** | 11.6 % |
+| City coverage within 30 min (today 63.7 %) | 71.4 % | 74.1 % |
+| Delivery loop from CEASA-RJ | 131.6 km | **65.4 km** |
+| Optimal under survey error (share of draws) | 59 % | 36 % |
 
-- **Where the people are.** 42.9 k of the 78.7 k live in the North Zone (AP3), the area with the highest food-insecurity rate; 22.4 k in the South Zone (AP2, mostly Rocinha) and 13.3 k in the West Zone (AP5).
-- **Why each site.** SA026 reaches the largest unserved group in the North Zone. SA003, next to Complexo do Alemão, has the highest density of need: 32 % of the people it adds are food-insecure. SA013 serves Rocinha. SA149 is the only West Zone CRAS that adds more than 10,000 food-insecure residents.
-- **The plan targets need, not density.** Counting every resident instead would choose denser areas (SA008, SA027): that plan reaches 690 k people but only 64 k food-insecure.
-- **Robustness.** SA026 is chosen under every weighting we tried, and a smooth access function (exponential decay, τ = 20 min) picks exactly the same four sites. The plan is most sensitive to how people are weighted, which is a policy choice; we state ours.
-- **The delivery trade-off.** The one 132 km loop is long because SA149 lies in the far West Zone. Replacing it with SA027 (Botafogo) gives a 65.4 km loop and still reaches 74.9 k food-insecure residents (95 %). A planner can pick from the 14 Pareto-optimal plans.
+- **Where the people are (plan A).** 42.9 k of the 78.7 k live in the North Zone (AP3), the area with the highest food-insecurity rate. Another 22.4 k live in the South Zone (AP2, mostly Rocinha) and 13.3 k in the West Zone (AP5).
+- **Why each site.**
+  - SA026 reaches the largest unserved group in the North Zone.
+  - SA003, next to Complexo do Alemão, has the highest density of need: 32 % of the people it adds are food-insecure.
+  - SA013 serves Rocinha.
+  - SA149 is the only West Zone CRAS that adds more than 10,000 food-insecure residents. It is also why plan A's loop is long: Paciência is 32 km from CEASA-RJ in a straight line, the farthest of the four.
+- **A versus B.** Plan B swaps the far West Zone site for Botafogo. It reaches more residents overall and halves the route, but fewer food-insecure and fewer of the poorest. The survey cannot settle the choice. A targets need; B serves more people and is cheaper to supply. Both are on the exact Pareto front of coverage against route length, along with 12 other plans a planner can choose from.
+- **The plans target need, not density.** Counting every resident instead would choose denser areas (SA008, SA027): that plan reaches 690 k people but only 64 k food-insecure.
+- **What is robust.** SA026, SA013 and SA003 are in both plans and in the optimum for every income slope from −1 to −3. SA026 is chosen under every weighting we tried. A smooth access function (exponential decay, τ = 20 min) picks exactly plan A.
+- **The small tier** (open 3 of 10): SA026, SA054 and SA149 reach 53.9 k food-insecure residents on a 135.6 km loop.
 - **The whole network.** Supplying all 58 existing facilities plus the new CRAS takes 5 trucks and 376 km with joint routing (OR-Tools). Routing each Planning Area separately needs 7 trucks and 471 km.
 - **Who is still left out.** 161 k food-insecure residents are beyond 30 minutes of every candidate. Reaching them needs other sites, not a better choice among these.
 
@@ -163,16 +186,25 @@ Every number is in [results.md](results.md), with its source file.
 
 Full list: [limitations.md](limitations.md).
 
-- **Data.** Food insecurity is surveyed for only 5 areas (about 400 households each). The survey counts households and we apply it to residents. Income is a household-head proxy. OpenStreetMap misses street markets. Rail and ferry times are approximate.
-- **Model.** Access is a 30-minute cutoff, facilities have no capacity, and distances are 1.35 × straight line instead of a road network.
+- **Data.**
+  - Food insecurity is surveyed for only 5 areas (about 400 households each), so within the survey's margin two plans tie (section 7).
+  - The income slope that spreads it inside each area is fitted on those 5 points.
+  - The survey counts households and we apply it to residents.
+  - Income is a household-head proxy. OpenStreetMap misses street markets. Rail and ferry times are approximate.
+- **Model.**
+  - Access is a 30-minute cutoff, and the fourth site changes with the cutoff.
+  - Facilities have no capacity.
+  - Distances are 1.35 × the straight line, not a road network.
+  - On the small and medium tiers the chosen sites barely overlap, so the QUBO's pairwise term matters little there. The all-47 instances at p = 7–8 are the real test of the encoding.
 - **Quantum evidence.**
   - Almost every run is a noiseless simulation; the real-hardware run covers only small-tier penalty QAOA.
-  - BF-DCQO's answer is its best sample, not a proof of optimality.
-  - Some settings were tuned on the small tier or on the instances they are scored on; this is stated in [results.md](results.md).
+  - BF-DCQO's answer is its best sample, not a proof of optimality, and its last-round P(opt) varies by seed.
+  - QAOA's shot counts leave out the 2,600–3,100 evaluations spent tuning its angles.
+  - Some settings were tuned on the small tier or on the instances they are scored on; [results.md](results.md) says which.
   - The instances are classically easy: an ILP solves all 47 CRAS in about 0.1 s. We claim no quantum advantage.
 
 ## 9. Reproducibility
 
 - **One command:** `python main.py` runs the whole workflow (model, classical, quantum, route, summary) on the small tier in about a minute; `--tier medium --sdk ket` switches tier and SDK. [demo.ipynb](../demo.ipynb) does the same cell by cell, and the Dockerfile gives the same environment.
-- **Fixed seeds:** every result records its parameters. 33 tests and a Qiskit vs Ket consistency check run in under a minute, without the organisers' data.
+- **Fixed seeds:** every result records its parameters. 38 tests and a Qiskit vs Ket consistency check run in about a minute, without the organisers' data.
 - **Everything else:** `scripts/reproduce.sh` reruns each experiment in order, and each script's docstring says what it writes.
