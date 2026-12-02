@@ -3,20 +3,70 @@
 % Numbers come from docs/methods_overview.md, src/quantum/README.md and
 % results/ibm/bfdcqo_comparison_cutoff30_income.md.
 \documentclass[aspectratio=169,11pt]{beamer}
-\usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{booktabs}
+\usepackage{colortbl}
 \usepackage{array}
 \usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
 
-\definecolor{cls}{HTML}{1F77B4}   % classical
-\definecolor{qnt}{HTML}{9467BD}   % quantum
-\setbeamercolor{block title}{bg=black!8}
-\setbeamercolor{block body}{bg=black!3}
-\newcommand{\cl}[1]{\textcolor{cls}{\textbf{#1}}}
-\newcommand{\qu}[1]{\textcolor{qnt}{\textbf{#1}}}
-\hypersetup{colorlinks=true, urlcolor=cls, linkcolor=.}
+% ---- Style of the team deck "TEAM 4 - COHEP.pptx" (Slidesgo "Food Bank Organization Infographics") ----
+% Theme colours (ppt/theme/theme1.xml) and the process boxes of its TSP slide.
+\definecolor{cohepTeal}{HTML}{537C78}     % accent1
+\definecolor{cohepSage}{HTML}{7AA591}     % accent2
+\definecolor{cohepRed}{HTML}{CC222B}      % accent3
+\definecolor{cohepCoral}{HTML}{F15B4C}    % accent4
+\definecolor{cohepOrange}{HTML}{FAA41B}   % accent5
+\definecolor{cohepYellow}{HTML}{FFD45B}   % accent6
+\definecolor{cohepGray}{HTML}{666666}     % dk2: connectors and captions
+\definecolor{cohepBoxLine}{HTML}{0F766E}  % process boxes: border
+\definecolor{cohepBoxFill}{HTML}{E0EDEC}  % process boxes: fill
+
+% Fonts: Roboto for text and Fira Sans for titles, as in the deck (which uses Fira Sans Extra
+% Condensed, not in TeX Live); formulas in Latin Modern, LaTeX's scalable Computer Modern.
+\usepackage{lmodern}
+\usepackage[sfdefault]{roboto}
+\usefonttheme[onlymath]{serif}
+\newcommand{\titlefont}{\fontfamily{FiraSans-LF}\fontseries{semibold}\selectfont}
+
+% White slides, centred black titles, grey page number, no navigation symbols.
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.8cm, text margin right=0.8cm}  % the deck's 36 pt margins
+\setbeamercolor{normal text}{fg=black, bg=white}
+\setbeamercolor{structure}{fg=cohepTeal}
+\setbeamercolor{frametitle}{fg=black}
+\setbeamerfont{frametitle}{size=\LARGE}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip\vskip0.8em%
+  \centering{\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\titlefont\insertframetitle\par}%
+  \vskip0.1em}
+\setbeamercolor{page number in head/foot}{fg=cohepGray}
+\setbeamertemplate{footline}{%
+  \hfill{\usebeamercolor[fg]{page number in head/foot}\scriptsize\insertframenumber\,/\,\inserttotalframenumber}%
+  \hspace*{1.1em}\vskip0.7em}
+\setbeamercolor{itemize item}{fg=black}
+\setbeamertemplate{itemize item}{\small\textbullet}
+% Translucent circles in the corner, like the deck's slides (12.5 % opacity).
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\the\paperwidth,\the\paperheight);
+    \fill[cohepTeal, opacity=0.125]   (\paperwidth+0.2cm, 0.6cm) circle (1.5cm);
+    \fill[cohepOrange, opacity=0.125] (\paperwidth-1.3cm, -0.4cm) circle (1.1cm);
+    \fill[cohepRed, opacity=0.125]    (\paperwidth-0.1cm, -0.5cm) circle (0.9cm);
+  \end{tikzpicture}}
+
+% Solid tag with white text (the deck's coloured circles and labels) and boxes with a solid
+% header over a 12.5 % tint (its "CEASA-RJ / Food Supply Source" pairs).
+\newcommand{\cohepTag}[2]{{\setlength{\fboxsep}{1.6pt}\colorbox{#1}{\textcolor{white}{\titlefont #2}}}}
+\newtcolorbox{cohepBox}[3][]{enhanced, sharp corners, boxrule=0pt, frame hidden,
+  colback=#2!12.5!white, colbacktitle=#2, coltitle=white, title={#3},
+  fonttitle=\titlefont\large, left=5pt, right=5pt, top=3pt, bottom=4pt, #1}
+\newcommand{\cl}[1]{\textcolor{cohepTeal}{\textbf{#1}}}
+\newcommand{\qu}[1]{\textcolor{cohepRed}{\textbf{#1}}}
+\arrayrulecolor{cohepGray}
+\hypersetup{colorlinks=true, urlcolor=cohepTeal, linkcolor=.}
 % base papers (DOIs / arXiv ids as in docs/papers/README.md)
 \newcommand{\refLucas}{\href{https://doi.org/10.3389/fphy.2014.00005}{Lucas 2014}}
 \newcommand{\refGlover}{\href{https://arxiv.org/abs/1811.11538}{Glover et al.\ 2018}}
@@ -36,13 +86,17 @@
 % ---------------------------------------------------------------------------
 \begin{frame}{QUBO formulation and solvers}
 \small
-\textbf{QUBO}, Quadratic Unconstrained Binary Optimization {\footnotesize(\refLucas; \refGlover)}:
-\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}
+{\titlefont\large QUBO}, Quadratic Unconstrained Binary Optimization {\footnotesize(\refLucas; \refGlover)}:
+\begin{tcolorbox}[enhanced, sharp corners, boxrule=0pt, frame hidden, colback=cohepSage!12.5!white,
+  left=2pt, right=2pt, top=0pt, bottom=1pt, before skip=3pt, after skip=5pt]
+\fontsize{9.5pt}{11pt}\selectfont
+\setlength{\abovedisplayskip}{0pt}\setlength{\belowdisplayskip}{0pt}
 \begin{equation*}
 \min_{x \in \{0,1\}^N} \left\{ -\sum_j v_j x_j + \sum_{j<k} \mathrm{overlap}_{jk}\, x_j x_k
 + \beta \Big( \sum_j d_{0j} x_j + \sum_{j<k} d_{jk}\, x_j x_k \Big)
 + \lambda \Big( \sum_j x_j - p \Big)^2 \right\}
 \end{equation*}
+\end{tcolorbox}
 
 \footnotesize
 \renewcommand{\arraystretch}{1.0}
@@ -51,47 +105,49 @@
 \toprule
 Method & Full name & Ref & Complexity {\scriptsize(worst case)} \tabularnewline
 \midrule
-\multicolumn{4}{@{}l}{\cl{Classical}: exact} \tabularnewline
-\textbf{ILP} & Integer Linear Programming & \refChurch & $O(2^N)$ \tabularnewline
-\textbf{TSP} & Travelling Salesman Problem (Held--Karp) & \refHeldKarp & $O(2^p p^2)$ \tabularnewline
-\multicolumn{4}{@{}l}{\qu{Quantum}: on the QUBO} \tabularnewline
-\textbf{QAOA} & Quantum Approximate Optimization Algorithm & \refFarhi & $O(d\,N^2)$ \tabularnewline
-\textbf{BF-DCQO} & Bias-Field Digitized Counterdiabatic Quantum Optimization & \refCadavid & $O(n_{\text{trot}}\,N^2)$ \tabularnewline
+\multicolumn{4}{@{}l}{\cohepTag{cohepTeal}{Classical} exact} \tabularnewline
+\cl{ILP} & Integer Linear Programming & \refChurch & $O(2^N)$ \tabularnewline
+\cl{TSP} & Travelling Salesman Problem (Held--Karp) & \refHeldKarp & $O(2^p p^2)$ \tabularnewline
+\multicolumn{4}{@{}l}{\cohepTag{cohepRed}{Quantum} on the QUBO} \tabularnewline
+\qu{QAOA} & Quantum Approximate Optimization Algorithm & \refFarhi & $O(d\,N^2)$ \tabularnewline
+\qu{BF-DCQO} & Bias-Field Digitized Counterdiabatic Quantum Optimization & \refCadavid & $O(n_{\text{trot}}\,N^2)$ \tabularnewline
 \bottomrule
 \end{tabular}
 
 \vfill
-{\scriptsize $x_j = 1$: CRAS $j$ opens. $N$ CRAS, $p$ open, $p$ route stops, $d$ QAOA depth, $n_{\text{trot}}$ Trotter steps}
+{\scriptsize\color{cohepGray} $x_j = 1$: CRAS $j$ opens. $N$ CRAS, $p$ open, $p$ route stops, $d$ QAOA depth, $n_{\text{trot}}$ Trotter steps}
 \end{frame}
 
 % ---------------------------------------------------------------------------
 \begin{frame}{QAOA vs BF-DCQO}
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
-\begin{block}{\qu{QAOA}: learns its angles}
+\begin{cohepBox}[equal height group=qaoa-vs-bfdcqo, coltitle=black]{cohepOrange}{QAOA: learns its angles}
 \small
 \vspace{4pt}\centerline{$|\gamma, \beta\rangle = \prod\nolimits_{l=1}^{d} e^{-i\beta_l H_M}\, e^{-i\gamma_l H_C}\, |{+}\rangle^{\otimes N}$}
+\vspace{6pt}
 \begin{itemize}
   \item Alternates the cost $H_C$ (the QUBO) and a mixer $H_M$, $d$ times.
   \item A classical optimiser tunes the $2d$ angles: many circuit runs.
 \end{itemize}
-\end{block}
+\end{cohepBox}
 \end{column}
 \begin{column}{0.48\textwidth}
-\begin{block}{\qu{BF-DCQO}: no angles to learn}
+\begin{cohepBox}[equal height group=qaoa-vs-bfdcqo]{cohepRed}{BF-DCQO: no angles to learn}
 \small
 \vspace{4pt}\centerline{$H(\lambda) = (1 - \lambda) H_i + \lambda H_C + \dot\lambda A_\lambda$}
+\vspace{6pt}
 \begin{itemize}
   \item A fixed, fast sweep from $H_i$ to $H_C$; the counterdiabatic term $A_\lambda$ keeps the state near the ground state.
   \item After each round, $\langle Z_j \rangle$ of the best shots sets the bias field of $H_i$ for the next round.
 \end{itemize}
-\end{block}
+\end{cohepBox}
 \end{column}
 \end{columns}
 
 \vfill
 \small In short: QAOA \textbf{optimises parameters}, BF-DCQO \textbf{feeds back measurements}. \newline
-{\footnotesize Medium tier: QAOA, $\sim$480 circuit runs to tune 8 angles; BF-DCQO, $\sim$6 rounds of 1{,}024 shots.}
+{\footnotesize\color{cohepGray} Medium tier: QAOA, $\sim$480 circuit runs to tune 8 angles; BF-DCQO, $\sim$6 rounds of 1{,}024 shots.}
 \end{frame}
 
 \end{document}
