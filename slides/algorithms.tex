@@ -1,0 +1,98 @@
+% Algorithms used for Challenge 2: CRAS placement and the delivery route.
+% Build from this directory:  latexmk -pdf algorithms.tex   (or pdflatex twice)
+% Numbers come from docs/methods_overview.md, src/quantum/README.md and
+% results/ibm/bfdcqo_comparison_cutoff30_income.md.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+
+\definecolor{cls}{HTML}{1F77B4}   % classical
+\definecolor{qnt}{HTML}{9467BD}   % quantum
+\setbeamercolor{block title}{bg=black!8}
+\setbeamercolor{block body}{bg=black!3}
+\newcommand{\cl}[1]{\textcolor{cls}{\textbf{#1}}}
+\newcommand{\qu}[1]{\textcolor{qnt}{\textbf{#1}}}
+\hypersetup{colorlinks=true, urlcolor=cls, linkcolor=.}
+% base papers (DOIs / arXiv ids as in docs/papers/README.md)
+\newcommand{\refLucas}{\href{https://doi.org/10.3389/fphy.2014.00005}{Lucas 2014}}
+\newcommand{\refGlover}{\href{https://arxiv.org/abs/1811.11538}{Glover et al.\ 2018}}
+\newcommand{\refChurch}{\href{https://doi.org/10.1111/j.1435-5597.1974.tb00902.x}{Church \& ReVelle 1974}}
+\newcommand{\refHeldKarp}{\href{https://doi.org/10.1137/0110015}{Held \& Karp 1962}}
+\newcommand{\refFarhi}{\href{https://arxiv.org/abs/1411.4028}{Farhi et al.\ 2014}}
+\newcommand{\refCadavid}{\href{https://doi.org/10.1103/PhysRevResearch.7.L022010}{Cadavid et al.\ 2025}}
+\newcommand{\refNemhauser}{\href{https://doi.org/10.1007/BF01588971}{Nemhauser et al.\ 1978}}
+\newcommand{\refKirkpatrick}{\href{https://doi.org/10.1126/science.220.4598.671}{Kirkpatrick et al.\ 1983}}
+
+\title{Algorithms: CRAS placement and the delivery route}
+\author{Team 4 \textperiodcentered{} Rio Quantum Hack 2026 \textperiodcentered{} Challenge 2}
+\date{}
+
+\begin{document}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{QUBO formulation and solvers}
+\small
+\textbf{QUBO}, Quadratic Unconstrained Binary Optimization {\footnotesize(\refLucas; \refGlover)}:
+\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{6pt}
+\begin{equation*}
+\min_{x \in \{0,1\}^N}\; -\sum_j v_j x_j + \sum_{j<k} o_{jk}\, x_j x_k
++ \beta \Big( \sum_j d_{0j} x_j + \sum_{j<k} d_{jk}\, x_j x_k \Big)
++ \lambda \Big( \sum_j x_j - p \Big)^2
+\end{equation*}
+
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l >{\raggedright}p{0.50\textwidth} l l@{}}
+\toprule
+Method & Full name & Base paper & Time \tabularnewline
+\midrule
+\multicolumn{4}{@{}l}{\cl{Classical}: exact reference} \tabularnewline
+\textbf{ILP} & Integer Linear Programming & \refChurch & $O(2^N)$ \tabularnewline
+\textbf{TSP} & Travelling Salesman Problem, Held--Karp algorithm & \refHeldKarp & $O(2^k k^2)$ \tabularnewline
+\multicolumn{4}{@{}l}{\qu{Quantum}: on the QUBO} \tabularnewline
+\textbf{QAOA} & Quantum Approximate Optimization Algorithm & \refFarhi & $O(d\,N^2)$ \tabularnewline
+\textbf{BF-DCQO} & Bias-Field Digitized Counterdiabatic Quantum Optimization & \refCadavid & $O(n_{\text{trot}}\,N^2)$ \tabularnewline
+\bottomrule
+\end{tabular}
+
+\vfill
+{\scriptsize $x_j = 1$: CRAS $j$ opens. $N$ CRAS, $p$ open, $k = p$ route stops, $d$ QAOA depth, $n_{\text{trot}}$ Trotter steps.
+ILP: worst case. Quantum: gates per circuit; QAOA also needs optimiser iterations.}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{QAOA vs BF-DCQO}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{\qu{QAOA}: learns its angles}
+\small
+\vspace{4pt}\centerline{$|\gamma, \beta\rangle = \prod\nolimits_{l=1}^{d} e^{-i\beta_l H_M}\, e^{-i\gamma_l H_C}\, |{+}\rangle^{\otimes N}$}
+\begin{itemize}
+  \item Alternates the cost $H_C$ (the QUBO) and a mixer $H_M$, $d$ times.
+  \item A classical optimiser tunes the $2d$ angles: many circuit runs.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{\qu{BF-DCQO}: no angles to learn}
+\small
+\vspace{4pt}\centerline{$H(\lambda) = (1 - \lambda) H_i + \lambda H_C + \dot\lambda A_\lambda$}
+\begin{itemize}
+  \item A fixed, fast sweep from $H_i$ to $H_C$; the counterdiabatic term $A_\lambda$ keeps the state near the ground state.
+  \item After each round, $\langle Z_j \rangle$ of the best shots sets the bias field of $H_i$ for the next round.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+
+\vfill
+\small In short: QAOA \textbf{optimises parameters}, BF-DCQO \textbf{feeds back measurements}. \newline
+{\footnotesize Medium tier: QAOA, $\sim$480 circuit runs to tune 8 angles; BF-DCQO, $\sim$6 rounds of 1{,}024 shots.}
+\end{frame}
+
+\end{document}
