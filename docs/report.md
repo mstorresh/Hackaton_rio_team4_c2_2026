@@ -27,7 +27,10 @@ How to run everything: [README](../README.md#run).
   - **The decomposition reaches all 47 CRAS within 20 qubits and recovers the exact optimum.** That includes three instances (p = 7–8) where greedy and simulated annealing miss it.
   - **For the route, the swap-mixer QAOA puts 93 % of its samples on the optimal tour, and BF-DCQO finds the optimal tour on every route instance.**
   - **Multi-objective QAOA finds 8 Pareto-optimal plans that no weighted-sum method can reach.**
-  - **On a real IBM quantum computer (ibm_fez)**, small-tier depth-1 QAOA samples the optimum 5× more often than random. The optimum is also the most probable valid answer. With only 120 valid sets this checks the hardware path; it is not evidence of a speed-up.
+  - **On IBM hardware, 10 qubits work and 20 do not yet.**
+    - On the real ibm_fez device, small-tier depth-1 QAOA samples the optimum 5× more often than random. With only 120 valid sets, that checks the hardware path; it is not evidence of a speed-up.
+    - Under IBM noise models, shallow BF-DCQO still recovers the small-tier optimum and route.
+    - On the real device, the 20-qubit BF-DCQO circuit runs longer than the qubits' coherence time, and its samples are no better than random bit strings.
 - **What this is not:** a quantum advantage. These instances are classically easy. The value is a complete, honest quantum workflow on the real data, graded against exact answers, plus evidence of where simple classical heuristics fail and the quantum pipeline does not.
 
 ## 1. The problem and why it matters
@@ -149,10 +152,10 @@ Every number is in [results.md](results.md), with its source file.
 
 **Hardware.**
 - **Compilation for IBM's heavy-hex layout:** a depth-1 XY-QAOA circuit on 20 qubits needs 123 CX, which is plausible on today's devices. One BF-DCQO round needs about 5,700 CX, which is not. The best method in simulation is the hardest to run.
-- **Real IBM quantum computer (ibm_fez):** on the small tier, depth-1 penalty QAOA samples the optimum with P = 0.0425.
-  - That is 5× a random valid set, and the optimum is still the most probable valid answer.
-  - It is below 1-sweep simulated annealing (0.06).
-  - Its 4,096 shots are 34× the 120 valid sets, with angles tuned on the simulator. It checks that the hardware path works, not a speed-up.
+- **IBM noise models and the real ibm_fez device:**
+  - **10 qubits work.** On the real device, small-tier depth-1 penalty QAOA samples the optimum with P = 0.0425, 5× a random valid set (but below 1-sweep simulated annealing). Under IBM noise models, BF-DCQO cut to one Trotter step reaches P(opt) 0.29 and recovers the optimum on every run; route BF-DCQO recovers the optimal small route.
+  - **20 qubits do not yet.** The medium-tier BF-DCQO circuit (1,788 CZ) runs longer than the qubits' coherence time on the real device: no shot is the optimum and the valid share is close to random bit strings. Its best valid sample reaches 0.79 F\*.
+  - So on today's hardware only shallow circuits are usable: depth-1 XY-QAOA, one Trotter step of BF-DCQO on 10 qubits, or the 5–17-qubit sub-problems of the decomposition.
 
 ## 7. Impact: what the plan means for Rio
 
@@ -197,7 +200,7 @@ Full list: [limitations.md](limitations.md).
   - Distances are 1.35 × the straight line, not a road network.
   - On the small and medium tiers the chosen sites barely overlap, so the QUBO's pairwise term matters little there. The all-47 instances at p = 7–8 are the real test of the encoding.
 - **Quantum evidence.**
-  - Almost every run is a noiseless simulation; the real-hardware run covers only small-tier penalty QAOA.
+  - The benchmarks are noiseless simulations. The hardware runs cover small-tier penalty QAOA and medium-tier BF-DCQO on ibm_fez, plus BF-DCQO on IBM noise models; at 20 qubits the hardware result is no better than random.
   - BF-DCQO's answer is its best sample, not a proof of optimality, and its last-round P(opt) varies by seed.
   - QAOA's shot counts leave out the 2,600–3,100 evaluations spent tuning its angles.
   - Some settings were tuned on the small tier or on the instances they are scored on; [results.md](results.md) says which.

@@ -94,13 +94,16 @@ python -m src.classical.run                    # exact solvers, how many CRAS (c
 python -m src.classical.tsp                    # exact delivery routes
 python -m src.classical.tradeoff               # coverage vs route Pareto front
 python -m src.classical.vrp                    # fleet routing for the whole network (OR-Tools)
+python -m src.classical.sensitivity            # how the optimum moves with the cutoff, income slope and survey error
 python -m src.quantum.qiskit.qaoa --tier small --mixer xy --depth 5   # QAOA (also --mixer x)
 python -m src.quantum.qiskit.bfdcqo            # BF-DCQO (also --no-cd, --three-body)
+python -m src.quantum.qiskit.bfdcqo_seeds      # BF-DCQO over 10 seeds, in shots, against random sampling
 python -m src.quantum.qiskit.tsp_qaoa --mixer perm                    # route QAOA, swap mixer
 python -m src.quantum.qiskit.tsp_bfdcqo        # route BF-DCQO
 python -m src.quantum.qiskit.decompose         # all 47 CRAS within 20 qubits
 python -m src.quantum.qiskit.pareto            # multi-objective QAOA
 python -m src.quantum.qiskit.hardware          # compiled circuits for IBM heavy-hex
+python -m src.quantum.qiskit.ibm_bfdcqo --tier small --backend FakeFez --n-trot 1   # BF-DCQO on an IBM noise model
 python -m src.quantum.ket.qaoa --tier small    # any core solver with Ket: qiskit -> ket
 python -m src.quantum.analysis.compare         # quantum vs classical table
 ```

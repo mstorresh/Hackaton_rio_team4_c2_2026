@@ -203,13 +203,24 @@ QAOA finds plans that no weighted sum can reach, and it beats random sampling up
 
 **The best method in simulation (BF-DCQO) is the hardest to run.** Its counterdiabatic term couples many pairs, so routing on heavy-hex multiplies its CX count by 2.5. Only shallow XY-QAOA is plausible on today's devices without error mitigation.
 
-**Real IBM hardware** (`results/ibm/comparison_cutoff30_income.md`): the small-tier penalty-QAOA circuits ran on the `ibm_fez` device (Heron r2, dynamical decoupling and Pauli twirling, 4,096 shots).
-- At depth 1 (174 CZ), P(opt) = 0.0425 ± 0.003: 5.1× a random valid set, about 106 shots to 99 %, but below 1-sweep simulated annealing (0.06).
-- Deeper circuits lose to the noise.
-- S\* is the most probable valid answer at every depth 1–5, on the real device and on every noise model.
-- **How much this shows:** 4,096 shots against 120 valid sets, with angles tuned on the noiseless simulator and never re-tuned on hardware. It checks the hardware path, not a speed-up.
+**IBM noise models and the real `ibm_fez` device** (Heron r2; dynamical decoupling and Pauli twirling on hardware). Sources: `results/ibm/comparison_cutoff30_income.md`, `bfdcqo_comparison_cutoff30_income.md` and `route/tsp_bfdcqo_comparison_cutoff30_income.md`.
+
+| Circuit | Where | Two-qubit gates | Result |
+|---|---|---|---|
+| Penalty QAOA, small, depth 1 | **real ibm_fez**, 4,096 shots | 174 CZ | P(opt) 0.0425: 5.1× a random valid set, below 1-sweep simulated annealing (0.06); S\* is still the most probable valid answer |
+| BF-DCQO, small, 1 Trotter step | FakeFez noise model, 10 × 1,024 shots | 392 CZ | P(opt) 0.289, 35× a random valid set; S\* recovered on all 6 noisy runs |
+| BF-DCQO, small, 3 Trotter steps (as in simulation) | FakeFez noise model | 1,231 CZ | P(opt) 0.013 |
+| Route BF-DCQO, small route, 1 Trotter step | FakeFez noise model | 254 CZ | P(optimal tour) 0.397; the 135.6 km tour recovered on all 6 noisy runs |
+| BF-DCQO, medium, 1 Trotter step | **real ibm_fez**, 5 × 1,024 shots | 1,788 CZ | 0.3–0.9 % valid samples (random bit strings: 0.46 %), no shot is S\*; best valid sample 0.787 F\* (rank 63 of 4,845) |
+| Route BF-DCQO, medium route, 1 Trotter step | FakeFez noise model, 10 × 512 shots | 952 CZ | 1.6 % valid tours, best 143.0 km against the optimal 131.6 |
+
+- **Under noise, shallower is better.** Cutting BF-DCQO from 3 Trotter steps to 1 multiplies its P(opt) by up to 23× on the noise models, because it divides the two-qubit gates by three.
+- **10 qubits work; 20 do not yet.** On the small tier the noisy runs still recover the optimum. The 20-qubit BF-DCQO circuit on the real device takes about 119 μs, longer than the qubits' coherence time (T₂ ≈ 88 μs), and its samples are no better than random bit strings.
+- **Penalty QAOA on hardware** has depth-1 angles tuned on the noiseless simulator and never re-tuned. With 4,096 shots against 120 valid sets, it checks the hardware path, not a speed-up.
 
 ![IBM backends](../figures/quantum/ibm/qaoa_x_small_ibm_backends.png)
+
+![BF-DCQO, ideal against noisy](../figures/quantum/ibm/bfdcqo_ideal_vs_noisy_summary.png)
 
 ## 8. Qiskit and Ket
 

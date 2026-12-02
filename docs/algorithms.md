@@ -128,10 +128,12 @@ After Kotil et al. 2025. A weighted sum of coverage and route length can only re
 
 Quality is the hypervolume against the exact front.
 
-### Hardware estimate (`hardware.py`) and IBM runs (`ibm_qaoa.py`)
+### Hardware: compiled circuits and IBM runs
 
 - **`hardware.py`** compiles the same circuits, with their committed angles and bias fields, for two targets: all-to-all connectivity and IBM's heavy-hex lattice. Basis CX, RZ, SX, X; Qiskit optimisation level 3. It counts CX gates, routing overhead and two-qubit depth.
 - **`ibm_qaoa.py`** runs the saved small-tier penalty-QAOA circuits on IBM noise models and on the real `ibm_fez` device. It uses dynamical decoupling and Pauli twirling, and scores the samples with F.
+- **`ibm_bfdcqo.py` and `ibm_tsp_bfdcqo.py`** run the closed BF-DCQO loop, for sites and for the route, on the same backends. Each round's bias field comes from the device's samples, and 1 or 3 Trotter steps are used.
+- **`evolution_scaling.py`** models how the two-qubit gate count, two-qubit depth and run time of each circuit grow with N and p, calibrated to `ibm_fez` and checked against 12 compiled circuits.
 
 ## 4. Implementation
 
