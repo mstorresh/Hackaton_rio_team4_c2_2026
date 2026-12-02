@@ -37,23 +37,23 @@
 \begin{frame}{QUBO formulation and solvers}
 \small
 \textbf{QUBO}, Quadratic Unconstrained Binary Optimization {\footnotesize(\refLucas; \refGlover)}:
-\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{4pt}
 \begin{equation*}
-\min_{x \in \{0,1\}^N}\; -\sum_j v_j x_j + \sum_{j<k} o_{jk}\, x_j x_k
+\min_{x \in \{0,1\}^N} \left\{ -\sum_j v_j x_j + \sum_{j<k} G_{jk}\, x_j x_k
 + \beta \Big( \sum_j d_{0j} x_j + \sum_{j<k} d_{jk}\, x_j x_k \Big)
-+ \lambda \Big( \sum_j x_j - p \Big)^2
++ \lambda \Big( \sum_j x_j - p \Big)^2 \right\}
 \end{equation*}
 
 \footnotesize
-\renewcommand{\arraystretch}{1.05}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}l >{\raggedright}p{0.50\textwidth} l l@{}}
+\renewcommand{\arraystretch}{1.0}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l >{\raggedright}p{0.48\textwidth} l >{\raggedright}p{0.14\textwidth}@{}}
 \toprule
-Method & Full name & Ref & Complexity \tabularnewline
+Method & Full name & Ref & Complexity {\scriptsize(worst case)} \tabularnewline
 \midrule
 \multicolumn{4}{@{}l}{\cl{Classical}: exact} \tabularnewline
 \textbf{ILP} & Integer Linear Programming & \refChurch & $O(2^N)$ \tabularnewline
-\textbf{TSP} & Travelling Salesman Problem, Held--Karp algorithm & \refHeldKarp & $O(2^k k^2)$ \tabularnewline
+\textbf{TSP} & Travelling Salesman Problem (Held--Karp) & \refHeldKarp & $O(2^p p^2)$ \tabularnewline
 \multicolumn{4}{@{}l}{\qu{Quantum}: on the QUBO} \tabularnewline
 \textbf{QAOA} & Quantum Approximate Optimization Algorithm & \refFarhi & $O(d\,N^2)$ \tabularnewline
 \textbf{BF-DCQO} & Bias-Field Digitized Counterdiabatic Quantum Optimization & \refCadavid & $O(n_{\text{trot}}\,N^2)$ \tabularnewline
@@ -61,8 +61,7 @@ Method & Full name & Ref & Complexity \tabularnewline
 \end{tabular}
 
 \vfill
-{\scriptsize $x_j = 1$: CRAS $j$ opens. $N$ CRAS, $p$ open, $k = p$ route stops, $d$ QAOA depth, $n_{\text{trot}}$ Trotter steps.
-ILP: worst case. Quantum: gates per circuit; QAOA also needs optimiser iterations.}
+{\scriptsize $x_j = 1$: CRAS $j$ opens. $N$ CRAS, $p$ open, $p$ route stops, $d$ QAOA depth, $n_{\text{trot}}$ Trotter steps}
 \end{frame}
 
 % ---------------------------------------------------------------------------
