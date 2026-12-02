@@ -56,9 +56,9 @@ from qiskit_aer.library import SetStatevector
 from qiskit_aer import AerSimulator
 from scipy.optimize import minimize
 
-from src.classical.tsp import held_karp, optimum_sites, tour_length
-from src.model.instance import DEFAULT_VARIANT, load
-from src.paths import RESULTS
+from src.core.instance import DEFAULT_VARIANT, load, optimum_sites
+from src.core.paths import RESULTS
+from src.core.routes import held_karp, tour_length
 from src.quantum.qiskit.qaoa import QAOA, cost_layer, energy_table, gate_counts, grid_depth1, interp, qaoa_body, shots_to_99
 
 
@@ -264,7 +264,7 @@ def solve(args, inst, sites):
     return dict(tier=inst.tier, variant=inst.variant, stops=names, n_stops=len(names), qubits=len(names) ** 2,
                 distance="inst.d (detour factor x straight-line km)", detour_factor=inst.meta["detour_factor"],
                 optimal_route=["CEASA", *(names[i - 1] for i in hk_tour[1:-1]), "CEASA"], optimal_km=hk_km,
-                exact_solver="Held-Karp (src.classical.tsp)", optimal_bitstrings=len(q.opt),
+                exact_solver="Held-Karp (src.core.routes)", optimal_bitstrings=len(q.opt),
                 encoding="position encoding x[i,t], depot fixed, n^2 qubits",
                 penalty_A=A if args.mixer == "x" else None, longest_tour_km=longest,
                 penalty_rule=None if args.mixer == "perm" else "given" if args.penalty

@@ -10,9 +10,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.classical.tsp import held_karp, tour_length
-from src.model.instance import load, true_objective
-from src.paths import RESULTS
+from src.core.instance import load, true_objective
+from src.core.paths import RESULTS
+from src.core.routes import held_karp, tour_length
 
 
 # ------------------------------------------------------------------ route
@@ -121,7 +121,7 @@ def test_xy_mixer_stays_in_the_feasible_subspace():
 
 
 def test_energy_table_matches_the_qiskit_operator():
-    from src.model.instance import pauli_terms, to_qiskit
+    from src.core.instance import pauli_terms, to_qiskit
     from src.quantum.qiskit.qaoa import energy_table
     inst = load("small")
     terms = pauli_terms(inst)
@@ -137,7 +137,7 @@ def test_bfdcqo_round_returns_a_distribution():
 
 
 def test_qaoa_training_cost_adds_the_transfer_source():
-    from src.quantum.compare import training_evals
+    from src.quantum.analysis.compare import training_evals
     small, medium = training_evals("small", "x", 4, "cutoff30_income"), training_evals("medium", "x", 4, "cutoff30_income")
     assert small > 0 and medium > small     # medium angles start from small's, so they include its cost
 

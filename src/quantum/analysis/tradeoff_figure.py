@@ -2,7 +2,7 @@
 
 Usage (from the repository root, after src.classical.tradeoff and the BF-DCQO runs
 `python -m src.quantum.qiskit.bfdcqo --tier small medium` and `--beta <b>`):
-    python -m src.quantum.tradeoff_figure
+    python -m src.quantum.analysis.tradeoff_figure
 
 Reads results/classical/tradeoff_<tier>.csv (every set: true objective F and exact route km, Pareto flag)
 and results/quantum/<tier>/<variant>/bfdcqo[_beta<b>].json. For each BF-DCQO run it marks the run's
@@ -20,8 +20,8 @@ import re
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from src.model.instance import DEFAULT_VARIANT
-from src.paths import FIGURES, RESULTS
+from src.core.instance import DEFAULT_VARIANT
+from src.core.paths import FIGURES, RESULTS
 
 TIERS = ["small", "medium"]
 FRONT, PICK, ALL, INK, INK2 = "#257de0", "#f47230", "#c9c9c9", "#1f1f1f", "#6b6b6b"

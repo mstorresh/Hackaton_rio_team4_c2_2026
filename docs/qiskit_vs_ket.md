@@ -35,7 +35,7 @@ So the choice of SDK does not change any result in this repository. Qiskit Aer i
 
 ## 2. Same states
 
-`python -m src.quantum.qiskit_vs_ket` runs both versions on the same inputs as `src.quantum.check`: depth-3 QAOA with fixed angles, and one BF-DCQO round with a fixed non-zero bias field. It then compares the full output distributions. The table shows the largest |P_Qiskit − P_Ket| over all basis states.
+`python -m src.quantum.analysis.qiskit_vs_ket` runs both versions on the same inputs as `src.quantum.analysis.check`: depth-3 QAOA with fixed angles, and one BF-DCQO round with a fixed non-zero bias field. It then compares the full output distributions. The table shows the largest |P_Qiskit − P_Ket| over all basis states.
 
 | Method | Small tier | Medium tier |
 |---|---|---|
@@ -46,7 +46,7 @@ So the choice of SDK does not change any result in this repository. Qiskit Aer i
 | Route QAOA, swap mixer | 9.9 × 10⁻¹⁵ | 8.6 × 10⁻¹⁵ |
 | Route BF-DCQO, one round | 2.5 × 10⁻¹⁶ | 7.3 × 10⁻¹⁷ |
 
-Site QAOA on the scaling instances n06, n08, …, n22 (both mixers, depth 3) agrees to 2.3 × 10⁻¹⁵ or better. `python -m src.quantum.check` also runs one BF-DCQO round with the 3-body coverage terms on the medium tier (the small tier has none): the gap is 7.9 × 10⁻¹⁷. The swap mixer has the largest gap because Ket applies its 8 Pauli strings one at a time; even so, the gap is still rounding error.
+Site QAOA on the scaling instances n06, n08, …, n22 (both mixers, depth 3) agrees to 2.3 × 10⁻¹⁵ or better. `python -m src.quantum.analysis.check` also runs one BF-DCQO round with the 3-body coverage terms on the medium tier (the small tier has none): the gap is 7.9 × 10⁻¹⁷. The swap mixer has the largest gap because Ket applies its 8 Pauli strings one at a time; even so, the gap is still rounding error.
 
 ## 3. Same answers
 
@@ -150,8 +150,8 @@ COBYLA's path depends on the scipy build and on floating-point details. For a va
 ## Reproduce
 
 ```bash
-python -m src.quantum.check            # Qiskit == Ket for every method, small tier, plus 3-body BF-DCQO on medium (~25 s)
-python -m src.quantum.qiskit_vs_ket    # timing, gate counts, medium-tier check, side-by-side results (~10 min)
+python -m src.quantum.analysis.check            # Qiskit == Ket for every method, small tier, plus 3-body BF-DCQO on medium (~25 s)
+python -m src.quantum.analysis.qiskit_vs_ket    # timing, gate counts, medium-tier check, side-by-side results (~10 min)
 python -m src.quantum.ket.bfdcqo --tier medium                  # any Ket run: same options as the Qiskit script
 python -m src.quantum.ket.qaoa --tier medium --mixer xy --depth 5 \
     --angles results/quantum/small/cutoff30_income/qaoa_xy_gibbs.json --tag _transfer

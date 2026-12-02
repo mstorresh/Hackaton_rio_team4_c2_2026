@@ -1,23 +1,39 @@
 # Classical solvers
 
-Exact solvers for formulation C: choose which candidate CRAS to open, with a cost λ per opened CRAS. The maths and the results are in [docs/classical.md](../../docs/classical.md).
+Two classical views of the problem, both written as classes:
 
-```bash
-python -m src.classical.run    # both tiers, λ = 0 … 25,000 → results/classical/, figures/classical/
+- **The shared model** (`src.core.instance`, open exactly p sites), the one the quantum solvers use: `site_selection.py` gives the baselines every quantum answer is compared with (exhaustive search, greedy, simulated annealing), and the route, trade-off, robustness and fleet scripts work on it too.
+- **Formulation C** (`coverage.py`): choose which candidate CRAS to open, and how many, with a cost λ per opened CRAS, solved exactly by brute force and ILP. The maths and the results are in [docs/classical.md](../../docs/classical.md) and [docs/classical_report.md](../../docs/classical_report.md).
+
+```python
+from src.core.instance import load
+from src.classical.site_selection import Exhaustive, Greedy, SimulatedAnnealing
+from src.classical.tsp import ExactRoute
+
+inst = load("small")
+for solver in (Exhaustive(), Greedy(), SimulatedAnnealing(sweeps=20, seed=0)):
+    print(solver.solve(inst))                       # SiteSolution: sites, F, ratio to the optimum, seconds
+print(ExactRoute.solve(inst, ["SA026", "SA054", "SA149"]))   # Route: stops, legs_km, km
 ```
 
-| File | Content |
-|---|---|
-| `instance.py` | builds the problem: food insecurity per hexagon, people already served by kitchens/restaurants, communities and weights |
-| `brute_force.py` | exact: evaluates all 2^N subsets (1,024 small, 1,048,576 medium) |
-| `ilp.py` | exact: integer linear program (maximal covering with a cost per site), CBC via PuLP |
-| `run.py` | λ sweep, checks that both methods agree, plan metrics, figures |
-| `report.py` | numbers and figures for the report at a chosen λ ([docs/classical_report.md](../../docs/classical_report.md)) |
-| `tsp.py` | delivery route from CEASA-RJ through the open CRAS (from `notebooks/tsp problem.ipynb`): exact TSP by Held–Karp, checked against brute force, on the pipeline distances `inst.d` (1.35 × straight-line km) → `results/classical/tsp_routes.csv`, `figures/classical/tsp_routes.png`. Run `python -m src.classical.tsp [--tier small medium] [--sites SA026 SA054 SA149]` |
-| `route_map.py` | final plan map: open CRAS, the people each newly serves (per hexagon), Planning Areas, existing facilities and the exact route from CEASA-RJ → `figures/route/final_<tier>.png`, `results/classical/final_plan_by_area.csv`. Run `python -m src.classical.route_map [--tier medium] [--sites …]` |
-| `robustness.py` | each variant's optimum (cutoff30_income (default), decay20_income, cutoff30_insecure, cutoff30_plan, cutoff30_pop) scored under every variant, plus the people it serves and its route → `results/classical/robustness.csv`, `figures/route/robustness_<tier>.png` ([docs/classical_report.md](../../docs/classical_report.md) Sec. 17) |
-| `vrp.py` | vehicle-routing extension: a fleet from CEASA-RJ to all 58 existing kitchens and restaurants plus the new CRAS, OR-Tools (joint), one run per Planning Area, and one uncapacitated truck → `results/classical/vrp_routes.csv`, `vrp_summary.json`, `figures/route/vrp.png`. Run `python -m src.classical.vrp [--trucks 5 --capacity 14 --solutions 5000]` (about 5 min) |
-| `tradeoff.py` | coverage vs delivery route: every set of open CRAS scored on F(S) and on its exact route km (all orders, checked against Held–Karp), the exact Pareto front, and the QUBO's delivery-cost weight β swept from 0 to 5 → `results/classical/tradeoff_<tier>.csv` (all47: front only), `tradeoff_beta_<tier>.csv`, `figures/classical/tradeoff.png`. Run `python -m src.classical.tradeoff [--tier small medium all47]` |
+```bash
+python -m src.classical.run    # formulation C, both tiers, λ = 0 … 25,000 → results/classical/, figures/classical/
+```
+
+| File | Classes | Content |
+|---|---|---|
+| `site_selection.py` | `SiteSelector` (abstract), `Exhaustive`, `Greedy`, `SimulatedAnnealing` | solvers for the shared model, scored with the true objective (`SiteSolution`, `src/core/solution.py`); used by `main.py` and `src/quantum/analysis/compare.py` |
+| `coverage.py` | `CoverageInstance`, `Plan` | formulation C: food insecurity per hexagon, people already served by kitchens/restaurants, communities and weights (`CoverageInstance.build(tier)`) |
+| `brute_force.py` | `BruteForce` | exact: evaluates all 2^N subsets once (1,024 small, 1,048,576 medium), then any λ is an argmax |
+| `ilp.py` | `ILP` | exact: integer linear program (maximal covering with a cost per site), CBC via PuLP |
+| `run.py` | `LambdaSweep` | λ sweep, checks that both methods agree, plan metrics, figures |
+| `report.py` | `LambdaReport` | numbers and figures for the report at a chosen λ ([docs/classical_report.md](../../docs/classical_report.md)) |
+| `tsp.py` | `ExactRoute`, `Route` | delivery route from CEASA-RJ through the open CRAS (from `notebooks/tsp problem.ipynb`): exact TSP by Held–Karp (`src/core/routes.py`, shared with the quantum route solvers), checked against brute force, on the pipeline distances `inst.d` (1.35 × straight-line km) → `results/classical/tsp_routes.csv`, `figures/classical/tsp_routes.png`. Run `python -m src.classical.tsp [--tier small medium] [--sites SA026 SA054 SA149]` |
+| `route_map.py` | `PlanMap` | final plan map: open CRAS, the people each newly serves (per hexagon), Planning Areas, existing facilities and the exact route from CEASA-RJ → `figures/route/final_<tier>.png`, `results/classical/final_plan_by_area.csv`. Run `python -m src.classical.route_map [--tier medium] [--sites …]` |
+| `robustness.py` | `Robustness` | each variant's optimum (cutoff30_income (default), decay20_income, cutoff30_insecure, cutoff30_plan, cutoff30_pop) scored under every variant, plus the people it serves and its route → `results/classical/robustness.csv`, `figures/route/robustness_<tier>.png` ([docs/classical_report.md](../../docs/classical_report.md) Sec. 17) |
+| `sensitivity.py` | `Sensitivity`, `TierSets` | how stable the plan is: the exact optimum of small and medium under the access cutoff T (20–45 min), the income slope of the weights, and ±3.5-point survey error (500 draws) → `results/classical/sensitivity_{T,beta,survey}.csv`, `sensitivity_params.json`, `figures/classical/sensitivity.png`. Run `python -m src.classical.sensitivity` (about 2 min, needs `data/`) |
+| `vrp.py` | `FleetRouting` | vehicle-routing extension: a fleet from CEASA-RJ to all 58 existing kitchens and restaurants plus the new CRAS, OR-Tools (joint), one run per Planning Area, and one uncapacitated truck → `results/classical/vrp_routes.csv`, `vrp_summary.json`, `figures/route/vrp.png`. Run `python -m src.classical.vrp [--trucks 5 --capacity 14 --solutions 5000]` (about 5 min) |
+| `tradeoff.py` | `Tradeoff` | coverage vs delivery route: every set of open CRAS scored on F(S) and on its exact route km (all orders, checked against Held–Karp), the exact Pareto front, and the QUBO's delivery-cost weight β swept from 0 to 5 → `results/classical/tradeoff_<tier>.csv` (all47: front only), `tradeoff_beta_<tier>.csv`, `figures/classical/tradeoff.png`. Run `python -m src.classical.tradeoff [--tier small medium all47]` |
 
 ## Coverage vs delivery route (`tradeoff.py`)
 

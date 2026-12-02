@@ -1,7 +1,7 @@
 """Figures for the QAOA results: depth sweep (small, medium) and scaling with N.
 
 Usage (from the repository root, after src.quantum.qiskit.qaoa and src.quantum.qiskit.scaling):
-    python -m src.quantum.figures
+    python -m src.quantum.analysis.figures
 
 Reads results/quantum/<tier>/<variant>/qaoa_<mixer>_gibbs.json and results/quantum/scaling_<variant>.csv.
 Writes figures/quantum/depth_sweep.png, figures/quantum/scaling.png and
@@ -14,9 +14,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src.model.check import all_scores
-from src.model.instance import DEFAULT_VARIANT, load
-from src.paths import FIGURES, RESULTS
+from src.core.check import all_scores
+from src.core.instance import DEFAULT_VARIANT, load
+from src.core.paths import FIGURES, RESULTS
 from src.quantum.qiskit.qaoa import shots_to_99
 
 # reference palette, categorical slots 1-2 (validated adjacent pair); markers as secondary encoding

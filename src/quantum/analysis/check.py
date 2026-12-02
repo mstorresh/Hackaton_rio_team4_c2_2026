@@ -1,6 +1,6 @@
 """Consistency checks for the quantum simulations, and Qiskit vs Ket (small tier, default variant).
 
-Usage (from the repository root, with Qiskit and Ket installed, Python >= 3.10):  python -m src.quantum.check
+Usage (from the repository root, with Qiskit and Ket installed, Python >= 3.10):  python -m src.quantum.analysis.check
 
 1. The energy table E[b] equals the diagonal of the Qiskit operator to_qiskit(pauli_terms).
 2. F at the optimum's basis index equals F_opt from results/network/reference_optima.csv.
@@ -18,9 +18,9 @@ from itertools import permutations
 import numpy as np
 import pandas as pd
 
-from src.classical.tsp import optimum_sites, tour_length
-from src.model.instance import load, to_qiskit
-from src.paths import RESULTS
+from src.core.instance import load, optimum_sites, to_qiskit
+from src.core.paths import RESULTS
+from src.core.routes import tour_length
 from src.quantum.ket import bfdcqo as ket_bfdcqo
 from src.quantum.ket import qaoa as ket_qaoa
 from src.quantum.ket import tsp_bfdcqo as ket_tsp_bfdcqo

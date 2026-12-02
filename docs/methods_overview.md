@@ -4,7 +4,7 @@ Two parts: how the organiser's data becomes the model (which columns feed which 
 
 ## 1. From the CSV columns to the model
 
-`python -m src.model.build` reads the data, computes everything below once, and writes `results/network/<tier>/<variant>/instance.npz` and `meta.json`. Solvers only load that instance (`src.model.instance.load()`); none of them reads the CSVs. Default variant `cutoff30_income`.
+`python -m src.core.build` reads the data, computes everything below once, and writes `results/network/<tier>/<variant>/instance.npz` and `meta.json`. Solvers only load that instance (`src.core.instance.load()`); none of them reads the CSVs. Default variant `cutoff30_income`.
 
 ```mermaid
 flowchart LR
@@ -19,7 +19,7 @@ flowchart LR
         OUT["<b>food_outlets.csv</b><br/>category, x_km, y_km<br/>(plan variant only)"]
     end
 
-    subgraph DERIVED["src/model/build.py"]
+    subgraph DERIVED["src/core/build.py"]
         P["p_h = sigmoid(α_AP + β ln(income / basket))<br/>calibrated to each Planning Area's<br/>moderate + severe rate"]
         W["<b>w</b> = population × p_h<br/>food-insecure residents per hexagon"]
         CAND["candidates: 47 CRAS<br/>(kind = social_assistance,<br/>travel times available);<br/>tier subsets of N sites, p to open"]
@@ -79,8 +79,8 @@ All on the default variant, medium tier unless noted: open 4 of the 20 candidate
 |---|---|---|---|---|---|---|
 | Exhaustive search | classical, exact | `src/classical/brute_force.py` | 1 | 100 % | 0.4 s | gives S* = SA149 + SA026 + SA013 + SA003, 78,709 food-insecure residents |
 | Integer program (PuLP) | classical, exact | `src/classical/ilp.py` | 1 | 100 % | seconds | same optimum; scales to all 47 CRAS |
-| Greedy | classical heuristic | `src/quantum/compare.py` | 1 | 100 % | 1.4 ms | exact on every tier, including all 47 CRAS at p = 4; about 1 % short at p = 7–8 under two sensitivity weightings |
-| Simulated annealing, 20 / 5 / 1 sweeps | classical heuristic | `src/quantum/compare.py` | 0.48 / 0.14 / 0.020 | 100 % | 10 / 3 / 1 ms per run | |
+| Greedy | classical heuristic | `src/quantum/analysis/compare.py` | 1 | 100 % | 1.4 ms | exact on every tier, including all 47 CRAS at p = 4; about 1 % short at p = 7–8 under two sensitivity weightings |
+| Simulated annealing, 20 / 5 / 1 sweeps | classical heuristic | `src/quantum/analysis/compare.py` | 0.48 / 0.14 / 0.020 | 100 % | 10 / 3 / 1 ms per run | |
 | Random valid set | baseline | | 0.0002 | 100 % | | 22,310 draws for a 99 % chance |
 | **BF-DCQO** | quantum, no optimiser | `src/quantum/qiskit/bfdcqo.py` | **0.77** in the last round (see notes) | 79 % | 2,280 CX; median 6 rounds × 1,024 shots (6,144, 1.3× the 4,845 valid sets) | **answer = optimum in 10 of 10 seeds**, S* first sampled after 2,048 shots in every seed (`bfdcqo_seeds.py`). The last-round P(opt) is measured after the bias field has locked onto the incumbent, and it is unstable (one seed ends at 0.0003 with the right answer). Random valid sets would see S* within the same 6,144 shots with probability 0.72, random bitstrings 0.006 |
 | BF-DCQO without the CD step | ablation (product states) | `src/quantum/qiskit/bfdcqo.py --no-cd` | 0.043 (seed 0; median 0.0002) | 26 % | median 10 rounds (10,240 shots) | answer also = optimum in 10 of 10 seeds, but S* first sampled after a median 4,096 shots: **the CD step halves the shots**, consistently over 10 seeds |

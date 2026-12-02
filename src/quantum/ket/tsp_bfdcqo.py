@@ -32,9 +32,9 @@ from itertools import permutations
 
 import numpy as np
 
-from src.classical.tsp import held_karp, optimum_sites, tour_length
-from src.model.instance import DEFAULT_VARIANT, load
-from src.paths import RESULTS
+from src.core.instance import DEFAULT_VARIANT, load, optimum_sites
+from src.core.paths import RESULTS
+from src.core.routes import held_karp, tour_length
 from src.quantum.ket.bfdcqo import BFDCQO, ising_op
 from src.quantum.ket.qaoa import KET_VERSION, SIMULATOR
 from src.quantum.ket.tsp_qaoa import TSPQAOA
@@ -91,7 +91,7 @@ def solve(args, inst, sites):
     return dict(tier=inst.tier, variant=inst.variant, stops=list(sites), n_stops=len(sites), qubits=m.n,
                 distance="inst.d (detour factor x straight-line km)",
                 optimal_route=["CEASA", *(sites[i - 1] for i in hk_tour[1:-1]), "CEASA"], optimal_km=hk_km,
-                exact_solver="Held-Karp (src.classical.tsp)", optimal_bitstrings=len(m.q.opt),
+                exact_solver="Held-Karp (src.core.routes)", optimal_bitstrings=len(m.q.opt),
                 method="BF-DCQO, impulse regime, first-order nested commutator" if not args.no_cd
                 else "ablation: bias-field loop with the CD evolution switched off (product states only)",
                 cd=not args.no_cd, first_round_opt_in_shots=first_seen, answer=answer,
@@ -120,6 +120,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--stop", action="store_true", help="stop at the stopping round instead of running all rounds")
     ap.add_argument("--no-cd", action="store_true", help="ablation: skip the CD evolution, keep the bias loop")
+    ap.add_argument("--tag", default="", help="optional suffix appended to the output filename (e.g. _ntrot1)")
     args = ap.parse_args()
     for tier in args.tier:
         inst = load(tier, args.variant)
@@ -129,7 +130,7 @@ def main():
         out = solve(args, inst, sites)
         folder = RESULTS / "quantum" / "ket" / tier / args.variant
         folder.mkdir(parents=True, exist_ok=True)
-        name = f"tsp_bfdcqo{'_nocd' if args.no_cd else ''}" + ("_" + "-".join(args.sites) if args.sites else "")
+        name = f"tsp_bfdcqo{'_nocd' if args.no_cd else ''}" + ("_" + "-".join(args.sites) if args.sites else "") + args.tag
         (folder / f"{name}.json").write_text(json.dumps(out, indent=1))
         a = out["answer"]
         print(f"-> {folder / name}.json  answer: {' -> '.join(a['route'] or ['invalid'])} "

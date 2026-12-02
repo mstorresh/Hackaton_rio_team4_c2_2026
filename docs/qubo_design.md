@@ -1,15 +1,15 @@
 # QUBO design – decisions and interface
 
-How the site-selection model in `src/model/` is built, and the choices behind it. The approach plan sets the overall method; this file records the concrete decisions taken while implementing it, so every teammate (and every Claude session) uses the same ones.
+How the site-selection model in `src/core/` is built, and the choices behind it. The approach plan sets the overall method; this file records the concrete decisions taken while implementing it, so every teammate (and every Claude session) uses the same ones.
 
 ```bash
-python -m src.model.build                          # default variant cutoff30_income (since 2026-11-30)
-python -m src.model.build --weights insecure       # cutoff30_insecure (even share within a Planning Area, sensitivity)
-python -m src.model.build --weights plan           # cutoff30_plan (the original default, sensitivity)
-python -m src.model.build --weights pop            # cutoff30_pop (checks, sensitivity)
-python -m src.model.build --access decay --tau 20  # decay20_income (sensitivity; add --weights plan for decay20_plan)
-python -m src.model.build --tiers scale all47      # only the scaling series n06–n24 and all47
-python -m src.model.check                          # sanity checks, encoding_report.csv, reference_optima.csv
+python -m src.core.build                          # default variant cutoff30_income (since 2026-11-30)
+python -m src.core.build --weights insecure       # cutoff30_insecure (even share within a Planning Area, sensitivity)
+python -m src.core.build --weights plan           # cutoff30_plan (the original default, sensitivity)
+python -m src.core.build --weights pop            # cutoff30_pop (checks, sensitivity)
+python -m src.core.build --access decay --tau 20  # decay20_income (sensitivity; add --weights plan for decay20_plan)
+python -m src.core.build --tiers scale all47      # only the scaling series n06–n24 and all47
+python -m src.core.check                          # sanity checks, encoding_report.csv, reference_optima.csv
 ```
 
 ## Objective
@@ -57,7 +57,7 @@ $$
 | Delivery cost | no | yes if β > 0 |
 | Cardinality | only feasible sets | penalty λ(Σx − p)² |
 
-**Reference values** (exhaustive search over all C(N, p) sets, `python -m src.model.check`):
+**Reference values** (exhaustive search over all C(N, p) sets, `python -m src.core.check`):
 
 | Tier | Variant | Optimum S* | F(S*) | 2nd best | Median set | Worst set |
 |---|---|---|---|---|---|---|
@@ -128,7 +128,7 @@ On a feasible x (Σx = p) the penalty is 0, so E(x) = −(coverage approximation
 Solvers never rebuild the model. They load an instance and score with the shared functions:
 
 ```python
-from src.model.instance import load, true_objective, newly_served, qubo, ising, hubo3, lambda_min
+from src.core.instance import load, true_objective, newly_served, qubo, ising, hubo3, lambda_min
 
 inst = load("small")                        # or load("medium", "decay20_plan")
 Q, offset = qubo(inst, beta=0.0)            # minimise x^T Q x + offset (upper-triangular Q)
@@ -150,7 +150,7 @@ x = x_from_ket(k, inst.n)                   # decode a Ket sample integer; x_fro
 - **Ket samples are big-endian:** in the integer from `ket.sample(q)`, q[0] is the **most** significant bit. Qiskit bitstrings are little-endian: x[j] is the j-th character **from the right**. Use `x_from_ket` / `x_from_qiskit` instead of decoding by hand.
 - In `inst.d`, index 0 is the CEASA-RJ depot and site j is index j + 1.
 
-Files: `results/network/<tier>/<variant>/instance.npz` (arrays) and `meta.json` (config, scales, site list, p). Arrays: `w`, `G`, `pop`, `insecure`, `new30`, `v`, `overlap`, `triple`, `d` (shapes in `src/model/instance.py`).
+Files: `results/network/<tier>/<variant>/instance.npz` (arrays) and `meta.json` (config, scales, site list, p). Arrays: `w`, `G`, `pop`, `insecure`, `new30`, `v`, `overlap`, `triple`, `d` (shapes in `src/core/instance.py`).
 
 ## Decisions
 
@@ -161,7 +161,7 @@ Files: `results/network/<tier>/<variant>/instance.npz` (arrays) and `meta.json` 
 | 3 | **Default access: 30-min cutoff**, A(t) = 1 if t ≤ 30. **Sensitivity: decay** exp(−t/τ), τ = 20 min. | Cutoff is easy to explain and matches the headline metric. |
 | 4 | **Blank travel time = no access** (A = 0) under both forms, never dropped. | Blank means "not reachable within 60 min". |
 | 5 | **Gain over existing facilities:** G = max(0, A(t_ij) − max over the 58 existing kitchens/restaurants of A(t_ik)). | A CRAS next to an existing kitchen adds ≈ 0. |
-| 6 | **Default weights (`income`, since 2026-11-30):** w = population × pᵢ, the hexagon's estimated food-insecure residents. pᵢ = sigmoid(α_AP + β ln(income / food basket)): one slope β (= −1.28) fitted on the 5 Planning Areas, and each α_AP calibrated so the Planning Area's population-weighted mean of pᵢ equals its survey rate (moderate + severe) exactly. Same estimate as the classical report (`estimate_food_insecurity`, now in `src/model/build.py` and imported by `src/classical/instance.py`). **Sensitivity variants:** `insecure` (w = population × the Planning Area's rate, the same share in every hexagon) and `plan` (the approach plan's formula: Planning Area rate × affordability × food environment, the default until 2026-11-30). | **Changed by team decision on 2026-11-30** (first to `insecure`, then the same day to `income`). The objective now *is* the headline, food-insecure residents newly within 30 min, and the pipeline, the classical report, the exact baselines and QAOA all optimise the same model. Each Planning Area keeps its survey total; income only decides *where inside it* the food-insecure residents live, which is more realistic than an even share. Measured with this estimate, the default optimum reaches the most food-insecure residents (78.7 k medium vs 64.0 k for `plan`, 68.0 k for `insecure`), but that holds by construction: it is the set that maximises exactly this count. The informative comparison is the other way round, each weighting's optimum scored under the others (worst ratio 0.69–0.91 for the default, table below). **Caveats:** β is fitted on only 5 data points, across area averages (an ecological slope); a free fit can diverge under small survey shifts, so it is bounded to [−5, 0] when it leaves that range (never on the survey itself). The survey counts households, not residents. Sensitivity to β and to survey error: `python -m src.classical.sensitivity`. `pop` variant (w = residents) for checks and sensitivity. |
+| 6 | **Default weights (`income`, since 2026-11-30):** w = population × pᵢ, the hexagon's estimated food-insecure residents. pᵢ = sigmoid(α_AP + β ln(income / food basket)): one slope β (= −1.28) fitted on the 5 Planning Areas, and each α_AP calibrated so the Planning Area's population-weighted mean of pᵢ equals its survey rate (moderate + severe) exactly. Same estimate as the classical report (`estimate_food_insecurity`, now in `src/core/build.py` and imported by `src/classical/coverage.py`). **Sensitivity variants:** `insecure` (w = population × the Planning Area's rate, the same share in every hexagon) and `plan` (the approach plan's formula: Planning Area rate × affordability × food environment, the default until 2026-11-30). | **Changed by team decision on 2026-11-30** (first to `insecure`, then the same day to `income`). The objective now *is* the headline, food-insecure residents newly within 30 min, and the pipeline, the classical report, the exact baselines and QAOA all optimise the same model. Each Planning Area keeps its survey total; income only decides *where inside it* the food-insecure residents live, which is more realistic than an even share. Measured with this estimate, the default optimum reaches the most food-insecure residents (78.7 k medium vs 64.0 k for `plan`, 68.0 k for `insecure`), but that holds by construction: it is the set that maximises exactly this count. The informative comparison is the other way round, each weighting's optimum scored under the others (worst ratio 0.69–0.91 for the default, table below). **Caveats:** β is fitted on only 5 data points, across area averages (an ecological slope); a free fit can diverge under small survey shifts, so it is bounded to [−5, 0] when it leaves that range (never on the survey itself). The survey counts households, not residents. Sensitivity to β and to survey error: `python -m src.classical.sensitivity`. `pop` variant (w = residents) for checks and sensitivity. |
 | 7 | **Missing income (132 hexagons, 13 k residents):** the default weights (`income`, inside `estimate_food_insecurity`) use the Planning Area's median income; the `plan` variant's affordability term uses the population-weighted mean of the 6 nearest hexagons with income (`impute_income`). Using the 6 nearest in the default too moves some hexagons' share by up to 18 points but leaves the medium optimum unchanged (78,665 vs 78,709). | Their census tracts have no income either, so the plan's "impute from tracts" is impossible. The tract formula itself reproduces the given income exactly (r = 0.999998). |
 | 8 | **Distances:** 1.35 × straight-line km between planar coordinates, (N+1)×(N+1). | No road network supplied; the detour factor is a stated assumption. Same matrix for the TSP. |
 | 9 | **QUBO = maximise coverage, exported as minimisation:** E(x) = −(Σ vⱼxⱼ − Σ overlapⱼₖxⱼxₖ)/C + β(Σ d₀ⱼxⱼ + Σ dⱼₖxⱼxₖ)/D + λ(Σx − p)². | C = max vⱼ and D = max d, so coverage and distance terms are both O(1). |
@@ -191,7 +191,7 @@ People are counted with the default estimate (income-adjusted food-insecure resi
 
 - **The default reaches the most food-insecure residents and the most of the poorest** in both tiers. The first is true by construction (it is the default's own objective); the second is a different count but rests on the same income estimate, so neither shows that the default weighting is right. The cross-weighting ratios do.
 - **Same sites under decaying access (τ = 20 min), but the cutoff T matters.** On the medium tier the optimum changes at T = 20, 25, 35 and 45 min, often by under 1 % (`results/classical/sensitivity_T.csv`); SA026 and SA003 stay for T = 20–40 and the fourth site moves. The T = 30 plan keeps at least 91 % of every T's optimum.
-- **Two near-equal plans under survey error.** Shifting each area's survey rate by up to ±3.5 points (500 draws), the medium default wins 59 % and SA027 + SA026 + SA013 + SA003 wins 36 % (389 of the 500 draws where the income-slope fit is free; 66 % and 28 % counting all draws). The latter is 4.8 % lower at the survey values but has half the route (65 vs 132 km): present both (`results/classical/sensitivity_survey.csv`). **Less robust to the weights in the medium tier:** under resident weights the default keeps 69 % of that optimum, because counting everyone favours the dense North (SA008, SA027) over the poor West Zone (SA149).
+- **Two near-equal plans under survey error.** Shifting each area's survey rate by up to ±3.5 points (500 draws), the medium default wins 59 % and SA027 + SA026 + SA013 + SA003 wins 36 % (389 of the 500 draws where the income-slope fit is free; 66 % and 28 % counting all draws). The latter is 4.8 % lower at the survey values but has half the route (65 vs 132 km): present both (`results/classical/sensitivity_survey.csv`). **Less robust to the weights in the medium tier:** under resident weights the default keeps 69 % of that optimum, because counting everyone favours denser areas (SA008 in Jacarepaguá, SA027 in Botafogo) over the poor West Zone (SA149).
 - **The weights decide where:** income-adjusted weights pull sites to the poor West Zone (SA149) and the South Zone (SA013); an even share per Planning Area pulls them to the dense South Zone (SA054).
 - **No encoding gap anywhere:** the QUBO optimum is the true optimum in every case above and in every scaling tier, n06–n24 and all47, for `cutoff30_income`, `cutoff30_insecure` and `cutoff30_plan`. The 3-body (HUBO) terms change nothing at p = 3–4; a gap could only appear at larger p. So a ratio below 1 for a solver is the solver's gap, not the encoding's.
 - **SA026 is chosen in every case**, a robust pick.

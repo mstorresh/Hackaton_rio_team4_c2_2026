@@ -1,11 +1,11 @@
 """Qiskit vs Ket: run time, gate counts and results of the two versions of every quantum method.
 
 Usage (from the repository root, with Qiskit and Ket installed, Python >= 3.10):
-    python -m src.quantum.qiskit_vs_ket                   # timing (~10 min) and side-by-side results
-    python -m src.quantum.qiskit_vs_ket --no-timing       # side-by-side results; figure from the saved timing CSV
-    python -m src.quantum.qiskit_vs_ket --max-n 20 --repeats 5
+    python -m src.quantum.analysis.qiskit_vs_ket                   # timing (~10 min) and side-by-side results
+    python -m src.quantum.analysis.qiskit_vs_ket --no-timing       # side-by-side results; figure from the saved timing CSV
+    python -m src.quantum.analysis.qiskit_vs_ket --max-n 20 --repeats 5
 
-1. Timing. Both versions run on this machine with the same inputs as src.quantum.check:
+1. Timing. Both versions run on this machine with the same inputs as src.quantum.analysis.check:
    - per method, on the small and medium tiers: site QAOA (X and XY mixer, depth 3), BF-DCQO,
      route QAOA (X and swap mixer, depth 3) and route BF-DCQO on the tier's optimal route.
      Setup = building the method object (energy tables, circuit, gate counts); one simulation =
@@ -34,9 +34,9 @@ import qiskit_aer
 import scipy
 
 import ket
-from src.classical.tsp import optimum_sites, tour_length
-from src.model.instance import DEFAULT_VARIANT, load
-from src.paths import FIGURES, RESULTS
+from src.core.instance import DEFAULT_VARIANT, load, optimum_sites
+from src.core.paths import FIGURES, RESULTS
+from src.core.routes import tour_length
 from src.quantum.ket import bfdcqo as ket_bfdcqo
 from src.quantum.ket import qaoa as ket_qaoa
 from src.quantum.ket import tsp_bfdcqo as ket_tsp_bfdcqo
@@ -52,7 +52,7 @@ SDK = {"qiskit": dict(qaoa=qk_qaoa, bfdcqo=qk_bfdcqo, tsp_qaoa=qk_tsp_qaoa, tsp_
        "ket": dict(qaoa=ket_qaoa, bfdcqo=ket_bfdcqo, tsp_qaoa=ket_tsp_qaoa, tsp_bfdcqo=ket_tsp_bfdcqo)}
 OUT = RESULTS / "quantum" / "qiskit_vs_ket"
 
-# reference palette, categorical slots 1-2 (validated pair, as in src/quantum/figures.py); markers and
+# reference palette, categorical slots 1-2 (validated pair, as in src/quantum/analysis/figures.py); markers and
 # direct labels as secondary encoding, since the orange is below 3:1 contrast on white
 STYLE = {"qiskit": dict(color="#257de0", marker="o", label="Qiskit (Aer statevector)"),
          "ket": dict(color="#f47230", marker="s", label="Ket (dense simulator)")}

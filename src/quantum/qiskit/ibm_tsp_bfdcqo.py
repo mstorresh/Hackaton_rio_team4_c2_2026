@@ -41,9 +41,8 @@ import qiskit
 import qiskit_aer
 import qiskit_ibm_runtime
 
-from src.classical.tsp import held_karp, optimum_sites, tour_length
-from src.model.instance import DEFAULT_VARIANT, load
-from src.paths import FIGURES, RESULTS
+from src.core.instance import DEFAULT_VARIANT, load, optimum_sites
+from src.core.paths import FIGURES, RESULTS
 from src.quantum.qiskit.ibm_bfdcqo import bias_from_counts, execute_round_counts
 from src.quantum.qiskit.ibm_qaoa import (
     isa_gate_summary,
@@ -51,6 +50,7 @@ from src.quantum.qiskit.ibm_qaoa import (
     resolve_backend,
     transpile_to_isa,
 )
+from src.core.routes import held_karp, tour_length
 from src.quantum.qiskit.qaoa import shots_to_99
 from src.quantum.qiskit.tsp_bfdcqo import TSPBFDCQO
 
@@ -426,7 +426,7 @@ def run_route_ibm_bfdcqo(args, tier):
             distance="inst.d (detour factor x straight-line km)",
             optimal_route=["CEASA", *(sites[i - 1] for i in hk_tour[1:-1]), "CEASA"],
             optimal_km=hk_km,
-            exact_solver="Held-Karp (src.classical.tsp)",
+            exact_solver="Held-Karp (src.core.routes)",
             optimal_bitstrings=len(m.q.opt),
             backend=backend_name,
             mode=mode,

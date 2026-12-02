@@ -45,8 +45,8 @@ import qiskit_aer
 import qiskit_ibm_runtime
 from qiskit_ibm_runtime import SamplerV2
 
-from src.model.instance import DEFAULT_VARIANT, load
-from src.paths import FIGURES, RESULTS
+from src.core.instance import DEFAULT_VARIANT, load
+from src.core.paths import FIGURES, RESULTS
 from src.quantum.qiskit.bfdcqo import BFDCQO
 from src.quantum.qiskit.ibm_qaoa import (
     isa_gate_summary,

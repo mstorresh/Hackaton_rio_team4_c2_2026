@@ -8,7 +8,7 @@ and every set's (F, km) come from src.classical.tradeoff (results/classical/trad
 
 Recipe of Kotil et al. (arXiv 2503.22797), with m = 2 objectives:
   1. draw random weights c ~ U(0, 1) (uniform on the 1-simplex) and form the weighted-sum QUBO
-     (1 - c) coverage + c distance, i.e. the QUBO of src.model.instance with beta = c / (1 - c);
+     (1 - c) coverage + c distance, i.e. the QUBO of src.core.instance with beta = c / (1 - c);
   2. run XY-mixer QAOA (Dicke start, every sample has exactly p sites) with angles trained once on the
      small tier (results/quantum/ket/small/<variant>/qaoa_xy_gibbs.json, gamma in units of 1/sigma),
      transferred without re-optimisation; draw --shots shots per c;
@@ -37,8 +37,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src.model.instance import DEFAULT_VARIANT, load
-from src.paths import FIGURES, RESULTS
+from src.core.instance import DEFAULT_VARIANT, load
+from src.core.paths import FIGURES, RESULTS
 from src.quantum.ket.qaoa import QAOA
 
 FRONT, QPU, RAND, WSM, ALL, INK, INK2 = "#257de0", "#f47230", "#9c9c9c", "#1f1f1f", "#d9d9d9", "#1f1f1f", "#6b6b6b"

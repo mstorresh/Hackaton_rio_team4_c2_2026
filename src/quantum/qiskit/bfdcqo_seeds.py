@@ -34,8 +34,8 @@ from math import comb
 import numpy as np
 import pandas as pd
 
-from src.model.instance import DEFAULT_VARIANT, load
-from src.paths import RESULTS
+from src.core.instance import DEFAULT_VARIANT, load
+from src.core.paths import RESULTS
 from src.quantum.qiskit.bfdcqo import solve
 
 DEFAULTS = dict(lam=None, beta=0.0, hx=0.25, n_trot=3, rounds=10, alpha=0.1, shots=1024, stop=True,

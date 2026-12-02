@@ -1,6 +1,6 @@
 """QAOA for CRAS site selection, simulated exactly with Qiskit Aer (statevector).
 
-Two variants, both on the QUBO from src.model.instance (one qubit per candidate site):
+Two variants, both on the QUBO from src.core.instance (one qubit per candidate site):
     x   penalty QAOA: |+>^N start, X mixer, the cardinality sum x = p is the penalty lam (sum x - p)^2
     xy  constraint-preserving QAOA: Dicke state |D^N_p> start, XY ring mixer, no penalty;
         every sample has exactly p sites open
@@ -22,7 +22,7 @@ scaled angles of an earlier result are reused without optimising (parameter tran
 Every evaluation is one exact statevector run; energy, CVaR, P(optimum), feasible share and
 approximation ratio all come from the same probabilities. The reported shots are drawn from
 the final distribution with a fixed seed. Solutions are scored with the true objective
-F(S) = sum_i w_i max_{j in S} G_ij (src.model.instance.true_objective), never with the energy.
+F(S) = sum_i w_i max_{j in S} G_ij (src.core.instance.true_objective), never with the energy.
 
 Writes results/quantum/<tier>/<variant>/qaoa_<mixer>_<objective>.json: one entry per depth with
 angles, metrics, gate counts and every parameter used (lam, beta, alpha, shots, seeds, versions).
@@ -43,8 +43,8 @@ from qiskit_aer import AerSimulator
 from qiskit_aer.library import SetStatevector
 from scipy.optimize import minimize
 
-from src.model.instance import DEFAULT_VARIANT, lambda_min, load, pauli_terms
-from src.paths import RESULTS
+from src.core.instance import DEFAULT_VARIANT, lambda_min, load, pauli_terms
+from src.core.paths import RESULTS
 
 BASIS = ["cx", "rz", "sx", "x"]  # gate set for the reported gate counts
 

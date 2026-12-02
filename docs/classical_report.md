@@ -40,7 +40,7 @@ Code: [`src/classical/`](../src/classical/). To reproduce: `python -m src.classi
 16. [Link with the quantum part](#16-link-with-the-quantum-part)
 17. [Robustness of the chosen sites](#17-robustness-of-the-chosen-sites-shared-pipeline-five-variants)
 
-Related documents: method summary [classical.md](classical.md) · data [eda_analysis.md](eda_analysis.md) · network [network_design.md](network_design.md) · shared QUBO model [qubo_design.md](qubo_design.md) · all documents: [README](../README.md#documentation-map)
+Related documents: method summary [classical.md](classical.md) · data [eda_analysis.md](eda_analysis.md) · network [network_design.md](network_design.md) · shared QUBO model [qubo_design.md](qubo_design.md) · all documents: [README](../README.md#read)
 
 ---
 
@@ -329,7 +329,7 @@ If both give the same answer, we can trust it.
 
 | Step | What happens | Code |
 |---|---|---|
-| 1. Build the instance | Read the data; mark already-served hexagons ($s_h$); find each hexagon's reachable CRAS ($A_h$); compute the weights $w_h$; group hexagons into communities. Output: a table with one row per community, its reachable set $S_c$ and its weight $W_c$ (Sec. 8). | `src/classical/instance.py` |
+| 1. Build the instance | Read the data; mark already-served hexagons ($s_h$); find each hexagon's reachable CRAS ($A_h$); compute the weights $w_h$; group hexagons into communities. Output: a table with one row per community, its reachable set $S_c$ and its weight $W_c$ (Sec. 8). | `src/classical/coverage.py` (`CoverageInstance.build`) |
 | 2. Brute force | Evaluate $F$ for all $2^N$ plans and take the best (Sec. 11.2). | `src/classical/brute_force.py` |
 | 3. ILP | Write the problem as an ILP and let the CBC solver find and prove the optimum (Sec. 11.3–11.4). | `src/classical/ilp.py` |
 | 4. Sweep λ and compare | For λ = 0, 500, …, 25,000: run both methods and check they agree. Save the plan, the people served and the city coverage for each λ, plus the exact curve "best plan for each number of CRAS". | `src/classical/run.py` → `results/classical/<tier>_lambda_sweep.csv`, `<tier>_curve.csv` |
@@ -609,5 +609,5 @@ Each variant's exact optimum is scored under every variant: ratio = F_b(S\*_a) /
 
 - **The default reaches the most food-insecure residents and the most of the poorest** in both tiers. The first holds by construction (the people columns use this report's estimate, which the default maximises), so the worst-ratio column is the real robustness test.
 - **Same sites under decaying access, but not under every cutoff:** see Sec. 15 and `src/classical/sensitivity.py`.
-- **Sensitive to the weights in the medium tier:** under resident weights it keeps 69 % of that optimum, because counting everyone favours the dense North (SA008, SA027) over the poor West Zone (SA149). That is a different target, not a weakness of the plan.
+- **Sensitive to the weights in the medium tier:** under resident weights it keeps 69 % of that optimum, because counting everyone favours denser areas (SA008 in Jacarepaguá, SA027 in Botafogo) over the poor West Zone (SA149). That is a different target, not a weakness of the plan.
 - **SA026 is chosen in every variant** of both tiers.

@@ -1,10 +1,10 @@
 """Load a site-selection instance and evaluate solutions (Challenge 2).
 
-The instance files are written by `python -m src.model.build` to
+The instance files are written by `python -m src.core.build` to
 results/network/<tier>/<variant>/instance.npz (+ meta.json). Solvers import this
 module instead of rebuilding the model:
 
-    from src.model.instance import load, true_objective, qubo, ising
+    from src.core.instance import load, true_objective, qubo, ising
     inst = load("small")                     # default variant
     Q, offset = qubo(inst, beta=0.0)         # minimise x^T Q x + offset
     h, J, c = ising(Q, offset)               # x = (1 - z) / 2
@@ -24,8 +24,9 @@ from dataclasses import dataclass
 from itertools import combinations
 
 import numpy as np
+import pandas as pd
 
-from src.paths import RESULTS
+from src.core.paths import RESULTS
 
 DEFAULT_VARIANT = "cutoff30_income"  # income-adjusted food-insecure residents (was cutoff30_plan until 2026-11-30)
 
@@ -58,6 +59,25 @@ def load(tier="small", variant=DEFAULT_VARIANT):
     meta = json.loads((folder / "meta.json").read_text())
     return Instance(tier=tier, variant=variant, sites=meta["sites"], p=meta["p"], meta=meta,
                     **{k: z[k] for k in ["w", "G", "pop", "insecure", "new30", "v", "overlap", "triple", "d"]})
+
+
+def reference_optimum(inst):
+    """The exact optimum of the instance's tier and variant (results/network/reference_optima.csv, from
+    src.core.check): {"opt": "SA..+SA..", "F_opt": ..., "F_second": ..., ...}."""
+    ref = pd.read_csv(RESULTS / "network" / "reference_optima.csv")
+    row = ref[(ref.tier == inst.tier) & (ref.variant == inst.variant)]
+    if row.empty:
+        raise SystemExit(f"no reference optimum for {inst.tier}/{inst.variant}; run python -m src.core.check")
+    return row.iloc[0].to_dict()
+
+
+def optimum_sites(tier, variant):
+    """Facility ids of the exact optimum S* of a tier and variant."""
+    ref = pd.read_csv(RESULTS / "network" / "reference_optima.csv")
+    row = ref[(ref.tier == tier) & (ref.variant == variant)]
+    if row.empty:
+        raise SystemExit(f"no reference optimum for {tier}/{variant}; pass --sites")
+    return row.opt.iloc[0].split("+")
 
 
 def _as_set(inst, x):

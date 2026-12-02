@@ -14,33 +14,33 @@ PY="${PYTHON:-python}"
 run() { echo; echo ">>> $*"; "$PY" -m "$@"; }
 
 # ---------------------------------------------------------------- quick
-run pytest -q                                   # tests/: model, scoring, encodings, solvers, committed results
-run src.quantum.check                           # energy table, F(S*), XY mixer keeps sum x = p, Aer == Ket
+run pytest -q                                         # tests/: model, scoring, encodings, solvers, committed results
+run src.quantum.analysis.check                        # energy table, F(S*), XY mixer keeps sum x = p, Aer == Ket
 [ "$MODE" = quick ] && { echo; echo "quick checks passed"; exit 0; }
 
 # ---------------------------------------------------------------- results (minutes)
 [ -f data/hexagons.csv ] || { echo "data/ is missing: see data/read-data.md"; exit 1; }
-run src.exploration.eda                         # figures/eda/
-run src.exploration.network 30                  # figures/network/
-run src.model.build                             # results/network/<tier>/cutoff30_income/ (default weights)
-run src.model.build --weights insecure          # sensitivity weightings
-run src.model.build --weights plan
-run src.model.build --weights pop
-run src.model.build --access decay --tau 20
-run src.model.check                             # encoding_report.csv, reference_optima.csv
-run src.classical.run                           # exact solvers, lambda sweep
+run src.eda.eda                                       # figures/eda/
+run src.eda.network 30                                # figures/network/
+run src.core.build                                    # results/network/<tier>/cutoff30_income/ (default weights)
+run src.core.build --weights insecure                 # sensitivity weightings
+run src.core.build --weights plan
+run src.core.build --weights pop
+run src.core.build --access decay --tau 20
+run src.core.check                                    # encoding_report.csv, reference_optima.csv
+run src.classical.run                                 # exact solvers, lambda sweep
 run src.classical.report 10000
-run src.classical.tsp                           # exact delivery route
-run src.classical.route_map                     # final plan maps
-run src.classical.robustness                    # every weighting's plan under every other
-run src.classical.sensitivity                   # optimum under cutoff T, income slope, survey error (~3 min)
-run src.classical.tradeoff --tier small medium all47   # coverage vs route Pareto front
-run src.classical.vrp                           # fleet routing, OR-Tools (~5 min, deterministic)
-run src.quantum.qiskit.decompose                       # all 47 CRAS by Planning Area (~30 s)
-run src.quantum.decompose_figure
-run src.quantum.qiskit.vrp_bfdcqo                      # BF-DCQO on 4-stop windows of each truck route (~1 min)
-run src.quantum.compare                         # quantum vs classical table (uses the committed quantum runs)
-run src.quantum.qiskit.hardware                        # compiled CX and depth for all-to-all and heavy-hex (~2 s)
+run src.classical.tsp                                 # exact delivery route
+run src.classical.route_map                           # final plan maps
+run src.classical.robustness                          # every weighting's plan under every other
+run src.classical.sensitivity                         # optimum under cutoff T, income slope, survey error (~3 min)
+run src.classical.tradeoff --tier small medium all47  # coverage vs route Pareto front
+run src.classical.vrp                                 # fleet routing, OR-Tools (~5 min, deterministic)
+run src.quantum.qiskit.decompose                      # all 47 CRAS by Planning Area (~30 s)
+run src.quantum.analysis.decompose_figure
+run src.quantum.qiskit.vrp_bfdcqo                     # BF-DCQO on 4-stop windows of each truck route (~1 min)
+run src.quantum.analysis.compare                      # quantum vs classical table (uses the committed quantum runs)
+run src.quantum.qiskit.hardware                       # compiled CX and depth for all-to-all and heavy-hex (~2 s)
 [ "$MODE" = results ] && { echo; echo "results rebuilt"; exit 0; }
 
 # ---------------------------------------------------------------- full (hours): the main quantum experiments
@@ -53,13 +53,13 @@ run src.quantum.qiskit.qaoa --tier medium --mixer x  --depth 4 --maxiter 120 --r
 for t in n12 n16 n20; do
   run src.quantum.qiskit.qaoa --tier $t --mixer x --depth 3 --refine --maxiter 120 --angles $ANG/qaoa_x_gibbs.json --tag _reopt
 done
-run src.quantum.qiskit.scaling                         # n06-n22, transferred angles
-run src.quantum.figures
-run src.quantum.qiskit.bfdcqo                          # small, medium
+run src.quantum.qiskit.scaling                        # n06-n22, transferred angles
+run src.quantum.analysis.figures
+run src.quantum.qiskit.bfdcqo                         # small, medium
 run src.quantum.qiskit.bfdcqo --no-cd
 run src.quantum.qiskit.bfdcqo --three-body
 run src.quantum.qiskit.bfdcqo --tier n22
-run src.quantum.qiskit.bfdcqo_seeds                    # 10 seeds, CD and no CD, shots vs random sampling (~6 min)
+run src.quantum.qiskit.bfdcqo_seeds                   # 10 seeds, CD and no CD, shots vs random sampling (~6 min)
 run src.quantum.qiskit.decompose --no-cd
 run src.quantum.qiskit.decompose --three-body
 for s in 1 2 3 4; do run src.quantum.qiskit.decompose --seed $s --tag _s$s; done
@@ -68,12 +68,12 @@ for k in 4 auto; do                                # where greedy fails: p = 7-8
   run src.quantum.qiskit.decompose --variant cutoff30_insecure --p 8 --keep $k
   run src.quantum.qiskit.decompose --variant cutoff30_plan --p 8 --keep $k
 done
-run src.quantum.qiskit.route_tuning                       # h_x x penalty x seeds for the route BF-DCQO (~30 min)
+run src.quantum.qiskit.route_tuning                   # h_x x penalty x seeds for the route BF-DCQO (~30 min)
 run src.quantum.qiskit.tsp_qaoa
 run src.quantum.qiskit.tsp_qaoa --mixer perm
 run src.quantum.qiskit.tsp_bfdcqo
 run src.quantum.qiskit.tsp_bfdcqo --no-cd
 run src.quantum.qiskit.pareto
-run src.quantum.tradeoff_figure
-run src.quantum.compare
+run src.quantum.analysis.tradeoff_figure
+run src.quantum.analysis.compare
 echo; echo "full reproduction done"

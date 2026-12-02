@@ -1,4 +1,4 @@
-"""Tests of the shared model (src/model/): scoring, QUBO and Ising forms, penalty, reference optima.
+"""Tests of the shared model (src/core/): scoring, QUBO and Ising forms, penalty, reference optima.
 
 Run from the repository root:  python -m pytest
 They read only committed files (results/network/), so they run without the organiser data in data/.
@@ -9,9 +9,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.model.instance import (energy, hubo3, ising, lambda_min, load, newly_served, pauli_terms, qubo,
+from src.core.instance import (energy, hubo3, ising, lambda_min, load, newly_served, pauli_terms, qubo,
                                 true_objective)
-from src.paths import DATA, RESULTS
+from src.core.paths import DATA, RESULTS
 
 REF = pd.read_csv(RESULTS / "network" / "reference_optima.csv").set_index(["tier", "variant"])
 
@@ -112,22 +112,24 @@ needs_data = pytest.mark.skipif(not (DATA / "hexagons.csv").exists(), reason="ne
 
 @needs_data
 def test_default_weights_match_the_committed_instance():
-    from src.model import build
+    from src.core import build
     D = build.load_data()
     p_h, beta = build.estimate_food_insecurity(D["hexes"], D["fi"].reset_index(), D["basket"])
     assert np.isclose(beta, -1.2814, atol=1e-4)
     w = D["hexes"].population_2022.to_numpy() * p_h
-    assert np.allclose(w, load("medium").w, rtol=1e-12, atol=0)
+    # the slope fit (scipy least_squares) differs by ~1e-8 between machines and scipy builds
+    assert np.allclose(w, load("medium").w, rtol=1e-6, atol=0)
 
 
 @needs_data
 def test_calibration_survives_survey_error():
-    from src.classical.sensitivity import perturbed
-    from src.model import build
+    from src.classical.sensitivity import Sensitivity
+    from src.core import build
     D = build.load_data()
     rng = np.random.default_rng(0)
     for _ in range(50):  # each draw used to raise in brentq about 1 time in 6 before the slope was bounded
-        p_h, beta = build.estimate_food_insecurity(D["hexes"], perturbed(D["fi"], rng).reset_index(), D["basket"])
+        rates = Sensitivity.perturbed(D["fi"], rng).reset_index()
+        p_h, beta = build.estimate_food_insecurity(D["hexes"], rates, D["basket"])
         assert build.BETA_BOUNDS[0] <= beta <= build.BETA_BOUNDS[1]
         assert np.isfinite(p_h).all() and (p_h > 0).all() and (p_h < 1).all()
 

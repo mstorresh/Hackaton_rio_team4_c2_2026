@@ -1,6 +1,6 @@
 """Sanity checks and encoding report for the built instances.
 
-Usage (from the repository root, after src.model.build):  python -m src.model.check [variant ...]
+Usage (from the repository root, after src.core.build):  python -m src.core.check [variant ...]
 (default: every variant built for the small tier)
 
 1. With population weights, site values must equal the EDA's new_pop_30min.
@@ -19,9 +19,9 @@ from itertools import combinations, product
 import numpy as np
 import pandas as pd
 
-from src.model.instance import (DEFAULT_VARIANT, energy, hubo3, ising, load, newly_served, pauli_terms, qubo,
+from src.core.instance import (DEFAULT_VARIANT, energy, hubo3, ising, load, newly_served, pauli_terms, qubo,
                                 true_objective)
-from src.paths import FIGURES, RESULTS
+from src.core.paths import FIGURES, RESULTS
 
 
 def check_against_eda():

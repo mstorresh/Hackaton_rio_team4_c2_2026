@@ -1,6 +1,6 @@
 """EDA for Challenge 2 (food-security infrastructure, Rio de Janeiro).
 
-Run from the repository root:  python -m src.exploration.eda
+Run from the repository root:  python -m src.eda.eda
 Writes figures to figures/eda/ and a text summary to figures/eda/summary.txt.
 """
 import json
@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import LogNorm
 
-from src.paths import DATA, FIGURES
+from src.core.paths import DATA, FIGURES
 
 D = DATA
 OUT = FIGURES / "eda"

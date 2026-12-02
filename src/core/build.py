@@ -1,12 +1,12 @@
 """Build the site-selection instances (demand weights, gain matrix, site values, distances).
 
 Usage (from the repository root):
-    python -m src.model.build                          # default: 30-min cutoff, income-adjusted food-insecure weights
-    python -m src.model.build --weights insecure       # same share in every hexagon of a Planning Area
-    python -m src.model.build --weights plan           # previous default: x affordability x food environment
-    python -m src.model.build --access decay --tau 20  # smooth decay exp(-t/tau)
-    python -m src.model.build --weights pop            # every resident counts the same
-    python -m src.model.build --tiers scale all47      # only the scaling series and all 47 CRAS
+    python -m src.core.build                          # default: 30-min cutoff, income-adjusted food-insecure weights
+    python -m src.core.build --weights insecure       # same share in every hexagon of a Planning Area
+    python -m src.core.build --weights plan           # previous default: x affordability x food environment
+    python -m src.core.build --access decay --tau 20  # smooth decay exp(-t/tau)
+    python -m src.core.build --weights pop            # every resident counts the same
+    python -m src.core.build --tiers scale all47      # only the scaling series and all 47 CRAS
 
 Writes results/network/<tier>/<variant>/instance.npz and meta.json. Tiers:
     small, medium   the challenge tiers from tiers.json (N = 10, p = 3 and N = 20, p = 4)
@@ -27,7 +27,7 @@ Weights (--weights), see docs/qubo_design.md decision 6:
               default before 2026-11-30, kept as a sensitivity variant)
     pop       every resident counts the same
 Variant names look like cutoff30_income or decay20_pop. Load them with
-src.model.instance.load(). The modelling choices are in docs/qubo_design.md.
+src.core.instance.load(). The modelling choices are in docs/qubo_design.md.
 """
 import argparse
 import json
@@ -37,14 +37,14 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import brentq, least_squares
 
-from src.paths import DATA, RESULTS
+from src.core.paths import DATA, RESULTS
 
 DETOUR = 1.35        # road km per straight-line km (stated assumption, no road network supplied)
 FOOD_RADIUS_KM = 1.0  # outlets counted for the food environment
 K_IMPUTE = 6          # neighbours used to fill missing income (one H3 ring)
 SCALE_N = range(6, 25)  # sizes of the scaling series
 BETA_BOUNDS = (-5.0, 0.0)  # allowed income slope of the food-insecurity estimate (fallback fit only)
-DEFAULT_VARIANT = "cutoff30_income"  # keep in step with src/model/instance.py
+DEFAULT_VARIANT = "cutoff30_income"  # keep in step with src/core/instance.py
 
 
 def load_data():
@@ -89,7 +89,9 @@ def food_environment(hexes, outlets):
 
 
 def sigmoid(z):
-    return 1.0 / (1.0 + np.exp(-z))
+    """Logistic function. For very negative z, exp(-z) overflows to inf and the result is 0, as it should be."""
+    with np.errstate(over="ignore"):
+        return 1.0 / (1.0 + np.exp(-z))
 
 
 def estimate_food_insecurity(hexes, fi, basket, beta=None):

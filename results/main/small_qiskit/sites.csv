@@ -1,0 +1,6 @@
+method,family,sites,F,ratio,seconds,note,optimal
+exhaustive search (exact),classical,SA149 + SA054 + SA026,53924.1,1,0.005641,,True
+greedy,classical,SA149 + SA054 + SA026,53924.1,1,0.0006157,,True
+simulated annealing (20 sweeps),classical,SA149 + SA054 + SA026,53924.1,1,0.0110132,,True
+"XY-QAOA, depth 3",quantum,SA149 + SA054 + SA026,53924.1,1,14.9678,best of 1024 shots; P(optimum) = 0.278 (random valid set: 0.008); angles optimised with COBYLA,True
+BF-DCQO,quantum,SA149 + SA054 + SA026,53924.1,1,1.77513,"lowest-energy shot, first seen in round 1, stopped in round 4 (4096 shots)",True

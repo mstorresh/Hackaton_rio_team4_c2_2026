@@ -2,7 +2,7 @@
 
 Code in [`src/classical/`](../src/classical/); run with `python -m src.classical.run`. Results in `results/classical/` and [`figures/classical/`](../figures/classical/).
 
-This is the short summary. The full report, with the worked example, all the maths and the brute-force and ILP procedures step by step, is [classical_report.md](classical_report.md). All documents: [README – Documentation map](../README.md#documentation-map).
+This is the short summary. The full report, with the worked example, all the maths and the brute-force and ILP procedures step by step, is [classical_report.md](classical_report.md). All documents: [README](../README.md#read).
 
 ## 1. What we optimise (formulation C)
 
@@ -97,7 +97,7 @@ Brute force grows as $2^N$ (47 CRAS would mean $1.4 \times 10^{14}$ subsets). Th
 
 \* 389 of 500 draws, those where the income-slope fit is free. In the other 111 it hits its bound (−5) and S\* wins 90 %; counting all draws, 66 % and 28 %.
 
-The two plans share SA026, SA013 and SA003 and differ in the fourth site: SA149 (West Zone, far from CEASA) or SA027 (North Zone, near it). Within the survey's own margin (each area's rate shifted by up to ±3.5 points, the slope refitted), S* is optimal in about 6 of 10 draws and the knee set in most of the rest. Coverage alone cannot separate them: the choice is how much delivery distance one extra 3.8 k food-insecure residents is worth. Over all 500 draws, S* keeps on average 98.6 % of each draw's optimum (worst 86.5 %), the knee set 92.9 % (worst 77.8 %). Sources: `python -m src.classical.sensitivity` (`results/classical/sensitivity_survey.csv`, `figures/classical/sensitivity.png`), the Pareto front in `src/classical/tradeoff.py` (`figures/route/tradeoff_medium.png`).
+The two plans share SA026, SA013 and SA003 and differ in the fourth site: SA149 (Paciência, West Zone, far from CEASA) or SA027 (Botafogo, South Zone, nearer to it). Within the survey's own margin (each area's rate shifted by up to ±3.5 points, the slope refitted), S* is optimal in about 6 of 10 draws and the knee set in most of the rest. Coverage alone cannot separate them: the choice is how much delivery distance one extra 3.8 k food-insecure residents is worth. Over all 500 draws, S* keeps on average 98.6 % of each draw's optimum (worst 86.5 %), the knee set 92.9 % (worst 77.8 %). Sources: `python -m src.classical.sensitivity` (`results/classical/sensitivity_survey.csv`, `figures/classical/sensitivity.png`), the Pareto front in `src/classical/tradeoff.py` (`figures/route/tradeoff_medium.png`).
 
 ![Sensitivity of the plan](../figures/classical/sensitivity.png)
 

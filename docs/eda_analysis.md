@@ -1,6 +1,6 @@
 # EDA analysis – Challenge 2 (food-security infrastructure, Rio de Janeiro)
 
-Produced by [`src/exploration/eda.py`](../src/exploration/eda.py). All numbers come from [`figures/eda/summary.txt`](../figures/eda/summary.txt) and [`candidates_summary.csv`](../figures/eda/candidates_summary.csv).
+Produced by [`src/eda/eda.py`](../src/eda/eda.py). All numbers come from [`figures/eda/summary.txt`](../figures/eda/summary.txt) and [`candidates_summary.csv`](../figures/eda/candidates_summary.csv).
 
 **How the maps are drawn.** Every map uses the `lat`/`lon` columns of the CSV files. Each H3 hexagon (`hexagons.csv`) is drawn as a point at its centre, coloured by the variable shown, so the maps show the populated part of the city only (white = no residents). Black lines are the five Planning Area (AP) borders from `planning_areas.geojson`. Distances are computed with the planar `x_km`/`y_km` columns, not with lat/lon.
 

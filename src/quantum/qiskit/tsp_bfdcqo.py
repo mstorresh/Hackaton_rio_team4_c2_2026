@@ -34,9 +34,9 @@ import qiskit
 import qiskit_aer
 from qiskit_aer import AerSimulator
 
-from src.classical.tsp import held_karp, optimum_sites, tour_length
-from src.model.instance import DEFAULT_VARIANT, load
-from src.paths import RESULTS
+from src.core.instance import DEFAULT_VARIANT, load, optimum_sites
+from src.core.paths import RESULTS
+from src.core.routes import held_karp, tour_length
 from src.quantum.qiskit.bfdcqo import BFDCQO, ising_op
 from src.quantum.qiskit.tsp_qaoa import TSPQAOA
 
@@ -93,7 +93,7 @@ def solve(args, inst, sites):
     return dict(tier=inst.tier, variant=inst.variant, stops=list(sites), n_stops=len(sites), qubits=m.n,
                 distance="inst.d (detour factor x straight-line km)",
                 optimal_route=["CEASA", *(sites[i - 1] for i in hk_tour[1:-1]), "CEASA"], optimal_km=hk_km,
-                exact_solver="Held-Karp (src.classical.tsp)", optimal_bitstrings=len(m.q.opt),
+                exact_solver="Held-Karp (src.core.routes)", optimal_bitstrings=len(m.q.opt),
                 method="BF-DCQO, impulse regime, first-order nested commutator" if not args.no_cd
                 else "ablation: bias-field loop with the CD evolution switched off (product states only)",
                 cd=not args.no_cd, first_round_opt_in_shots=first_seen, answer=answer,

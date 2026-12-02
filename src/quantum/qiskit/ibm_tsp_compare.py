@@ -17,14 +17,13 @@ Usage (from the repository root):
 """
 import argparse
 import json
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src.model.instance import DEFAULT_VARIANT
-from src.paths import FIGURES, RESULTS
+from src.core.instance import DEFAULT_VARIANT
+from src.core.paths import FIGURES, RESULTS
 
 BACKEND_STYLE = {
     "ideal_statevector": dict(color="#111111", marker="o", label="Ideal statevector (no noise)"),

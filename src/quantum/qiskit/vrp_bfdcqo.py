@@ -27,10 +27,9 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from src.classical.tsp import held_karp, tour_length
-from src.classical.vrp import distance_matrix, stops_table
-from src.model.instance import DEFAULT_VARIANT, load
-from src.paths import DATA, RESULTS
+from src.core.instance import DEFAULT_VARIANT, load
+from src.core.paths import DATA, RESULTS
+from src.core.routes import distance_matrix, held_karp, stops_table, tour_length
 from src.quantum.qiskit.tsp_bfdcqo import solve as tsp_bfdcqo_solve
 
 

@@ -19,13 +19,13 @@ Writes:
     figures/quantum/evolution_time_scaling.png
 """
 import json
-from math import comb, factorial
+from math import comb
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src.paths import FIGURES, RESULTS
+from src.core.paths import FIGURES, RESULTS
 
 # IBM Heron r2 (ibm_fez / FakeFez) and Eagle r3 (FakeBrisbane) median calibration constants
 TAU_CZ_FEZ_NS = 84.0       # median CZ gate duration on FakeFez (ns)
